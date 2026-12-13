@@ -2,7 +2,7 @@ import {
   subscribe,
   CONSENT_TEXT_VERSION,
   type SubscriptionSource,
-} from '../src/lib/emailProvider';
+} from '../src/lib/emailProvider.js';
 
 /**
  * Vercel Serverless Function: POST /api/subscribe
