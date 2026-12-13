@@ -1,0 +1,383 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+import { FIVE_ELEMENT_META, type FiveElement } from '@/utils/baziCalculator';
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('journal');
+  // Generate all published essays, plus the explicit sample draft template preview (marked noindex)
+  const routable = allPosts.filter(
+    (p) => p.data.draft !== true || (p.data.slug ?? p.id) === 'sample-five-elements-draft'
+  );
+  return routable.map((post) => ({
+    params: { slug: post.data.slug ?? post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+
+const postSlug = post.data.slug ?? post.id;
+const isDraft = post.data.draft === true;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+// Related essays (strictly published essays only, never drafts)
+const publishedOthers = (
+  await getCollection('journal', ({ id, data }) => data.draft !== true && (data.slug ?? id) !== postSlug)
+)
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, 3);
+
+const canonicalUrl = `${SITE.url}/journal/${postSlug}`;
+const publishedIso = post.data.publishedAt.toISOString();
+const publishedDisplay = post.data.publishedAt.toLocaleDateString('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+});
+
+const schemas: Array<Record<string, unknown>> = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.data.title,
+    description: post.data.summary,
+    image: new URL(post.data.cover, SITE.url).toString(),
+    datePublished: publishedIso,
+    dateModified: (post.data.updatedAt ?? post.data.publishedAt).toISOString(),
+    author: {
+      '@type': 'Person',
+      name: post.data.author.name,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE.name,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE.url}/brand/wuxing-v2a-icon.svg`,
+      },
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalUrl,
+    },
+    keywords: post.data.keywords.join(', '),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Journal', item: `${SITE.url}/journal` },
+      { '@type': 'ListItem', position: 3, name: post.data.title, item: canonicalUrl },
+    ],
+  },
+];
+
+if (post.data.faqs.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: post.data.faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  });
+}
+
+const elementTags = post.data.elements.filter((el): el is FiveElement => el !== 'All');
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.summary}
+  canonicalPath={`/journal/${postSlug}`}
+  ogType="article"
+  ogImage={post.data.cover}
+  publishedTime={publishedIso}
+  noindex={isDraft}
+  jsonLd={schemas}
+>
+  <article class="mx-auto max-w-4xl px-5 pt-12 pb-20 md:px-8 md:pt-16">
+    {
+      isDraft && (
+        <div class="mb-6 border border-[#B84A39]/40 bg-[#FAF1EE] px-4 py-3 font-mono text-[11px] tracking-[0.1em] text-[#8E2F23] uppercase">
+          Draft Template Preview · Excluded from homepage, /journal, sitemap &amp; search indexing
+        </div>
+      )
+    }
+
+    <!-- Breadcrumbs -->
+    <nav
+      aria-label="Breadcrumb"
+      class="flex items-center gap-2 font-mono text-[10px] tracking-[0.14em] text-[#676A70] uppercase"
+    >
+      <a href="/" class="hover:text-[#24262B]">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/journal" class="hover:text-[#24262B]">Journal</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-[#24262B]">{post.data.category}</span>
+    </nav>
+
+    <!-- Header -->
+    <header class="mt-6 border-b border-[#DCD6C9] pb-8">
+      <div class="flex flex-wrap items-center gap-3 font-mono text-[10.5px] tracking-[0.14em] uppercase">
+        <span class="font-medium text-[#9E392B]">{post.data.category}</span>
+        <span class="text-[#CFC8B9]" aria-hidden="true">·</span>
+        <span class="text-[#575A60]">{post.data.readingTime}</span>
+        {
+          elementTags.length > 0 && (
+            <>
+              <span class="text-[#CFC8B9]" aria-hidden="true">·</span>
+              <span class="inline-flex flex-wrap items-center gap-2 text-[#4C4F56]">
+                {elementTags.map((el) => {
+                  const meta = FIVE_ELEMENT_META[el];
+                  return (
+                    <span class="inline-flex items-center gap-1">
+                      <span
+                        class="h-2 w-2 rounded-full"
+                        style={`background-color: ${meta.colorHex};`}
+                        aria-hidden="true"
+                      />
+                      {meta.key}
+                    </span>
+                  );
+                })}
+              </span>
+            </>
+          )
+        }
+      </div>
+
+      <h1 class="mt-5 font-serif text-4xl font-medium leading-[1.12] text-[#24262B] sm:text-5xl" style="text-wrap: balance;">
+        {post.data.title}
+      </h1>
+
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-[#575A60] sm:text-lg">
+        {post.data.summary}
+      </p>
+
+      <!-- Author Byline & Published Date -->
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E6E0D4] pt-4 text-xs text-[#575A60]">
+        <div class="flex items-center gap-3">
+          <span
+            class="flex h-8 w-8 items-center justify-center rounded-full border border-[#CFC8B9] bg-[#EFEAE0] font-serif text-sm text-[#24262B]"
+            aria-hidden="true"
+          >
+            五
+          </span>
+          <div>
+            <p class="font-medium text-[#24262B]">{post.data.author.name}</p>
+            {post.data.author.role && <p class="text-[11px] text-[#676A70]">{post.data.author.role}</p>}
+          </div>
+        </div>
+        <time datetime={publishedIso} class="font-mono text-[11px] tracking-[0.1em] text-[#575A60] uppercase">
+          Published {publishedDisplay}
+        </time>
+      </div>
+    </header>
+
+    <!-- Cover Photograph -->
+    <figure class="mt-8 overflow-hidden border border-[#DCD6C9] bg-[#EFEAE0]">
+      <img
+        src={post.data.cover}
+        alt={post.data.coverAlt}
+        width="1200"
+        height="675"
+        loading="eager"
+        decoding="async"
+        class="aspect-[16/9] w-full object-cover"
+      />
+    </figure>
+
+    <!-- Quotable Top Definition Answer (2-3 sentences for direct reader clarity & GEO citation) -->
+    <aside
+      aria-label="In short"
+      class="mt-8 border-l-2 border-[#24262B] bg-[#FAF8F3] px-6 py-5"
+    >
+      <p class="font-mono text-[10px] font-medium tracking-[0.16em] text-[#575A60] uppercase">
+        In short · Definition
+      </p>
+      <p class="mt-2 font-serif text-lg leading-relaxed text-[#24262B] sm:text-xl">
+        {post.data.definition}
+      </p>
+    </aside>
+
+    <!-- Two-Column Reading Stage: TOC + Body -->
+    <div class="mt-10 grid gap-10 lg:grid-cols-12">
+      {
+        tocHeadings.length > 0 && (
+          <aside class="lg:col-span-4">
+            <nav
+              aria-label="Table of contents"
+              class="border border-[#DCD6C9] bg-[#FAF8F3] p-5 lg:sticky lg:top-24"
+            >
+              <p class="font-mono text-[10px] font-medium tracking-[0.16em] text-[#575A60] uppercase">
+                Contents
+              </p>
+              <ol class="mt-3 space-y-2 text-sm text-[#4C4F56]">
+                {tocHeadings.map((h) => (
+                  <li class={h.depth === 3 ? 'pl-3 text-xs text-[#676A70]' : ''}>
+                    <a
+                      href={`#${h.slug}`}
+                      class="transition hover:text-[#9E392B] hover:underline underline-offset-4"
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </aside>
+        )
+      }
+
+      <div class={tocHeadings.length > 0 ? 'lg:col-span-8' : 'lg:col-span-12'}>
+        <div class="journal-prose max-w-[65ch] space-y-5 text-[16px] leading-[1.78] text-[#2E3035]">
+          <Content />
+        </div>
+
+        <!-- FAQ Section -->
+        {
+          post.data.faqs.length > 0 && (
+            <section id="faq" class="mt-14 border-t border-[#DCD6C9] pt-10">
+              <p class="font-mono text-[10px] font-medium tracking-[0.16em] text-[#575A60] uppercase">
+                Frequently Asked Questions
+              </p>
+              <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B] sm:text-3xl">
+                Common questions
+              </h2>
+              <dl class="mt-6 divide-y divide-[#E4DDD0]">
+                {post.data.faqs.map((faq) => (
+                  <div class="py-4">
+                    <dt class="font-serif text-lg font-medium text-[#24262B]">{faq.question}</dt>
+                    <dd class="mt-2 text-sm leading-relaxed text-[#575A60]">{faq.answer}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )
+        }
+
+        <!-- References & Sources -->
+        {
+          post.data.references.length > 0 && (
+            <section id="references" class="mt-12 border-t border-[#DCD6C9] pt-8">
+              <p class="font-mono text-[10px] font-medium tracking-[0.16em] text-[#575A60] uppercase">
+                Sources &amp; Further Reading
+              </p>
+              <ol class="mt-4 list-decimal space-y-2.5 pl-5 text-sm text-[#575A60]">
+                {post.data.references.map((ref) => (
+                  <li>
+                    <span class="font-medium text-[#24262B]">{ref.title}</span> — {ref.source}
+                    {ref.url && (
+                      <a
+                        href={ref.url}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        class="ml-1.5 font-mono text-[11px] text-[#9E392B] underline underline-offset-4"
+                      >
+                        Link →
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )
+        }
+      </div>
+    </div>
+
+    <!-- Related Published Essays -->
+    {
+      publishedOthers.length > 0 && (
+        <section class="mt-16 border-t border-[#DCD6C9] pt-12">
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 class="font-serif text-2xl font-medium text-[#24262B] sm:text-3xl">
+              Related essays
+            </h2>
+            <a
+              href="/journal"
+              class="font-mono text-[11px] tracking-[0.14em] text-[#24262B] uppercase underline underline-offset-4 hover:text-[#9E392B]"
+            >
+              All essays →
+            </a>
+          </div>
+          <div class="mt-6 grid gap-6 md:grid-cols-3">
+            {publishedOthers.map((rel) => (
+              <a
+                href={`/journal/${rel.data.slug ?? rel.id}`}
+                class="group border border-[#DCD6C9] bg-[#FAF8F3] p-4 transition hover:border-[#24262B]"
+              >
+                <p class="font-mono text-[10px] tracking-[0.14em] text-[#9E392B] uppercase">
+                  {rel.data.category} · {rel.data.readingTime}
+                </p>
+                <h3 class="mt-2 font-serif text-xl font-medium leading-snug text-[#24262B] group-hover:text-[#9E392B]">
+                  {rel.data.title}
+                </h3>
+                <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-[#575A60]">
+                  {rel.data.summary}
+                </p>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style is:global>
+  .journal-prose h2 {
+    margin-top: 2.2rem;
+    font-family: 'Zen Old Mincho', Georgia, serif;
+    font-size: 1.65rem;
+    line-height: 1.25;
+    color: #24262b;
+  }
+  .journal-prose h3 {
+    margin-top: 1.6rem;
+    font-family: 'Zen Old Mincho', Georgia, serif;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: #24262b;
+  }
+  .journal-prose blockquote {
+    border-left: 2px solid #b84a39;
+    background-color: #faf8f3;
+    padding: 0.9rem 1.25rem;
+    font-size: 0.92rem;
+    color: #4c4f56;
+  }
+  .journal-prose ul,
+  .journal-prose ol {
+    padding-left: 1.25rem;
+  }
+  .journal-prose ul {
+    list-style: disc;
+  }
+  .journal-prose ol {
+    list-style: decimal;
+  }
+  .journal-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .journal-prose th,
+  .journal-prose td {
+    border: 1px solid #dcd6c9;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+  .journal-prose th {
+    background-color: #efeae0;
+  }
+</style>

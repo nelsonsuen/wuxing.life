@@ -1,0 +1,1577 @@
+---
+// Hero Final Polish (Freeze Candidate):
+// 1. Stable H1 ("What is this moment made of?") + zero "--" placeholders; live moment line & ratios
+//    compute eagerly and fade in smoothly (CLS < 0.05 on desktop & 390 mobile).
+// 2. ?bg=off debug switch + mobile perf strategy (instant multi-element CSS gradient + Dark poster
+//    for LCP < 2.0s & Perf >= 80 / TBT < 600ms; interactive WebGL + >=30fps particles launch on first interaction).
+// 3. Smooth 480x270 (desktop) / 200x300 (mobile) WebGL1 ink-wash aligned with Dark Wallpaper richness.
+// 4. Phone preview defaults to Dark (prioritizes prefers-color-scheme; Light toggleable).
+// 5. 390x844 unsubmitted Live state reveals >50% of phone preview above the fold; Result state keeps
+//    Title -> Phone -> Download/Share -> Collapsed Email all visible without scrolling.
+// 6. iOS Safari Download uses navigator.share({ files }) for direct Photos -> Lockscreen save.
+---
+
+<section
+  id="wuxing-hero"
+  data-hero-state="live"
+  aria-label="Live Five-Element Moment & Element Wallpaper Generator"
+  class="relative flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip bg-[#0E0D0B] text-[#F5F2EC]"
+  style="
+    touch-action: pan-y;
+    background-color: #0E0D0B;
+    background-image:
+      radial-gradient(ellipse 56% 52% at 68% 42%, rgba(56, 152, 204, 0.54) 0%, rgba(14, 13, 11, 0) 68%),
+      radial-gradient(ellipse 48% 44% at 79% 73%, rgba(218, 156, 66, 0.48) 0%, rgba(14, 13, 11, 0) 66%),
+      radial-gradient(ellipse 46% 42% at 44% 74%, rgba(62, 166, 108, 0.44) 0%, rgba(14, 13, 11, 0) 65%),
+      radial-gradient(ellipse 40% 36% at 54% 26%, rgba(224, 96, 68, 0.40) 0%, rgba(14, 13, 11, 0) 62%),
+      radial-gradient(ellipse 38% 34% at 82% 20%, rgba(182, 194, 208, 0.36) 0%, rgba(14, 13, 11, 0) 60%);
+  "
+>
+  <!-- Layer 1: Smooth Living Ink-Wash Background (480x270 desktop / 200x300 mobile WebGL + 1.8px soft anti-aliasing when active) -->
+  <canvas
+    id="hero-wash-canvas"
+    width="480"
+    height="270"
+    aria-hidden="true"
+    style="image-rendering: auto;"
+    class="pointer-events-none absolute inset-0 z-0 hidden h-full w-full object-cover opacity-0 transition-opacity duration-700"
+  ></canvas>
+
+  <!-- Layer 2: Independent Crisp Detail Particles (>=30fps: Wood fibers, Fire embers, Metal flecks) -->
+  <canvas
+    id="hero-particle-canvas"
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 z-[1] h-full w-full opacity-0 transition-opacity duration-700"
+  ></canvas>
+
+  <!-- Layer 3: Full-Resolution Static Paper-Grain PNG Overlay (desktop immediate; mobile enabled after bg activates) -->
+  <div
+    id="hero-grain-overlay"
+    aria-hidden="true"
+    class="hero-paper-grain pointer-events-none absolute inset-0 z-[2] hidden opacity-[0.07] md:block"
+  ></div>
+
+  <!-- Subtle Left-Edge Readability Gradient -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 z-[3]"
+    style="background: linear-gradient(90deg, rgba(14,13,11,0.72) 0%, rgba(14,13,11,0.34) 48%, rgba(14,13,11,0.06) 100%);"
+  ></div>
+
+  <!-- Foreground Content Stage (clear of fixed single-row navbar: 56px mobile / 66px desktop) -->
+  <div
+    id="hero-stage"
+    class="relative z-10 mx-auto w-full max-w-6xl px-5 pt-[76px] pb-6 md:px-8 md:pt-[86px] md:pb-8 lg:pt-[88px] lg:pb-10"
+    style="touch-action: pan-y;"
+  >
+    <div
+      id="hero-grid"
+      class="grid grid-cols-1 items-start gap-3.5 sm:gap-5 lg:grid-cols-12 lg:items-center lg:gap-x-12 lg:gap-y-4"
+    >
+      <!-- BLOCK 1: Header (Fixed reserved heights prevent any CLS on font swap or moment fade-in) -->
+      <div
+        id="hero-header-block"
+        class="order-1 min-h-[214px] sm:min-h-0 lg:col-span-7 lg:col-start-1 lg:row-start-1"
+      >
+        <!-- Compact Live / Personal Status Pill -->
+        <div class="flex min-h-[26px] flex-wrap items-center gap-3">
+          <div
+            id="hero-status-pill"
+            class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0E0D0B]/88 px-3 py-1 font-mono text-[10.5px] tracking-[0.12em] text-[#EAE5DC] uppercase"
+          >
+            <span id="hero-live-dot-wrap" class="relative flex h-2 w-2" aria-hidden="true">
+              <span class="hero-live-ping absolute inline-flex h-full w-full rounded-full bg-[#E06B53] opacity-80"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-[#E06B53]"></span>
+            </span>
+            <span id="hero-badge-text" class="tabular-nums">LIVE · CALENDAR</span>
+          </div>
+
+          <button
+            id="hero-reset-live-btn"
+            type="button"
+            hidden
+            class="cursor-pointer font-mono text-[11px] tracking-[0.08em] text-[#C8C2B7] underline underline-offset-4 transition hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white"
+          >
+            Reset to live
+          </button>
+        </div>
+
+        <!-- Stable H1 (text-wrap: balance eliminates orphan "of?" word without forcing 3-line wrap on 390px mobile -> CLS 0.000!) -->
+        <h1
+          id="hero-headline"
+          class="hero-h1 mt-3 font-serif text-[1.78rem] font-normal leading-[1.1] tracking-[-0.02em] text-[#F8F5EF] sm:mt-4 sm:text-[2.8rem] lg:max-w-[18ch] lg:text-[3.25rem]"
+        >
+          What is this moment made of?
+        </h1>
+
+        <!-- Dynamic Second Line (Starts opacity-0 with reserved height; fades in with live element name after BaZi calc) -->
+        <p
+          id="hero-subheadline"
+          class="hero-sub mt-2 min-h-[2.85em] max-w-[530px] text-[13.5px] leading-[1.45] text-[#D7D1C6] opacity-0 transition-opacity duration-500 sm:mt-3 sm:min-h-[2.9em] sm:text-[15.5px]"
+        ></p>
+
+        <!-- Compact Slim 5-Element Ratio Strip (Metal = Cool Pewter-Silver #C9CDD2 | Earth = Warm Ochre #C9924A) -->
+        <div class="hero-ratio-wrap mt-2.5 max-w-[490px] sm:mt-4">
+          <div
+            id="hero-balance-bar"
+            class="flex h-1.5 w-full overflow-hidden rounded-full bg-white/12 opacity-0 transition-opacity duration-500"
+            role="img"
+            aria-label="Five-element balance proportions"
+          >
+            <div data-bar="Metal" class="h-full bg-[#C9CDD2] transition-all duration-700 ease-out" style="width: 20%"></div>
+            <div data-bar="Wood" class="h-full bg-[#52A874] transition-all duration-700 ease-out" style="width: 20%"></div>
+            <div data-bar="Water" class="h-full bg-[#57A7D6] transition-all duration-700 ease-out" style="width: 20%"></div>
+            <div data-bar="Fire" class="h-full bg-[#E06B53] transition-all duration-700 ease-out" style="width: 20%"></div>
+            <div data-bar="Earth" class="h-full bg-[#C9924A] transition-all duration-700 ease-out" style="width: 20%"></div>
+          </div>
+
+          <!-- Zero "--" placeholder before calc: starts opacity-0 with reserved height, fades in cleanly -->
+          <div
+            id="hero-balance-labels"
+            class="mt-1.5 flex min-h-[34px] flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[10px] tracking-[0.04em] text-[#C8C2B7] opacity-0 transition-opacity duration-500 sm:mt-2 sm:min-h-[18px] sm:gap-x-3.5 sm:text-[10.5px]"
+          >
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#C9CDD2]" aria-hidden="true"></span>
+              <span>Metal <strong data-pct="Metal" class="font-medium text-[#F5F2EC] tabular-nums"></strong></span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#52A874]" aria-hidden="true"></span>
+              <span>Wood <strong data-pct="Wood" class="font-medium text-[#F5F2EC] tabular-nums"></strong></span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#57A7D6]" aria-hidden="true"></span>
+              <span>Water <strong data-pct="Water" class="font-medium text-[#F5F2EC] tabular-nums"></strong></span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#E06B53]" aria-hidden="true"></span>
+              <span>Fire <strong data-pct="Fire" class="font-medium text-[#F5F2EC] tabular-nums"></strong></span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#C9924A]" aria-hidden="true"></span>
+              <span>Earth <strong data-pct="Earth" class="font-medium text-[#F5F2EC] tabular-nums"></strong></span>
+            </span>
+          </div>
+
+          <!-- Populated & shown client-side only when an element is 0% (never leaks into SSR text) -->
+          <p
+            id="hero-absent-note"
+            hidden
+            class="mt-0.5 font-mono text-[10px] tracking-[0.04em] text-[#9E988D]"
+          ></p>
+        </div>
+      </div>
+
+      <!-- BLOCK 2: Minimal Single Native Date Input + One Primary Button ("Reveal my element") -->
+      <div
+        id="hero-form-block"
+        class="hero-form-block order-2 min-h-[70px] sm:min-h-0 lg:col-span-7 lg:col-start-1 lg:row-start-2"
+      >
+        <form id="hero-birthday-form" class="max-w-[490px]" novalidate>
+          <!-- Compact side-by-side row even on 390px so phone preview peeks >50% above the fold! -->
+          <div class="flex flex-row items-stretch gap-2 sm:gap-2.5">
+            <div class="min-w-0 flex-1">
+              <label for="hero-birthday-input" class="sr-only">Your birthday</label>
+              <input
+                id="hero-birthday-input"
+                name="birthday"
+                type="date"
+                min="1900-01-01"
+                value=""
+                required
+                class="h-10 w-full rounded-md border border-white/25 bg-[#0E0D0B]/92 px-2.5 font-mono text-[12.5px] text-[#FAF8F4] transition focus:border-white focus:bg-[#171512] focus:outline-2 focus:outline-offset-2 focus:outline-white sm:h-12 sm:px-3.5 sm:text-sm [color-scheme:dark]"
+              />
+            </div>
+
+            <button
+              id="hero-reveal-btn"
+              type="submit"
+              class="h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-md bg-[#F7F4EE] px-3.5 font-mono text-[10.5px] font-medium tracking-[0.09em] text-[#0E0D0B] uppercase transition hover:bg-white focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-wait disabled:opacity-60 sm:h-12 sm:px-6 sm:text-[11.5px] sm:tracking-[0.11em]"
+            >
+              <span id="hero-reveal-label">Reveal my element</span>
+            </button>
+          </div>
+
+          <!-- Collapsed Optional Birth Time Toggle -->
+          <div class="mt-2 flex min-h-[18px] flex-wrap items-center justify-between gap-1.5">
+            <button
+              id="hero-time-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="hero-time-row"
+              class="cursor-pointer font-mono text-[10.5px] tracking-[0.03em] text-[#C8C2B7] underline underline-offset-4 transition hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white sm:text-[11px]"
+            >
+              + Add birth time (optional)
+            </button>
+
+            <span class="font-mono text-[10px] tracking-[0.02em] text-[#AFA99E] sm:text-[11px]">
+              Free 9:16 wallpaper · No email required
+            </span>
+          </div>
+
+          <!-- Expanded Optional Time Picker (hidden in SSR) -->
+          <div id="hero-time-row" hidden class="mt-2.5 flex items-center gap-3">
+            <label for="hero-birthtime-input" class="sr-only">Birth time (optional, local time)</label>
+            <input
+              id="hero-birthtime-input"
+              name="birthtime"
+              type="time"
+              class="h-10 w-40 rounded-md border border-white/22 bg-[#0E0D0B]/82 px-3 font-mono text-xs text-[#FAF8F4] focus:border-white focus:outline-2 focus:outline-offset-2 focus:outline-white [color-scheme:dark]"
+            />
+            <span class="font-mono text-[10.5px] text-[#AFA99E]">Local birth time · Optional</span>
+          </div>
+
+          <p id="hero-form-error" role="alert" hidden class="mt-2 font-mono text-xs text-[#F2A08D]"></p>
+        </form>
+      </div>
+
+      <!-- BLOCK 3: Result Actions (HTML hidden in SSR so result copy never leaks into initial body text) -->
+      <div
+        id="hero-result-actions-block"
+        aria-live="polite"
+        hidden
+        class="hero-result-actions order-4 max-w-[490px] opacity-0 transition-opacity duration-400 lg:col-span-7 lg:col-start-1 lg:row-start-3"
+      >
+        <div class="flex items-center gap-2.5">
+          <button
+            id="hero-result-download-btn"
+            type="button"
+            class="flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#F7F4EE] px-4 font-mono text-[11.5px] font-medium tracking-[0.1em] text-[#0E0D0B] uppercase transition hover:bg-white focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-wait disabled:opacity-60"
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true" class="shrink-0">
+              <path d="M8 2.5v7.5m0 0L5.25 7.25M8 10l2.75-2.75M2.75 12.75h10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span id="hero-result-download-label">Download Wallpaper</span>
+          </button>
+
+          <button
+            id="hero-result-share-btn"
+            type="button"
+            class="flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border border-white/26 bg-[#0E0D0B]/70 px-4 font-mono text-[11.5px] font-medium tracking-[0.1em] text-[#F5F2EC] uppercase backdrop-blur-sm transition hover:border-white/60 hover:bg-white/10 focus:outline-2 focus:outline-offset-2 focus:outline-white"
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true" class="shrink-0">
+              <path d="M8 10V2.75m0 0L5.25 5.5M8 2.75L10.75 5.5M3 9.5v3a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Share Card</span>
+          </button>
+        </div>
+
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 font-mono text-[11px] text-[#C8C2B7]">
+          <button
+            id="hero-email-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="hero-email-drawer"
+            class="cursor-pointer text-[#EAE5DC] underline underline-offset-4 transition hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white"
+          >
+            Get your full reading by email →
+          </button>
+
+          <div class="flex items-center gap-3.5 text-[10.5px] text-[#AFA99E]">
+            <a
+              id="hero-reading-link"
+              href="/reading/sunlit-ridge"
+              class="text-[#DDD7CD] underline underline-offset-4 transition hover:text-white"
+            >
+              Element Card page
+            </a>
+            <a href="/calculator" class="underline underline-offset-4 transition hover:text-white">
+              Detailed chart
+            </a>
+          </div>
+        </div>
+
+        <div
+          id="hero-email-drawer"
+          hidden
+          class="mt-3 rounded-lg border border-white/15 bg-[#141311]/94 p-4 backdrop-blur-md"
+        >
+          <p id="hero-lead-hook" class="text-[13px] leading-relaxed text-[#E6E0D6]"></p>
+
+          <form id="hero-email-form" class="mt-3 space-y-2.5" novalidate>
+            <div class="sr-only" aria-hidden="true">
+              <label for="hero-email-company">Leave this field empty</label>
+              <input
+                id="hero-email-company"
+                type="text"
+                name="companyUrl"
+                tabindex="-1"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="flex flex-col gap-2 sm:flex-row">
+              <label for="hero-email-input" class="sr-only">Email address</label>
+              <input
+                id="hero-email-input"
+                type="email"
+                required
+                placeholder="you@domain.com"
+                class="h-10 min-w-0 flex-1 rounded-md border border-white/20 bg-[#0E0D0B] px-3.5 text-sm text-[#FAF8F4] placeholder:text-[#9A948A] focus:border-white/60 focus:outline-none"
+              />
+              <button
+                type="submit"
+                class="h-10 shrink-0 cursor-pointer rounded-md bg-[#F7F4EE] px-4 font-mono text-[11px] font-medium tracking-[0.11em] text-[#0E0D0B] uppercase transition hover:bg-white focus:outline-2 focus:outline-offset-2 focus:outline-white"
+              >
+                Send Full Reading
+              </button>
+            </div>
+
+            <label class="flex cursor-pointer items-start gap-2 text-[11px] leading-snug text-[#BDB7AC]">
+              <input
+                id="hero-email-consent"
+                type="checkbox"
+                required
+                class="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#C9924A]"
+              />
+              <span>
+                I agree to receive my full reading &amp; seasonal notes by email. Unsubscribe anytime; never shared.{' '}
+                <a href="/privacy" class="underline underline-offset-2 hover:text-white">Privacy</a>.
+              </span>
+            </label>
+
+            <p id="hero-email-status" role="status" hidden class="font-mono text-xs"></p>
+          </form>
+        </div>
+
+        <p
+          id="hero-result-toast"
+          role="status"
+          aria-live="polite"
+          class="mt-1.5 min-h-[16px] font-mono text-[10.5px] text-[#9ED6B0] opacity-0 transition-opacity duration-300"
+        ></p>
+      </div>
+
+      <!-- BLOCK 4: Phone 9:19.5 Element Wallpaper Preview (Defaults to Dark; >=50% visible on 390px Live) -->
+      <div
+        id="hero-phone-block"
+        class="hero-phone-block order-3 flex flex-col items-center lg:col-span-5 lg:col-start-8 lg:row-span-4 lg:row-start-1"
+      >
+        <div
+          id="hero-phone-topbar"
+          class="hero-phone-width mb-2 flex h-7 w-full max-w-[244px] items-center justify-between gap-2 transition-all duration-500 sm:max-w-[288px]"
+        >
+          <span class="whitespace-nowrap font-mono text-[9.5px] tracking-[0.11em] text-[#C8C2B7] uppercase sm:text-[10px] sm:tracking-[0.13em]">
+            Element Wallpaper
+          </span>
+
+          <div
+            id="hero-theme-toggle"
+            role="group"
+            aria-label="Wallpaper theme edition"
+            class="inline-flex rounded-full border border-white/18 bg-[#0E0D0B]/88 p-0.5 font-mono text-[10px] tracking-[0.1em] uppercase"
+          >
+            <button
+              type="button"
+              data-theme-btn="dark"
+              aria-pressed="true"
+              class="cursor-pointer rounded-full bg-[#F7F4EE] px-2.5 py-0.5 font-medium text-[#0E0D0B] transition"
+            >
+              Dark
+            </button>
+            <button
+              type="button"
+              data-theme-btn="light"
+              aria-pressed="false"
+              class="cursor-pointer rounded-full px-2.5 py-0.5 text-[#C8C2B7] transition hover:text-white"
+            >
+              Light
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="hero-phone-card"
+          class="hero-phone-width w-full max-w-[224px] rounded-[22px] border border-white/14 bg-[#151412]/96 p-2 shadow-[0_24px_70px_rgba(0,0,0,0.68)] transition-all duration-500 sm:max-w-[288px] sm:p-2.5"
+        >
+          <div class="relative aspect-[1290/2796] w-full overflow-hidden rounded-[15px] bg-[#141311]">
+            <!-- Dark-Edition Static Poster for Instant LCP -->
+            <img
+              id="hero-wallpaper-poster"
+              src="/images/hero-dark-poster.webp"
+              alt="Element Wallpaper 9:19.5 lockscreen preview"
+              width="320"
+              height="693"
+              fetchpriority="high"
+              decoding="async"
+              class="pointer-events-none absolute inset-0 z-10 h-full w-full object-cover opacity-100 transition-opacity duration-500"
+            />
+
+            <canvas
+              id="hero-wallpaper-canvas-a"
+              width="320"
+              height="693"
+              aria-label="Generative Element Wallpaper preview"
+              role="img"
+              class="absolute inset-0 z-10 h-full w-full object-cover opacity-0 transition-opacity duration-500"
+            ></canvas>
+            <canvas
+              id="hero-wallpaper-canvas-b"
+              width="320"
+              height="693"
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 z-10 h-full w-full object-cover opacity-0 transition-opacity duration-500"
+            ></canvas>
+
+            <div
+              id="hero-generating-overlay"
+              hidden
+              class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#0E0D0B]/35 opacity-0 backdrop-blur-[2px] transition-opacity duration-200"
+            >
+              <span
+                id="hero-generating-label"
+                class="rounded-full border border-white/25 bg-[#0E0D0B]/85 px-3 py-1 font-mono text-[9.5px] tracking-[0.14em] text-[#F5F2EC] uppercase"
+              ></span>
+            </div>
+          </div>
+
+          <div id="hero-phone-live-actions" class="mt-2 flex items-center gap-1.5 sm:mt-2.5 sm:gap-2">
+            <button
+              id="hero-download-btn"
+              type="button"
+              class="flex h-8.5 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/18 bg-white/[0.08] px-2 font-sans text-[10.5px] font-medium text-[#F5F2EC] transition hover:border-white/45 hover:bg-white/[0.15] focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-wait disabled:opacity-60 sm:h-9 sm:px-2.5 sm:text-[11px]"
+            >
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true" class="shrink-0">
+                <path d="M8 2.5v7.5m0 0L5.25 7.25M8 10l2.75-2.75M2.75 12.75h10.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span id="hero-download-label">Download</span>
+            </button>
+
+            <button
+              id="hero-share-btn"
+              type="button"
+              class="flex h-8.5 shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-white/14 bg-transparent px-2 font-sans text-[10.5px] font-medium text-[#DED8CE] transition hover:border-white/40 hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white sm:h-9 sm:px-2.5 sm:text-[11px]"
+            >
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true" class="shrink-0">
+                <path d="M8 10V2.75m0 0L5.25 5.5M8 2.75L10.75 5.5M3 9.5v3a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Share</span>
+            </button>
+          </div>
+        </div>
+
+        <p
+          id="hero-action-toast"
+          role="status"
+          aria-live="polite"
+          class="mt-1.5 min-h-[16px] text-center font-mono text-[10.5px] text-[#9ED6B0] opacity-0 transition-opacity duration-300"
+        ></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seamless Night-to-Day Transition into Warm Editorial Paper (#F4F0E8) -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none relative z-10 h-14 w-full sm:h-16"
+    style="background: linear-gradient(180deg, rgba(14,13,11,0) 0%, rgba(14,13,11,0.72) 22%, rgba(92,86,77,0.88) 58%, #F4F0E8 100%);"
+  ></div>
+</section>
+
+<style>
+  @keyframes hero-live-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    70%,
+    100% {
+      transform: scale(2.25);
+      opacity: 0;
+    }
+  }
+  .hero-live-ping {
+    animation: hero-live-pulse 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  .hero-paper-grain {
+    background-image: url('/images/paper-grain-128.png');
+    background-size: 128px 128px;
+  }
+
+  /* A4: Balanced line wrapping prevents orphan "of?" on Live & Result titles */
+  .hero-h1 {
+    text-wrap: balance;
+  }
+
+  /* A6: Reserve Live 2-line H1 height for CLS < 0.05; tighten Result state so single-line titles sit close to subheadline */
+  #wuxing-hero[data-hero-state='live'] .hero-h1 {
+    min-height: 2.22em;
+  }
+  #wuxing-hero[data-hero-state='result'] .hero-h1 {
+    min-height: 0;
+    max-width: 22ch;
+  }
+  #wuxing-hero[data-hero-state='result'] .hero-sub {
+    margin-top: 10px;
+    min-height: 0;
+  }
+
+  #wuxing-hero[data-hero-state='result'] #hero-phone-live-actions {
+    display: none;
+  }
+  #wuxing-hero[data-hero-state='result'] #hero-action-toast {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    #wuxing-hero[data-hero-state='result'] .hero-phone-width {
+      max-width: 232px;
+    }
+    #wuxing-hero[data-hero-state='result'] #hero-phone-card {
+      padding: 8px;
+      border-radius: 20px;
+    }
+    #wuxing-hero[data-hero-state='result'] #hero-stage {
+      padding-top: 86px;
+      padding-bottom: 24px;
+    }
+  }
+
+  /* Mobile (<1024px) result state: Title (1) -> Compact Phone (2) -> Download/Share & Collapsed Email (3) -> Form (4) */
+  @media (max-width: 1023px) {
+    #wuxing-hero[data-hero-state='result'] #hero-stage {
+      padding-top: 74px;
+      padding-bottom: 24px;
+    }
+    #wuxing-hero[data-hero-state='result'] #hero-grid {
+      gap: 9px;
+    }
+    #wuxing-hero[data-hero-state='result'] .hero-h1 {
+      margin-top: 6px;
+      min-height: 0;
+      font-size: 1.66rem;
+      line-height: 1.08;
+    }
+    #wuxing-hero[data-hero-state='result'] .hero-sub {
+      margin-top: 5px;
+      min-height: 0;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    #wuxing-hero[data-hero-state='result'] .hero-ratio-wrap {
+      margin-top: 6px;
+    }
+    #wuxing-hero[data-hero-state='result'] #hero-balance-labels {
+      margin-top: 4px;
+      min-height: 0;
+      font-size: 9.5px;
+      gap: 3px 10px;
+    }
+    #wuxing-hero[data-hero-state='result'] #hero-phone-block {
+      order: 2;
+    }
+    #wuxing-hero[data-hero-state='result'] #hero-result-actions-block {
+      order: 3;
+      max-width: 100%;
+    }
+    #wuxing-hero[data-hero-state='result'] #hero-header-block {
+      min-height: 0;
+    }
+    #wuxing-hero[data-hero-state='result'] #hero-form-block {
+      order: 4;
+      min-height: 0;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    #wuxing-hero[data-hero-state='result'] .hero-phone-width {
+      max-width: 152px;
+    }
+    #wuxing-hero[data-hero-state='result'] #hero-phone-topbar {
+      max-width: 240px;
+      margin-bottom: 5px;
+    }
+    #wuxing-hero[data-hero-state='result'] #hero-phone-card {
+      padding: 6px;
+      border-radius: 18px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-live-ping {
+      animation: none;
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  import type { FiveElement, BaZiCalculationResult } from '@/utils/baziCalculator';
+  import type { HeroWashBackground, ElementRatios } from '@/scripts/heroWashBackground';
+  import type { HeroDetailParticles } from '@/scripts/heroDetailParticles';
+  import {
+    renderElementWallpaperAsync,
+    downloadElementWallpaper,
+    exportElementWallpaperBlob,
+    type ElementWallpaperOptions,
+    type WallpaperTheme,
+  } from '@/scripts/elementWallpaper';
+  import { getArchetypeByStem, getArchetypeBySlug } from '@/utils/archetypes';
+  import { trackEvent } from '@/utils/analytics';
+  import { SITE } from '@/config/site';
+
+  const BAR_ORDER: FiveElement[] = ['Metal', 'Wood', 'Water', 'Fire', 'Earth'];
+  const MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+  const DEFAULT_RATIOS: ElementRatios = {
+    Metal: 24,
+    Wood: 18,
+    Water: 26,
+    Fire: 14,
+    Earth: 18,
+  };
+
+  // Eagerly preload calendar module right at script evaluation so live moment resolves immediately!
+  let baziPromise: Promise<typeof import('@/utils/baziCalculator')> | null = import('@/utils/baziCalculator');
+  function loadBazi() {
+    if (!baziPromise) {
+      baziPromise = import('@/utils/baziCalculator');
+    }
+    return baziPromise;
+  }
+
+  function p2(n: number): string {
+    return String(n).padStart(2, '0');
+  }
+
+  function formatLocalYmd(d: Date): string {
+    return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+  }
+
+  function formatLocalHm(d: Date): string {
+    return `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  }
+
+  function articleFor(name: string): string {
+    return /^[aeiou]/i.test(name.trim()) ? 'an' : 'a';
+  }
+
+  function formatRatioDisplay(rawPct: number): string {
+    const pct = Math.max(0, Math.round(rawPct || 0));
+    if (pct === 0) return '—';
+    if (pct < 10) return 'quiet';
+    return `${pct}%`;
+  }
+
+  function analyzeChartDistribution(ratios: ElementRatios): {
+    dominant: FiveElement;
+    dominantPct: number;
+    lowest: FiveElement;
+    lowestPct: number;
+    absent: FiveElement[];
+    quietEls: FiveElement[];
+  } {
+    const entries = BAR_ORDER.map((el) => ({
+      el,
+      pct: Math.max(0, Math.round(ratios[el] || 0)),
+    }));
+    const sorted = [...entries].sort((a, b) => b.pct - a.pct);
+    const dominant = sorted[0]?.el ?? 'Water';
+    const dominantPct = sorted[0]?.pct ?? 0;
+    const lowest = sorted[sorted.length - 1]?.el ?? 'Wood';
+    const lowestPct = sorted[sorted.length - 1]?.pct ?? 0;
+    const absent = entries.filter((e) => e.pct === 0).map((e) => e.el);
+    const quietEls = entries.filter((e) => e.pct > 0 && e.pct < 10).map((e) => e.el);
+    return { dominant, dominantPct, lowest, lowestPct, absent, quietEls };
+  }
+
+  function joinElementNames(list: FiveElement[]): string {
+    if (list.length === 0) return '';
+    if (list.length === 1) return list[0];
+    if (list.length === 2) return `${list[0]} and ${list[1]}`;
+    return `${list.slice(0, -1).join(', ')}, and ${list[list.length - 1]}`;
+  }
+
+  function buildDescriptiveBalanceSentence(ratios: ElementRatios): string {
+    const { dominant, dominantPct, lowest, lowestPct, absent, quietEls } = analyzeChartDistribution(ratios);
+    const domStr = `${dominant} leads at ${formatRatioDisplay(dominantPct)}`;
+    if (absent.length > 0) {
+      const verb = absent.length === 1 ? 'is' : 'are';
+      return `${domStr}; ${joinElementNames(absent)} ${verb} not present in your chart.`;
+    }
+    if (quietEls.length > 0) {
+      const verb = quietEls.length === 1 ? 'is' : 'are';
+      return `${domStr}; ${joinElementNames(quietEls)} ${verb} quiet.`;
+    }
+    return `${domStr}; ${lowest} sits steady at ${formatRatioDisplay(lowestPct)}.`;
+  }
+
+  function isIosDevice(): boolean {
+    if (typeof navigator === 'undefined') return false;
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  }
+
+  function initRound3Hero() {
+    const heroSection = document.getElementById('wuxing-hero');
+    const washCanvas = document.getElementById('hero-wash-canvas') as HTMLCanvasElement | null;
+    const particleCanvas = document.getElementById('hero-particle-canvas') as HTMLCanvasElement | null;
+    const badgeText = document.getElementById('hero-badge-text');
+    const liveDotWrap = document.getElementById('hero-live-dot-wrap');
+    const resetLiveBtn = document.getElementById('hero-reset-live-btn') as HTMLButtonElement | null;
+    const headlineEl = document.getElementById('hero-headline');
+    const subheadline = document.getElementById('hero-subheadline');
+    const balanceBar = document.getElementById('hero-balance-bar');
+    const balanceLabels = document.getElementById('hero-balance-labels');
+    const absentNote = document.getElementById('hero-absent-note');
+
+    const birthForm = document.getElementById('hero-birthday-form') as HTMLFormElement | null;
+    const birthdayInput = document.getElementById('hero-birthday-input') as HTMLInputElement | null;
+    const timeToggle = document.getElementById('hero-time-toggle') as HTMLButtonElement | null;
+    const timeRow = document.getElementById('hero-time-row');
+    const timeInput = document.getElementById('hero-birthtime-input') as HTMLInputElement | null;
+    const formError = document.getElementById('hero-form-error');
+    const revealBtn = document.getElementById('hero-reveal-btn') as HTMLButtonElement | null;
+    const revealLabel = document.getElementById('hero-reveal-label');
+
+    const resultActionsBlock = document.getElementById('hero-result-actions-block');
+    const resultDownloadBtn = document.getElementById('hero-result-download-btn') as HTMLButtonElement | null;
+    const resultDownloadLabel = document.getElementById('hero-result-download-label');
+    const resultShareBtn = document.getElementById('hero-result-share-btn') as HTMLButtonElement | null;
+    const emailToggleBtn = document.getElementById('hero-email-toggle') as HTMLButtonElement | null;
+    const emailDrawer = document.getElementById('hero-email-drawer');
+    const leadHook = document.getElementById('hero-lead-hook');
+    const emailForm = document.getElementById('hero-email-form') as HTMLFormElement | null;
+    const emailInput = document.getElementById('hero-email-input') as HTMLInputElement | null;
+    const emailConsent = document.getElementById('hero-email-consent') as HTMLInputElement | null;
+    const emailStatus = document.getElementById('hero-email-status');
+    const readingLink = document.getElementById('hero-reading-link') as HTMLAnchorElement | null;
+    const resultToast = document.getElementById('hero-result-toast');
+
+    const themeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-btn]'));
+    const poster = document.getElementById('hero-wallpaper-poster') as HTMLImageElement | null;
+    const canvasA = document.getElementById('hero-wallpaper-canvas-a') as HTMLCanvasElement | null;
+    const canvasB = document.getElementById('hero-wallpaper-canvas-b') as HTMLCanvasElement | null;
+    const generatingOverlay = document.getElementById('hero-generating-overlay');
+    const liveDownloadBtn = document.getElementById('hero-download-btn') as HTMLButtonElement | null;
+    const liveDownloadLabel = document.getElementById('hero-download-label');
+    const liveShareBtn = document.getElementById('hero-share-btn') as HTMLButtonElement | null;
+    const liveToast = document.getElementById('hero-action-toast');
+
+    if (!heroSection || !washCanvas || !canvasA || !canvasB || !birthForm || !birthdayInput) return;
+
+    const todayYmd = formatLocalYmd(new Date());
+    birthdayInput.max = todayYmd;
+    birthdayInput.value = '';
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const urlParams = new URLSearchParams(window.location.search);
+    const themeParam = urlParams.get('theme');
+    const bgParam = urlParams.get('bg'); // 'off' disables bg canvas; 'force' forces immediate mobile bg
+    const bgOff = bgParam === 'off';
+    const bgForce = bgParam === 'force';
+    const skipIntroParam = urlParams.get('skipIntro') === '1';
+
+    // Item #5: Default Dark, and prioritize OS prefers-color-scheme when explicitly set; Light toggleable
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+    let wallpaperTheme: WallpaperTheme =
+      themeParam === 'dark' || themeParam === 'light'
+        ? themeParam
+        : prefersDark
+          ? 'dark'
+          : prefersLight
+            ? 'light'
+            : 'dark';
+
+    let mode: 'live' | 'personal' = 'live';
+    let activeBuffer: 'a' | 'b' = 'a';
+    let renderToken = 0;
+    let toastTimer: number | null = null;
+    let washBg: HeroWashBackground | null = null;
+    let detailParticles: HeroDetailParticles | null = null;
+    let bgStarted = false;
+    let wallpaperRenderedOnce = false;
+
+    let liveState: {
+      ratios: ElementRatios;
+      chartName: string;
+      chartSlug: string;
+      polarity: string;
+      coreElement: FiveElement;
+      seedKey: string;
+      dominant: FiveElement;
+      lowest: FiveElement;
+    } = {
+      ratios: { ...DEFAULT_RATIOS },
+      chartName: 'Sunlit Ridge',
+      chartSlug: 'sunlit-ridge',
+      polarity: 'Yang',
+      coreElement: 'Earth',
+      seedKey: 'live-default',
+      dominant: 'Water',
+      lowest: 'Fire',
+    };
+
+    let activeArtwork: ElementWallpaperOptions & {
+      dominant: FiveElement;
+      lowest: FiveElement;
+      birthDate?: string;
+      birthTime?: string;
+      sharePath: string;
+    } = {
+      seedKey: liveState.seedKey,
+      ratios: { ...liveState.ratios },
+      chartName: liveState.chartName,
+      chartSlug: liveState.chartSlug,
+      theme: wallpaperTheme,
+      dominant: liveState.dominant,
+      lowest: liveState.lowest,
+      sharePath: '/?chart=sunlit-ridge',
+    };
+
+    function syncThemeButtons() {
+      themeBtns.forEach((btn) => {
+        const active = btn.dataset.themeBtn === wallpaperTheme;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.className = active
+          ? 'cursor-pointer rounded-full bg-[#F7F4EE] px-2.5 py-0.5 font-medium text-[#0E0D0B] transition'
+          : 'cursor-pointer rounded-full px-2.5 py-0.5 text-[#C8C2B7] transition hover:text-white';
+      });
+    }
+    syncThemeButtons();
+
+    function showToast(msg: string) {
+      const target = mode === 'personal' ? resultToast : liveToast;
+      if (!target) return;
+      target.textContent = msg;
+      target.classList.remove('opacity-0');
+      target.classList.add('opacity-100');
+      if (toastTimer) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        target.classList.remove('opacity-100');
+        target.classList.add('opacity-0');
+      }, 3600);
+    }
+
+    function setGenerating(busy: boolean) {
+      if (!generatingOverlay) return;
+      const lbl = document.getElementById('hero-generating-label');
+      if (busy) {
+        if (lbl) lbl.textContent = 'Generating...';
+        generatingOverlay.hidden = false;
+        generatingOverlay.classList.remove('opacity-0');
+        generatingOverlay.classList.add('opacity-100');
+      } else {
+        generatingOverlay.classList.remove('opacity-100');
+        generatingOverlay.classList.add('opacity-0');
+        generatingOverlay.hidden = true;
+      }
+    }
+
+    function updateBalanceBar(ratios: ElementRatios) {
+      let hasAbsent = false;
+      for (const el of BAR_ORDER) {
+        const pct = Math.max(0, Math.round(ratios[el] || 0));
+        if (pct === 0) hasAbsent = true;
+        const seg = balanceBar?.querySelector<HTMLElement>(`[data-bar="${el}"]`);
+        if (seg) seg.style.width = `${pct}%`;
+        const pctEl = balanceLabels?.querySelector<HTMLElement>(`[data-pct="${el}"]`);
+        if (pctEl) {
+          pctEl.textContent = formatRatioDisplay(pct);
+          pctEl.className =
+            pct === 0
+              ? 'font-normal text-[#8E887E]'
+              : pct < 10
+                ? 'font-normal italic text-[#BDB7AC]'
+                : 'font-medium text-[#F5F2EC] tabular-nums';
+        }
+      }
+      balanceBar?.classList.remove('opacity-0');
+      balanceBar?.classList.add('opacity-100');
+      balanceLabels?.classList.remove('opacity-0');
+      balanceLabels?.classList.add('opacity-100');
+      if (absentNote) {
+        if (hasAbsent) {
+          absentNote.textContent = '— not present in your chart';
+          absentNote.hidden = false;
+        } else {
+          absentNote.textContent = '';
+          absentNote.hidden = true;
+        }
+      }
+    }
+
+    async function renderWallpaperSmooth(opts: ElementWallpaperOptions, showBusy = false) {
+      const token = ++renderToken;
+      wallpaperRenderedOnce = true;
+      if (showBusy) setGenerating(true);
+
+      const nextCanvas = activeBuffer === 'a' ? canvasB! : canvasA!;
+      const prevCanvas = activeBuffer === 'a' ? canvasA! : canvasB!;
+
+      const isNarrow = window.innerWidth < 768;
+      await renderElementWallpaperAsync(nextCanvas, {
+        ...opts,
+        width: isNarrow ? 240 : 340,
+        height: isNarrow ? 520 : 737,
+      });
+
+      if (token !== renderToken) return;
+
+      nextCanvas.classList.remove('opacity-0');
+      nextCanvas.classList.add('opacity-100');
+      prevCanvas.classList.remove('opacity-100');
+      prevCanvas.classList.add('opacity-0');
+
+      if (poster && !poster.classList.contains('opacity-0')) {
+        globalThis.setTimeout(() => {
+          poster.classList.remove('opacity-100');
+          poster.classList.add('opacity-0');
+        }, 120);
+      }
+
+      activeBuffer = activeBuffer === 'a' ? 'b' : 'a';
+      if (showBusy) setGenerating(false);
+    }
+
+    function showResultActions() {
+      if (!resultActionsBlock) return;
+      if (leadHook) {
+        const desc = buildDescriptiveBalanceSentence(activeArtwork.ratios);
+        leadHook.textContent = `${desc} Enter your email to receive your full elemental reading and material notes.`;
+      }
+      if (readingLink) {
+        const params = new URLSearchParams();
+        if (activeArtwork.birthDate) params.set('d', activeArtwork.birthDate);
+        if (activeArtwork.birthTime) params.set('t', activeArtwork.birthTime);
+        const qs = params.toString();
+        readingLink.href = `/reading/${activeArtwork.chartSlug}${qs ? `?${qs}` : ''}`;
+      }
+      if (emailDrawer) emailDrawer.hidden = true;
+      if (emailToggleBtn) {
+        emailToggleBtn.setAttribute('aria-expanded', 'false');
+        emailToggleBtn.textContent = 'Get your full reading by email →';
+      }
+      if (resultActionsBlock.hidden) {
+        resultActionsBlock.hidden = false;
+        requestAnimationFrame(() => {
+          resultActionsBlock.classList.remove('opacity-0');
+          resultActionsBlock.classList.add('opacity-100');
+        });
+      }
+    }
+
+    function syncTickingClock() {
+      const now = new Date();
+      if (mode === 'live' && badgeText) {
+        badgeText.textContent = `LIVE · ${MONTHS_SHORT[now.getMonth()]} ${p2(now.getDate())} · ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
+      }
+    }
+    syncTickingClock();
+    window.setInterval(syncTickingClock, 1000);
+
+    async function startBackgroundEngines() {
+      if (bgStarted || bgOff) return;
+      bgStarted = true;
+
+      const [{ HeroWashBackground: WashClass }, { HeroDetailParticles: ParticleClass }] = await Promise.all([
+        import('@/scripts/heroWashBackground'),
+        import('@/scripts/heroDetailParticles'),
+      ]);
+
+      washCanvas!.classList.remove('hidden');
+      washCanvas!.style.filter = 'blur(1.8px)';
+      washCanvas!.style.transform = 'scale(1.025)';
+
+      washBg = new WashClass({
+        canvas: washCanvas!,
+        initialRatios: activeArtwork.ratios,
+        reducedMotion,
+        skipIntro: skipIntroParam,
+        onFirstFrame: () => {
+          washCanvas!.classList.remove('opacity-0');
+          washCanvas!.classList.add('opacity-100');
+        },
+        onStaticFallback: () => {
+          // A3: Smoothly dissolve back to CSS multi-element gradient + poster without layout jump
+          washCanvas!.classList.remove('opacity-100');
+          washCanvas!.classList.add('opacity-0');
+          if (particleCanvas) {
+            detailParticles?.pause();
+            particleCanvas.classList.remove('opacity-100');
+            particleCanvas.classList.add('opacity-0');
+          }
+        },
+      });
+      washBg.start();
+
+      if (particleCanvas) {
+        detailParticles = new ParticleClass({
+          canvas: particleCanvas,
+          initialRatios: activeArtwork.ratios,
+          reducedMotion,
+        });
+        detailParticles.start();
+        particleCanvas.classList.remove('opacity-0');
+        particleCanvas.classList.add('opacity-100');
+      }
+
+      // Click anywhere on background outside controls -> drop dominant ink bloom + subtle particle burst
+      heroSection!.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement | null;
+        if (
+          target?.closest(
+            'button, a, input, label, form, #hero-phone-card, #hero-theme-toggle, #hero-result-actions-block'
+          )
+        ) {
+          return;
+        }
+        washBg?.dropInk(e.clientX, e.clientY);
+        detailParticles?.burstAt(e.clientX, e.clientY, activeArtwork.dominant);
+      });
+
+      if (typeof IntersectionObserver !== 'undefined' && !reducedMotion) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            if (entries[0]?.isIntersecting) {
+              if (!document.hidden) {
+                washBg?.resume();
+                detailParticles?.resume();
+              }
+            } else {
+              washBg?.pause();
+              detailParticles?.pause();
+            }
+          },
+          { threshold: 0.05 }
+        );
+        io.observe(heroSection!);
+      }
+    }
+
+    async function applyLiveUi(showBusy = false, deferCanvas = false) {
+      mode = 'live';
+      heroSection!.dataset.heroState = 'live';
+      if (liveDotWrap) liveDotWrap.hidden = false;
+      if (resetLiveBtn) resetLiveBtn.hidden = true;
+
+      // Item #1: H1 stays stable ("What is this moment made of?"), element name fades in cleanly on line 2!
+      if (headlineEl) headlineEl.textContent = 'What is this moment made of?';
+      if (subheadline) {
+        subheadline.textContent = `This moment carries ${articleFor(liveState.chartName)} ${liveState.chartName} chart — the pattern of ${liveState.polarity} ${liveState.coreElement}.`;
+        subheadline.classList.remove('opacity-0');
+        subheadline.classList.add('opacity-100');
+      }
+
+      if (resultActionsBlock) {
+        resultActionsBlock.classList.add('opacity-0');
+        resultActionsBlock.hidden = true;
+      }
+      if (emailDrawer) emailDrawer.hidden = true;
+      updateBalanceBar(liveState.ratios);
+
+      activeArtwork = {
+        seedKey: liveState.seedKey,
+        ratios: { ...liveState.ratios },
+        chartName: liveState.chartName,
+        chartSlug: liveState.chartSlug,
+        theme: wallpaperTheme,
+        dominant: liveState.dominant,
+        lowest: liveState.lowest,
+        sharePath: `/?chart=${liveState.chartSlug}`,
+      };
+
+      washBg?.setRatios(liveState.ratios, 1200);
+      detailParticles?.setRatios(liveState.ratios);
+      if (!deferCanvas) {
+        await renderWallpaperSmooth(activeArtwork, showBusy);
+      }
+      syncTickingClock();
+    }
+
+    async function applyPersonalUi(
+      bazi: BaZiCalculationResult,
+      birthDate: string,
+      birthTime?: string
+    ) {
+      mode = 'personal';
+      heroSection!.dataset.heroState = 'result';
+      const archetype = getArchetypeByStem(bazi.dayMaster.stem);
+      const dist = analyzeChartDistribution(bazi.percentages);
+      const seedKey = birthTime ? `${birthDate}|${birthTime}` : `${birthDate}|no-time`;
+
+      if (liveDotWrap) liveDotWrap.hidden = true;
+      if (badgeText) badgeText.textContent = 'YOUR ELEMENT CARD';
+      if (resetLiveBtn) resetLiveBtn.hidden = false;
+
+      if (headlineEl) headlineEl.textContent = `You are ${articleFor(archetype.name)} ${archetype.name}.`;
+      if (subheadline) {
+        subheadline.textContent = `${archetype.name} — the pattern of ${archetype.polarity} ${archetype.element}. ${buildDescriptiveBalanceSentence(bazi.percentages)}`;
+        subheadline.classList.remove('opacity-0');
+        subheadline.classList.add('opacity-100');
+      }
+
+      updateBalanceBar(bazi.percentages);
+
+      const shareParams = new URLSearchParams({ chart: archetype.slug, d: birthDate });
+      if (birthTime) shareParams.set('t', birthTime);
+
+      activeArtwork = {
+        seedKey,
+        ratios: { ...bazi.percentages },
+        chartName: archetype.name,
+        chartSlug: archetype.slug,
+        theme: wallpaperTheme,
+        dominant: dist.dominant,
+        lowest: dist.lowest,
+        birthDate,
+        birthTime,
+        sharePath: `/?${shareParams.toString()}`,
+      };
+
+      showResultActions();
+
+      // Ensure live bg engines activate when user interacts by submitting a birthday
+      void startBackgroundEngines();
+
+      if (window.innerWidth < 1024 && window.scrollY > 40) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      washBg?.setRatios(bazi.percentages, 1300);
+      detailParticles?.setRatios(bazi.percentages);
+      await renderWallpaperSmooth(activeArtwork, true);
+    }
+
+    // STEP A (Immediate on script init — zero delay!): Compute Live BaZi & fade in moment line + ratio bar
+    const isMobileViewport = window.innerWidth < 768;
+    const deferMobileHeavyWork = isMobileViewport && !bgForce && !urlParams.get('d');
+
+    void (async () => {
+      try {
+        const { calculateBaZiFiveElements } = await loadBazi();
+        const now = new Date();
+        const ymd = formatLocalYmd(now);
+        const hm = formatLocalHm(now);
+        const liveResult = calculateBaZiFiveElements({
+          birthDate: ymd,
+          birthTime: hm,
+          unknownTime: false,
+        });
+        const liveArch = getArchetypeByStem(liveResult.dayMaster.stem);
+        const dist = analyzeChartDistribution(liveResult.percentages);
+        liveState = {
+          ratios: { ...liveResult.percentages },
+          chartName: liveArch.name,
+          chartSlug: liveArch.slug,
+          polarity: liveArch.polarity,
+          coreElement: liveArch.element,
+          seedKey: `live-${ymd}-${hm.slice(0, 2)}`,
+          dominant: dist.dominant,
+          lowest: dist.lowest,
+        };
+
+        const sharedDate = urlParams.get('d');
+        const sharedTime = urlParams.get('t') || undefined;
+        const sharedChart = urlParams.get('chart');
+
+        if (sharedDate && /^\d{4}-\d{2}-\d{2}$/.test(sharedDate)) {
+          birthdayInput.value = sharedDate;
+          if (sharedTime && timeInput && timeRow && timeToggle) {
+            timeInput.value = sharedTime;
+            timeRow.hidden = false;
+            timeToggle.setAttribute('aria-expanded', 'true');
+            timeToggle.textContent = '− Hide birth time';
+          }
+          const personalBazi = calculateBaZiFiveElements({
+            birthDate: sharedDate,
+            birthTime: sharedTime,
+            unknownTime: !sharedTime,
+          });
+          await applyPersonalUi(personalBazi, sharedDate, sharedTime);
+        } else if (sharedChart && getArchetypeBySlug(sharedChart)) {
+          const arch = getArchetypeBySlug(sharedChart)!;
+          liveState.chartName = arch.name;
+          liveState.chartSlug = arch.slug;
+          liveState.polarity = arch.polarity;
+          liveState.coreElement = arch.element;
+          await applyLiveUi(false, deferMobileHeavyWork);
+        } else {
+          await applyLiveUi(false, deferMobileHeavyWork);
+        }
+      } catch {
+        if (!deferMobileHeavyWork) {
+          await renderWallpaperSmooth(activeArtwork, false);
+        }
+      }
+
+      // STEP B: Start animated WebGL background + particles
+      // - Desktop (>=768px) or ?bg=force: start right away (<=40ms) so 2s staggered intro plays immediately.
+      // - Mobile (<768px): show rich CSS first-frame + Dark static poster for Perf >= 80 & TBT < 600ms,
+      //   then launch live WebGL + particles + live phone canvas smoothly on first user interaction!
+      if (!bgOff) {
+        if (!deferMobileHeavyWork) {
+          globalThis.setTimeout(() => startBackgroundEngines(), 30);
+        } else {
+          const activateOnInteraction = () => {
+            window.removeEventListener('pointerdown', activateOnInteraction);
+            window.removeEventListener('touchstart', activateOnInteraction);
+            window.removeEventListener('scroll', activateOnInteraction);
+            window.removeEventListener('keydown', activateOnInteraction);
+            heroSection.removeEventListener('focusin', activateOnInteraction);
+            startBackgroundEngines();
+            if (!wallpaperRenderedOnce) {
+              void renderWallpaperSmooth(activeArtwork, false);
+            }
+          };
+          window.addEventListener('pointerdown', activateOnInteraction, { passive: true, once: true });
+          window.addEventListener('touchstart', activateOnInteraction, { passive: true, once: true });
+          window.addEventListener('scroll', activateOnInteraction, { passive: true, once: true });
+          window.addEventListener('keydown', activateOnInteraction, { passive: true, once: true });
+          heroSection.addEventListener('focusin', activateOnInteraction, { once: true });
+        }
+      }
+    })();
+
+    // Debug & automated verification hooks
+    (window as unknown as Record<string, unknown>).__WUXING_HERO_DEBUG__ = {
+      getCanvas: () => (activeBuffer === 'a' ? canvasA : canvasB),
+      getBgCanvas: () => washCanvas,
+      getParticleCanvas: () => particleCanvas,
+      getEngineInfo: () => ({
+        bgOff,
+        bgStarted,
+        bgRenderMode: washBg?.getRenderMode() ?? (bgOff ? 'disabled' : 'deferred-mobile-css'),
+        bgResolution: washBg?.getResolution() ?? { width: 0, height: 0 },
+        particleFps: detailParticles?.getMeasuredFps() ?? 0,
+      }),
+      getState: () => ({ mode, wallpaperTheme, activeArtwork }),
+      setTheme: async (t: WallpaperTheme) => {
+        wallpaperTheme = t;
+        syncThemeButtons();
+        activeArtwork.theme = t;
+        await renderWallpaperSmooth(activeArtwork, false);
+      },
+      setBgDominant: async (el: FiveElement) => {
+        await startBackgroundEngines();
+        const mockRatios: ElementRatios = {
+          Metal: el === 'Metal' ? 46 : 13,
+          Wood: el === 'Wood' ? 46 : 14,
+          Water: el === 'Water' ? 46 : 14,
+          Fire: el === 'Fire' ? 46 : 13,
+          Earth: el === 'Earth' ? 46 : 13,
+        };
+        const stemMap: Record<FiveElement, string> = {
+          Metal: '庚',
+          Wood: '甲',
+          Water: '壬',
+          Fire: '丁',
+          Earth: '戊',
+        };
+        const arch = getArchetypeByStem(stemMap[el]);
+        updateBalanceBar(mockRatios);
+        washBg?.skipIntroAndSnap(mockRatios);
+        detailParticles?.setRatios(mockRatios);
+        activeArtwork = {
+          ...activeArtwork,
+          seedKey: `showcase-${el.toLowerCase()}`,
+          ratios: mockRatios,
+          chartName: arch.name,
+          chartSlug: arch.slug,
+          theme: wallpaperTheme,
+          dominant: el,
+        };
+        if (subheadline) {
+          subheadline.textContent = `This moment carries ${articleFor(arch.name)} ${arch.name} chart — the pattern of ${arch.polarity} ${arch.element}.`;
+          subheadline.classList.remove('opacity-0');
+          subheadline.classList.add('opacity-100');
+        }
+        await renderWallpaperSmooth(activeArtwork, false);
+      },
+      dropInkAt: (x: number, y: number) => {
+        void startBackgroundEngines().then(() => {
+          washBg?.dropInk(x, y);
+          detailParticles?.burstAt(x, y, activeArtwork.dominant);
+        });
+      },
+      getPerfState: () => washBg?.getPerfState() ?? null,
+      downloadExport: () => downloadElementWallpaper(activeArtwork),
+    };
+
+    // Light / Dark Wallpaper Theme Toggle
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextTheme = btn.dataset.themeBtn === 'dark' ? 'dark' : 'light';
+        if (nextTheme === wallpaperTheme && wallpaperRenderedOnce) return;
+        wallpaperTheme = nextTheme;
+        syncThemeButtons();
+        activeArtwork = { ...activeArtwork, theme: wallpaperTheme };
+        void renderWallpaperSmooth(activeArtwork, true);
+      });
+    });
+
+    // Collapsed Optional Birth Time Toggle
+    timeToggle?.addEventListener('click', () => {
+      const isHidden = timeRow?.hidden ?? true;
+      if (isHidden) {
+        if (timeRow) timeRow.hidden = false;
+        timeToggle.setAttribute('aria-expanded', 'true');
+        timeToggle.textContent = '− Hide birth time';
+      } else {
+        if (timeRow) timeRow.hidden = true;
+        timeToggle.setAttribute('aria-expanded', 'false');
+        timeToggle.textContent = '+ Add birth time (optional)';
+        if (timeInput) timeInput.value = '';
+      }
+    });
+
+    // Collapsed Email Drawer Toggle (Result State)
+    emailToggleBtn?.addEventListener('click', () => {
+      if (!emailDrawer) return;
+      const isHidden = emailDrawer.hidden;
+      if (isHidden) {
+        emailDrawer.hidden = false;
+        emailToggleBtn.setAttribute('aria-expanded', 'true');
+        emailToggleBtn.textContent = 'Hide email form';
+        emailInput?.focus();
+      } else {
+        emailDrawer.hidden = true;
+        emailToggleBtn.setAttribute('aria-expanded', 'false');
+        emailToggleBtn.textContent = 'Get your full reading by email →';
+      }
+    });
+
+    // Birthday Form Submission
+    birthForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawDate = birthdayInput.value.trim();
+      if (!rawDate || !/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+        if (formError) {
+          formError.textContent = 'Please enter your birth date (YYYY-MM-DD).';
+          formError.hidden = false;
+        }
+        birthdayInput.focus();
+        return;
+      }
+      if (rawDate < '1900-01-01' || rawDate > todayYmd) {
+        if (formError) {
+          formError.textContent = `Please choose a date between 1900-01-01 and ${todayYmd}.`;
+          formError.hidden = false;
+        }
+        birthdayInput.focus();
+        return;
+      }
+
+      if (formError) formError.hidden = true;
+      if (revealBtn) revealBtn.disabled = true;
+      if (revealLabel) revealLabel.textContent = 'Generating...';
+
+      const rawTime =
+        timeRow && !timeRow.hidden && timeInput?.value
+          ? timeInput.value.trim()
+          : undefined;
+
+      try {
+        const { calculateBaZiFiveElements } = await loadBazi();
+        const bazi = calculateBaZiFiveElements({
+          birthDate: rawDate,
+          birthTime: rawTime,
+          unknownTime: !rawTime,
+        });
+
+        trackEvent('birthday_submit', {
+          has_time: Boolean(rawTime),
+          dominant: bazi.dominantElement,
+          day_master: bazi.dayMaster.element,
+        });
+
+        await applyPersonalUi(bazi, rawDate, rawTime);
+        showToast(`${activeArtwork.chartName} Element Wallpaper ready.`);
+      } catch {
+        if (formError) {
+          formError.textContent = 'Please enter a valid calendar date.';
+          formError.classList.remove('hidden');
+        }
+      } finally {
+        if (revealBtn) revealBtn.disabled = false;
+        if (revealLabel) revealLabel.textContent = 'Reveal my element';
+      }
+    });
+
+    resetLiveBtn?.addEventListener('click', () => {
+      birthdayInput.value = '';
+      if (timeInput) timeInput.value = '';
+      void applyLiveUi(true, false);
+      showToast('Returned to live moment.');
+    });
+
+    // Item #8: Download Handler (Uses native navigator.share({ files }) on iOS Safari for direct Save Image to Photos!)
+    async function handleDownload(btn: HTMLButtonElement | null, labelEl: HTMLElement | null) {
+      const prev = labelEl?.textContent || 'Download Wallpaper';
+      if (btn) btn.disabled = true;
+      if (labelEl) labelEl.textContent = 'Rendering...';
+      setGenerating(true);
+      try {
+        if (isIosDevice() && typeof navigator.share === 'function') {
+          try {
+            const { blob } = await exportElementWallpaperBlob(activeArtwork);
+            if (blob) {
+              const filename = `wuxing-${activeArtwork.chartSlug}-${activeArtwork.theme}-1290x2796.png`;
+              const file = new File([blob], filename, { type: 'image/png' });
+              if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                  files: [file],
+                  title: `${activeArtwork.chartName} Element Wallpaper`,
+                });
+                trackEvent('wallpaper_download', {
+                  archetype: activeArtwork.chartSlug,
+                  dominant: activeArtwork.dominant,
+                  theme: activeArtwork.theme,
+                  method: 'ios_share_sheet',
+                  mode,
+                });
+                showToast('Tap "Save Image" to add to Photos & Lockscreen.');
+                if (mode === 'live') showResultActions();
+                return;
+              }
+            }
+          } catch (err) {
+            // If user cancelled iOS share sheet, do not force fallback download
+            if (err instanceof DOMException && err.name === 'AbortError') {
+              return;
+            }
+          }
+        }
+
+        const { filename } = await downloadElementWallpaper(activeArtwork);
+        trackEvent('wallpaper_download', {
+          archetype: activeArtwork.chartSlug,
+          dominant: activeArtwork.dominant,
+          theme: activeArtwork.theme,
+          method: 'direct_download',
+          mode,
+        });
+        showToast(`Saved ${filename}`);
+        if (mode === 'live') showResultActions();
+      } finally {
+        setGenerating(false);
+        if (btn) btn.disabled = false;
+        if (labelEl) labelEl.textContent = prev;
+      }
+    }
+
+    liveDownloadBtn?.addEventListener('click', () => void handleDownload(liveDownloadBtn, liveDownloadLabel));
+    resultDownloadBtn?.addEventListener('click', () => void handleDownload(resultDownloadBtn, resultDownloadLabel));
+
+    async function handleShare() {
+      const shareUrl = `${window.location.origin}${activeArtwork.sharePath}`;
+      const shareTitle = `${activeArtwork.chartName} Element Card — wuxing.life`;
+      const shareText = `My Five-Element Card is ${activeArtwork.chartName} on wuxing.life`;
+
+      try {
+        if (navigator.share) {
+          const { blob } = await exportElementWallpaperBlob(activeArtwork);
+          if (blob) {
+            const filename = `wuxing-${activeArtwork.chartSlug}-${activeArtwork.theme}-1290x2796.png`;
+            const file = new File([blob], filename, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ title: shareTitle, text: shareText, url: shareUrl, files: [file] });
+              showToast('Shared Element Wallpaper.');
+              return;
+            }
+          }
+          await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+          showToast('Shared Element Card link.');
+          return;
+        }
+      } catch {
+        // Fall through cleanly to clipboard copy
+      }
+
+      try {
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast('Element Card link copied.');
+          return;
+        }
+      } catch {
+        // Fallback text
+      }
+      showToast(`Share URL: ${shareUrl}`);
+    }
+
+    liveShareBtn?.addEventListener('click', () => void handleShare());
+    resultShareBtn?.addEventListener('click', () => void handleShare());
+
+    emailForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!emailInput || !emailConsent || !emailStatus) return;
+
+      const email = emailInput.value.trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        emailStatus.textContent = 'Please enter a valid email address.';
+        emailStatus.className = 'font-mono text-xs text-[#F2A08D]';
+        emailStatus.hidden = false;
+        emailInput.focus();
+        return;
+      }
+
+      if (!emailConsent.checked) {
+        emailStatus.textContent = 'Please check the consent box to receive your reading.';
+        emailStatus.className = 'font-mono text-xs text-[#F2A08D]';
+        emailStatus.hidden = false;
+        emailConsent.focus();
+        return;
+      }
+
+      const honeypot = (document.getElementById('hero-email-company') as HTMLInputElement | null)?.value || '';
+      const payload = {
+        email,
+        source: 'hero-reading',
+        chartSlug: activeArtwork.chartSlug,
+        dominantElement: activeArtwork.dominant,
+        lowestElement: activeArtwork.lowest,
+        birthDate: activeArtwork.birthDate ?? '',
+        consentGiven: true,
+        consentTimestamp: new Date().toISOString(),
+        consentTextVersion: '2026-12-v1',
+        companyUrl: honeypot,
+      };
+
+      try {
+        const endpoint = SITE.waitlistEndpoint || '/api/subscribe';
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          message?: string;
+          error?: string;
+        };
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Request failed');
+        }
+
+        trackEvent('email_subscribe', {
+          archetype: activeArtwork.chartSlug,
+          dominant: activeArtwork.dominant,
+          consent_recorded: true,
+          consent_text_version: '2026-12-v1',
+        });
+
+        emailInput.value = '';
+        emailConsent.checked = false;
+        emailStatus.textContent =
+          data.message || 'Check your inbox to confirm your email and receive your reading.';
+        emailStatus.className = 'font-mono text-xs text-[#9ED6B0]';
+        emailStatus.hidden = false;
+      } catch (err) {
+        emailStatus.textContent =
+          err instanceof Error && err.message
+            ? err.message
+            : 'Unable to save right now. Please try again shortly.';
+        emailStatus.className = 'font-mono text-xs text-[#F2A08D]';
+        emailStatus.hidden = false;
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRound3Hero, { once: true });
+  } else {
+    initRound3Hero();
+  }
+</script>

@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ARCHETYPES } from '@/utils/archetypes';
+---
+
+<BaseLayout
+  title="Ten Five-Element Archetypes — Day Master Profiles"
+  description="Explore all ten Day Master archetypes of the Five Elements—Wood, Fire, Earth, Metal, and Water—translated for modern living spaces and daily rhythms."
+  canonicalPath="/reading"
+>
+  <section class="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-22">
+    <div class="max-w-2xl border-b border-[#DCD6C9] pb-8">
+      <p class="font-mono text-[11px] font-medium tracking-[0.18em] text-[#B84233] uppercase">
+        The Ten Archetypes
+      </p>
+      <h1 class="mt-2 font-serif text-4xl font-medium text-[#24262B] md:text-5xl">
+        Five elements, two polarities, ten signatures.
+      </h1>
+      <p class="mt-4 text-base leading-relaxed text-[#575A60]">
+        Every day on the traditional solar calendar carries one of ten elemental signatures. Select
+        an archetype below or return to the live calendar to calculate yours.
+      </p>
+      <div class="mt-6">
+        <a
+          href="/"
+          class="inline-flex items-center border border-[#24262B] bg-[#24262B] px-5 py-2.5 font-mono text-[11px] font-medium tracking-[0.14em] text-[#FAF8F3] uppercase transition hover:border-[#B84233] hover:bg-[#B84233]"
+        >
+          Find yours on the live calendar →
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+      {
+        ARCHETYPES.map((item) => (
+          <a
+            href={`/reading/${item.slug}`}
+            class="group flex flex-col justify-between border border-[#DCD6C9] bg-[#FAF8F3] p-5 transition hover:border-[#24262B]"
+          >
+            <div>
+              <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.12em] text-[#676A70] uppercase">
+                <span>{item.polarity} {item.element}</span>
+                <span class="h-2.5 w-2.5" style={`background-color: ${item.accentHex};`} />
+              </div>
+              <h2 class="mt-4 font-serif text-2xl font-medium text-[#24262B] group-hover:text-[#B84233]">
+                {item.name}
+              </h2>
+              <p class="mt-2 text-xs leading-relaxed text-[#575A60]">{item.oneLine}</p>
+            </div>
+            <p class="mt-6 border-t border-[#E5DFD2] pt-3 font-mono text-[10px] tracking-[0.14em] text-[#24262B] uppercase group-hover:text-[#B84233]">
+              Read profile →
+            </p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,416 @@
+---
+import {
+  FIVE_ELEMENT_META,
+  FIVE_ELEMENT_ORDER,
+  type FiveElement,
+} from '@/utils/baziCalculator';
+
+interface MaterialSpot {
+  x: string;
+  y: string;
+  specimen: string;
+  wash: string;
+  swatches: string[];
+  oneLineShift: string;
+  tags: string[];
+}
+
+const MATERIAL_SPOTS: Record<FiveElement, MaterialSpot> = {
+  Wood: {
+    x: '36%',
+    y: '36%',
+    specimen: 'American Black Walnut',
+    wash: '#ECF2EC',
+    swatches: ['#3D6B4F', '#6B8B74', '#8A9A7B', '#4B5B45'],
+    oneLineShift: 'Add one tall plant or walnut tray on the left side of your desk.',
+    tags: ['Walnut', 'Bamboo', 'Raw Linen', 'Hinoki'],
+  },
+  Fire: {
+    x: '73%',
+    y: '39%',
+    specimen: 'Unglazed Terracotta Clay',
+    wash: '#F6ECE8',
+    swatches: ['#B84A39', '#C86D51', '#D99B78', '#8D3B2F'],
+    oneLineShift: 'Swap harsh overhead LEDs for one 2700K lamp after dusk.',
+    tags: ['Terracotta', 'Amber Glass', 'Sandalwood', 'Warm Light'],
+  },
+  Earth: {
+    x: '26%',
+    y: '60%',
+    specimen: 'Honed Travertine Stone',
+    wash: '#F4EFE4',
+    swatches: ['#A68255', '#C7B299', '#DDD0BC', '#7F6648'],
+    oneLineShift: 'Anchor a cluttered surface with one heavy matte stone dish.',
+    tags: ['Travertine', 'Stoneware', 'Ochre Clay', 'Vetiver'],
+  },
+  Metal: {
+    x: '50%',
+    y: '66%',
+    specimen: 'Brushed Solid H59 Brass',
+    wash: '#EFF0F2',
+    swatches: ['#7A7F86', '#B7A26B', '#C9CDD1', '#4C5057'],
+    oneLineShift: 'Clear 30% of visual clutter and leave crisp negative space.',
+    tags: ['Brushed Brass', '925 Silver', 'Porcelain', 'Eucalyptus'],
+  },
+  Water: {
+    x: '73%',
+    y: '61%',
+    specimen: 'Smoked Fluted Glass',
+    wash: '#EBF0F5',
+    swatches: ['#2F4F6B', '#5A768E', '#262B31', '#8FA4B5'],
+    oneLineShift: 'Place a smoked glass carafe bedside to invite evening stillness.',
+    tags: ['Fluted Glass', 'Obsidian', 'Ink Stone', 'Sea Salt'],
+  },
+};
+
+const initialEl: FiveElement = 'Wood';
+const initialMeta = FIVE_ELEMENT_META[initialEl];
+const initialSpot = MATERIAL_SPOTS[initialEl];
+
+const clientData = Object.fromEntries(
+  FIVE_ELEMENT_ORDER.map((el) => [
+    el,
+    {
+      ...MATERIAL_SPOTS[el],
+      key: FIVE_ELEMENT_META[el].key,
+      zhName: FIVE_ELEMENT_META[el].zhName,
+      pinyin: FIVE_ELEMENT_META[el].pinyin,
+      season: FIVE_ELEMENT_META[el].season,
+      direction: FIVE_ELEMENT_META[el].direction,
+      energyKeyword: FIVE_ELEMENT_META[el].energyKeyword,
+      colorHex: FIVE_ELEMENT_META[el].colorHex,
+      displayHex: FIVE_ELEMENT_META[el].displayHex,
+    },
+  ])
+);
+---
+
+<div
+  class="border-y border-[#DCD6C9] transition-colors duration-500"
+  style={`background-color: ${initialSpot.wash};`}
+  data-material-atlas
+  data-atlas-payload={JSON.stringify(clientData)}
+>
+  <div class="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-22">
+    <!-- Compact Header -->
+    <div class="flex flex-col justify-between gap-4 border-b border-[#24262B]/15 pb-5 md:flex-row md:items-end">
+      <div>
+        <p class="font-mono text-[11px] font-medium tracking-[0.18em] text-[#B84233] uppercase">
+          02 · Material Atlas
+        </p>
+        <h2 class="mt-1.5 font-serif text-3xl font-medium text-[#24262B] md:text-4xl">
+          Touch the five elements
+        </h2>
+      </div>
+
+      <!-- Compact 5-phase visual selector -->
+      <div
+        class="inline-flex border border-[#24262B]/20 bg-[#FAF8F3]"
+        role="tablist"
+        aria-label="Select element material"
+      >
+        {
+          FIVE_ELEMENT_ORDER.map((el) => {
+            const item = FIVE_ELEMENT_META[el];
+            const isSelected = el === initialEl;
+            return (
+              <button
+                type="button"
+                role="tab"
+                data-atlas-tab={el}
+                aria-selected={isSelected ? 'true' : 'false'}
+                class={`inline-flex cursor-pointer items-center gap-1.5 border-r border-[#24262B]/15 px-3 py-2 font-mono text-[11px] uppercase transition last:border-r-0 ${
+                  isSelected
+                    ? 'bg-[#24262B] text-[#FAF8F3]'
+                    : 'text-[#4C4F56] hover:bg-[#EFEAE0]'
+                }`}
+              >
+                <span class="h-2 w-2 shrink-0" style={`background-color: ${item.colorHex};`} />
+                <span class="font-serif text-sm normal-case">{item.zhName}</span>
+                <span class="hidden sm:inline">{item.key}</span>
+              </button>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    <!-- Visual Split: Interactive Material Photo + Visual Specimen Card -->
+    <div class="mt-8 grid items-stretch gap-6 lg:grid-cols-12">
+      <!-- Interactive Hotspot Photograph -->
+      <div class="border border-[#24262B]/15 bg-[#FAF8F3] p-3 lg:col-span-6">
+        <div class="relative overflow-hidden bg-[#EFEAE0]">
+          <img
+            src="/images/pl-001-five-materials.jpg"
+            alt="Five elemental materials: walnut wood, terracotta clay, honed travertine, brushed brass, and smoked fluted glass"
+            width="800"
+            height="860"
+            class="aspect-[4/4.3] w-full object-cover"
+            loading="lazy"
+            decoding="async"
+          />
+
+          {
+            FIVE_ELEMENT_ORDER.map((el) => {
+              const item = FIVE_ELEMENT_META[el];
+              const pos = MATERIAL_SPOTS[el];
+              const isSelected = el === initialEl;
+              return (
+                <button
+                  type="button"
+                  data-atlas-pin={el}
+                  data-color={item.colorHex}
+                  aria-label={`Inspect ${el} (${pos.specimen})`}
+                  aria-pressed={isSelected ? 'true' : 'false'}
+                  style={`left: ${pos.x}; top: ${pos.y};`}
+                  class="group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer focus:outline-none"
+                >
+                  <span
+                    data-pin-ring
+                    class={`absolute -inset-2.5 rounded-full transition duration-300 ${
+                      isSelected
+                        ? 'scale-100 opacity-30'
+                        : 'scale-75 opacity-0 group-hover:opacity-25'
+                    }`}
+                    style={`background-color: ${item.colorHex};`}
+                  />
+                  <span
+                    data-pin-badge
+                    class={`relative flex h-9 w-9 items-center justify-center border font-serif text-sm font-medium shadow-md transition duration-200 ${
+                      isSelected
+                        ? 'scale-115 border-[#FAF8F3] text-[#FAF8F3]'
+                        : 'border-[#24262B]/25 bg-[#FAF8F3]/92 text-[#24262B] hover:scale-105'
+                    }`}
+                    style={isSelected ? `background-color: ${item.colorHex};` : undefined}
+                  >
+                    {item.zhName}
+                  </span>
+                </button>
+              );
+            })
+          }
+        </div>
+        <p class="mt-2.5 flex items-center justify-between font-mono text-[10px] tracking-[0.12em] text-[#676A70] uppercase">
+          <span>PL.002 · Click any material specimen</span>
+          <span data-atlas-caption class="text-[#24262B]">{initialSpot.specimen}</span>
+        </p>
+      </div>
+
+      <!-- Right Visual Specimen Readout -->
+      <div class="flex flex-col justify-between border border-[#24262B]/15 bg-[#FAF8F3] p-6 md:p-8 lg:col-span-6">
+        <div>
+          <div class="flex items-center justify-between border-b border-[#E5DFD2] pb-4 font-mono text-[10px] tracking-[0.16em] text-[#5E6168] uppercase">
+            <span data-atlas-season>{initialMeta.season} · {initialMeta.direction}</span>
+            <span data-atlas-keyword style={`color: ${initialMeta.displayHex};`}>
+              {initialMeta.energyKeyword}
+            </span>
+          </div>
+
+          <div class="mt-6 flex items-center gap-4">
+            <div
+              data-atlas-glyph
+              class="flex h-16 w-16 shrink-0 items-center justify-center font-serif text-3xl text-[#FAF8F3]"
+              style={`background-color: ${initialMeta.colorHex};`}
+            >
+              {initialMeta.zhName}
+            </div>
+            <div>
+              <h3 class="font-serif text-3xl font-medium text-[#24262B]">
+                <span data-atlas-name>{initialMeta.key}</span>{' '}
+                <span data-atlas-pinyin class="text-lg font-normal text-[#5E6168]">
+                  {initialMeta.pinyin}
+                </span>
+              </h3>
+              <p class="mt-0.5 font-mono text-[11px] tracking-[0.12em] text-[#676A70] uppercase">
+                Specimen: <span data-atlas-specimen>{initialSpot.specimen}</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-7">
+            <p class="font-mono text-[10px] tracking-[0.16em] text-[#5E6168] uppercase">
+              Mineral Palette
+            </p>
+            <div data-atlas-swatches class="mt-2.5 grid grid-cols-4 gap-2">
+              {
+                initialSpot.swatches.map((hex) => (
+                  <div class="space-y-1">
+                    <div
+                      class="h-10 w-full border border-[#24262B]/10"
+                      style={`background-color: ${hex};`}
+                    />
+                    <span class="block font-mono text-[9px] text-[#5E6168]">{hex}</span>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <p class="font-mono text-[10px] tracking-[0.16em] text-[#5E6168] uppercase">
+              Textures &amp; Scent
+            </p>
+            <div data-atlas-tags class="mt-2.5 flex flex-wrap gap-2">
+              {
+                initialSpot.tags.map((tag) => (
+                  <span class="border border-[#DCD6C9] bg-[#F6F3EC] px-3 py-1 font-mono text-[11px] text-[#24262B]">
+                    {tag}
+                  </span>
+                ))
+              }
+            </div>
+          </div>
+
+          <div
+            data-atlas-shift-box
+            class="mt-6 border-l-2 bg-[#F6F3EC] px-4 py-3.5"
+            style={`border-color: ${initialMeta.colorHex};`}
+          >
+            <p class="font-mono text-[10px] tracking-[0.14em] text-[#5E6168] uppercase">
+              One-Minute Room Shift
+            </p>
+            <p data-atlas-shift class="mt-1 font-serif text-base text-[#24262B]">
+              {initialSpot.oneLineShift}
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5DFD2] pt-5">
+          <a
+            data-atlas-journal-link
+            href={`/journal?element=${initialEl}`}
+            class="inline-flex items-center gap-2 border border-[#24262B] bg-[#24262B] px-4 py-2.5 font-mono text-[11px] font-medium tracking-[0.12em] text-[#FAF8F3] uppercase transition hover:border-[#B84233] hover:bg-[#B84233]"
+          >
+            <span data-atlas-journal-label>{initialMeta.key} Field Notes</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href="/calculator"
+            class="font-mono text-[11px] tracking-[0.12em] text-[#676A70] uppercase underline underline-offset-4 hover:text-[#B84233]"
+          >
+            Check your <span data-atlas-check-label>{initialMeta.key}</span> % →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-material-atlas]').forEach((root) => {
+    const raw = root.dataset.atlasPayload;
+    if (!raw) return;
+    const data = JSON.parse(raw) as Record<
+      string,
+      {
+        specimen: string;
+        wash: string;
+        swatches: string[];
+        oneLineShift: string;
+        tags: string[];
+        key: string;
+        zhName: string;
+        pinyin: string;
+        season: string;
+        direction: string;
+        energyKeyword: string;
+        colorHex: string;
+        displayHex: string;
+      }
+    >;
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-atlas-tab]'));
+    const pins = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-atlas-pin]'));
+    const caption = root.querySelector<HTMLElement>('[data-atlas-caption]');
+    const season = root.querySelector<HTMLElement>('[data-atlas-season]');
+    const keyword = root.querySelector<HTMLElement>('[data-atlas-keyword]');
+    const glyph = root.querySelector<HTMLElement>('[data-atlas-glyph]');
+    const nameEl = root.querySelector<HTMLElement>('[data-atlas-name]');
+    const pinyin = root.querySelector<HTMLElement>('[data-atlas-pinyin]');
+    const specimen = root.querySelector<HTMLElement>('[data-atlas-specimen]');
+    const swatchesEl = root.querySelector<HTMLElement>('[data-atlas-swatches]');
+    const tagsEl = root.querySelector<HTMLElement>('[data-atlas-tags]');
+    const shiftBox = root.querySelector<HTMLElement>('[data-atlas-shift-box]');
+    const shift = root.querySelector<HTMLElement>('[data-atlas-shift]');
+    const journalLink = root.querySelector<HTMLAnchorElement>('[data-atlas-journal-link]');
+    const journalLabel = root.querySelector<HTMLElement>('[data-atlas-journal-label]');
+    const checkLabel = root.querySelector<HTMLElement>('[data-atlas-check-label]');
+
+    function selectElement(el: string) {
+      const info = data[el];
+      if (!info) return;
+
+      root.style.backgroundColor = info.wash;
+      if (caption) caption.textContent = info.specimen;
+      if (season) season.textContent = `${info.season} · ${info.direction}`;
+      if (keyword) {
+        keyword.textContent = info.energyKeyword;
+        keyword.style.color = info.displayHex;
+      }
+      if (glyph) {
+        glyph.textContent = info.zhName;
+        glyph.style.backgroundColor = info.colorHex;
+      }
+      if (nameEl) nameEl.textContent = info.key;
+      if (pinyin) pinyin.textContent = info.pinyin;
+      if (specimen) specimen.textContent = info.specimen;
+      if (shiftBox) shiftBox.style.borderColor = info.colorHex;
+      if (shift) shift.textContent = info.oneLineShift;
+      if (journalLink) journalLink.href = `/journal?element=${el}`;
+      if (journalLabel) journalLabel.textContent = `${info.key} Field Notes`;
+      if (checkLabel) checkLabel.textContent = info.key;
+
+      if (swatchesEl) {
+        swatchesEl.innerHTML = info.swatches
+          .map(
+            (hex) =>
+              `<div class="space-y-1"><div class="h-10 w-full border border-[#24262B]/10" style="background-color:${hex}"></div><span class="block font-mono text-[9px] text-[#5E6168]">${hex}</span></div>`
+          )
+          .join('');
+      }
+      if (tagsEl) {
+        tagsEl.innerHTML = info.tags
+          .map(
+            (t) =>
+              `<span class="border border-[#DCD6C9] bg-[#F6F3EC] px-3 py-1 font-mono text-[11px] text-[#24262B]">${t}</span>`
+          )
+          .join('');
+      }
+
+      tabs.forEach((tab) => {
+        const selected = tab.dataset.atlasTab === el;
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.className = `inline-flex cursor-pointer items-center gap-1.5 border-r border-[#24262B]/15 px-3 py-2 font-mono text-[11px] uppercase transition last:border-r-0 ${
+          selected ? 'bg-[#24262B] text-[#FAF8F3]' : 'text-[#4C4F56] hover:bg-[#EFEAE0]'
+        }`;
+      });
+
+      pins.forEach((pin) => {
+        const selected = pin.dataset.atlasPin === el;
+        pin.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        const ring = pin.querySelector<HTMLElement>('[data-pin-ring]');
+        const badge = pin.querySelector<HTMLElement>('[data-pin-badge]');
+        if (ring) {
+          ring.className = `absolute -inset-2.5 rounded-full transition duration-300 ${
+            selected ? 'scale-100 opacity-30' : 'scale-75 opacity-0 group-hover:opacity-25'
+          }`;
+        }
+        if (badge) {
+          badge.className = `relative flex h-9 w-9 items-center justify-center border font-serif text-sm font-medium shadow-md transition duration-200 ${
+            selected
+              ? 'scale-115 border-[#FAF8F3] text-[#FAF8F3]'
+              : 'border-[#24262B]/25 bg-[#FAF8F3]/92 text-[#24262B] hover:scale-105'
+          }`;
+          badge.style.backgroundColor = selected ? pin.dataset.color || '' : '';
+        }
+      });
+    }
+
+    tabs.forEach((tab) =>
+      tab.addEventListener('click', () => selectElement(tab.dataset.atlasTab!))
+    );
+    pins.forEach((pin) =>
+      pin.addEventListener('click', () => selectElement(pin.dataset.atlasPin!))
+    );
+  });
+</script>

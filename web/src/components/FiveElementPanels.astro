@@ -1,0 +1,255 @@
+---
+import type { FiveElement } from '@/utils/baziCalculator';
+
+interface ElementPanel {
+  key: FiveElement;
+  zh: string;
+  pinyin: string;
+  line: string;
+  accent: string;
+  tint: string;
+  imgBase: string;
+  alt: string;
+  href?: string;
+}
+
+interface Props {
+  /** Optional map of published field-note links per element (omitted when no published essay exists) */
+  elementLinks?: Partial<Record<FiveElement, string>>;
+}
+
+const { elementLinks = {} } = Astro.props;
+
+const PANELS: ElementPanel[] = [
+  {
+    key: 'Wood',
+    zh: '木',
+    pinyin: 'Mù',
+    line: 'Growth, patience, and the pull toward light.',
+    accent: '#3D6B4F',
+    tint: 'rgba(26, 48, 35, 0.56)',
+    imgBase: '/images/optimized/element-wood',
+    alt: 'Natural walnut timber grain and sunlit green foliage representing Wood',
+    href: elementLinks.Wood,
+  },
+  {
+    key: 'Fire',
+    zh: '火',
+    pinyin: 'Huǒ',
+    line: 'Warmth, expression, and the spark that starts things.',
+    accent: '#B84A39',
+    tint: 'rgba(66, 26, 20, 0.56)',
+    imgBase: '/images/optimized/element-fire',
+    alt: 'Warm terracotta clay and soft dusk glow representing Fire',
+    href: elementLinks.Fire,
+  },
+  {
+    key: 'Earth',
+    zh: '土',
+    pinyin: 'Tǔ',
+    line: 'Steadiness, nourishment, and the ground you return to.',
+    accent: '#C9924A',
+    tint: 'rgba(62, 45, 22, 0.56)',
+    imgBase: '/images/optimized/element-earth',
+    alt: 'Raw travertine stone and warm sandstone texture representing Earth',
+    href: elementLinks.Earth,
+  },
+  {
+    key: 'Metal',
+    zh: '金',
+    pinyin: 'Jīn',
+    line: 'Clarity, edges, and the discipline of less.',
+    accent: '#C9CDD2',
+    tint: 'rgba(30, 34, 40, 0.58)',
+    imgBase: '/images/optimized/element-metal',
+    alt: 'Brushed silver-pewter vessel and crisp architectural shadow representing Metal',
+    href: elementLinks.Metal,
+  },
+  {
+    key: 'Water',
+    zh: '水',
+    pinyin: 'Shuǐ',
+    line: 'Depth, rest, and the intelligence of flowing around.',
+    accent: '#4F88AD',
+    tint: 'rgba(18, 36, 49, 0.58)',
+    imgBase: '/images/optimized/element-water',
+    alt: 'Still dark slate and soft rippled water reflections representing Water',
+    href: elementLinks.Water,
+  },
+];
+---
+
+<section
+  id="elements"
+  aria-labelledby="elements-heading"
+  class="bg-[#F4F0E8] py-16 md:py-24"
+  style="content-visibility: auto; contain-intrinsic-size: auto 640px;"
+>
+  <div class="mx-auto max-w-6xl px-5 md:px-8">
+    <div class="mb-7 flex items-baseline justify-between gap-4">
+      <h2 id="elements-heading" class="font-serif text-3xl font-normal text-[#1F2125] md:text-4xl">
+        The five elements
+      </h2>
+      <p class="hidden font-mono text-[10.5px] tracking-[0.16em] text-[#575A60] uppercase md:block">
+        Wood · Fire · Earth · Metal · Water
+      </p>
+    </div>
+
+    <!-- Desktop: 5 horizontal expanding strips | Mobile: scroll-snap strip (~1.4 cards per viewport) -->
+    <div
+      data-element-panels
+      class="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:h-[490px] md:gap-2 md:overflow-visible md:pb-0"
+    >
+      {
+        PANELS.map((panel, idx) => (
+          <article
+            data-element-panel={panel.key}
+            data-active={idx === 0 ? 'true' : 'false'}
+            tabindex="0"
+            role="button"
+            aria-expanded={idx === 0 ? 'true' : 'false'}
+            class="element-panel group relative flex h-[400px] w-[72vw] max-w-[290px] shrink-0 snap-start cursor-pointer flex-col justify-between overflow-hidden rounded-[2px] bg-[#161513] text-[#F5F2EC] transition-[flex-grow] duration-500 ease-out focus:outline-2 focus:outline-offset-2 focus:outline-[#24262B] md:h-full md:w-auto md:max-w-none md:shrink"
+          >
+            <!-- Full-bleed responsive AVIF/WebP material photography -->
+            <picture class="pointer-events-none absolute inset-0 h-full w-full">
+              <source
+                type="image/avif"
+                srcset={`${panel.imgBase}-640.avif 640w, ${panel.imgBase}-1200.avif 1200w`}
+                sizes="(max-width: 767px) 74vw, 35vw"
+              />
+              <source
+                type="image/webp"
+                srcset={`${panel.imgBase}-640.webp 640w, ${panel.imgBase}-1200.webp 1200w`}
+                sizes="(max-width: 767px) 74vw, 35vw"
+              />
+              <img
+                src={`${panel.imgBase}-1200.webp`}
+                alt={panel.alt}
+                width="1200"
+                height="675"
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              />
+            </picture>
+
+            <!-- Tinted editorial scrim for guaranteed >= AA contrast -->
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 transition-opacity duration-500"
+              style={`background: linear-gradient(180deg, ${panel.tint} 0%, rgba(14, 13, 11, 0.34) 45%, rgba(14, 13, 11, 0.86) 100%);`}
+            />
+
+            <!-- Top Element Color Bar -->
+            <div class="relative z-10 flex items-center justify-between px-5 pt-5">
+              <span
+                class="h-1 w-8 rounded-full"
+                style={`background-color: ${panel.accent};`}
+                aria-hidden="true"
+              />
+              <span class="font-serif text-2xl text-[#F5F2EC]/90" aria-hidden="true">
+                {panel.zh}
+              </span>
+            </div>
+
+            <!-- Bottom 3-Item Content: Name (EN · 汉字 · Pinyin), One Line, Optional Field Notes Link -->
+            <div class="relative z-10 px-5 pb-6">
+              <h3 id={`panel-title-${panel.key}`} class="font-serif text-2xl font-normal tracking-tight text-[#FAF8F4] md:whitespace-nowrap">
+                {panel.key}{' '}
+                <span class="font-normal text-[#EAE4D9]/90" aria-hidden="true">
+                  · {panel.zh}
+                </span>{' '}
+                <span class="font-mono text-xs font-normal tracking-[0.06em] text-[#D8D1C4]">
+                  {panel.pinyin}
+                </span>
+              </h3>
+
+              <p class="element-panel-line mt-2.5 max-w-[28ch] text-sm leading-relaxed text-[#EFEAE0]">
+                {panel.line}
+              </p>
+
+              {panel.href && (
+                <a
+                  href={panel.href}
+                  class="element-panel-link mt-4 inline-flex items-center font-mono text-[11px] tracking-[0.12em] text-[#FAF8F4] uppercase underline underline-offset-4 transition hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white"
+                >
+                  Read the field notes →
+                </a>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  @media (min-width: 768px) {
+    .element-panel {
+      flex: 1 1 0%;
+      min-width: 0;
+    }
+    .element-panel[data-active='true'] {
+      flex: 3.1 1 0%;
+    }
+    .element-panel[data-active='false'] .element-panel-line,
+    .element-panel[data-active='false'] .element-panel-link {
+      opacity: 0;
+      max-height: 0;
+      margin-top: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .element-panel[data-active='true'] .element-panel-line,
+    .element-panel[data-active='true'] .element-panel-link {
+      opacity: 1;
+      max-height: 120px;
+      transition: opacity 280ms ease 120ms;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .element-panel,
+    .element-panel img {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-element-panels]').forEach((container) => {
+    const panels = Array.from(container.querySelectorAll<HTMLElement>('[data-element-panel]'));
+    if (!panels.length) return;
+
+    function setActive(target: HTMLElement | null) {
+      panels.forEach((p) => {
+        const active = target === p;
+        p.dataset.active = active ? 'true' : 'false';
+        p.setAttribute('aria-expanded', active ? 'true' : 'false');
+      });
+    }
+
+    panels.forEach((panel) => {
+      panel.addEventListener('mouseenter', () => {
+        if (window.innerWidth >= 768) setActive(panel);
+      });
+      panel.addEventListener('focus', () => {
+        if (window.innerWidth >= 768) setActive(panel);
+      });
+      panel.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement)?.closest('a')) return;
+        setActive(panel);
+      });
+      panel.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setActive(panel);
+        } else if (e.key === 'Escape') {
+          setActive(panels[0]);
+          panel.blur();
+        }
+      });
+    });
+  });
+</script>

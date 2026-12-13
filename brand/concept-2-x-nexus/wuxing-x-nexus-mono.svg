@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 374 124" width="374" height="124" role="img" aria-label="wuxing logo — X-Nexus Monochrome">
+  <g fill="none" stroke="#111827" stroke-width="8.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 24 40 L 38 82 L 53 46 L 68 82 L 82 40"/>
+    <path d="M 104 40 V 64 A 18 18 0 0 0 140 64 V 40 M 140 62 V 82"/>
+    <path d="M 226 40 V 82"/>
+    <path d="M 248 40 V 82 M 248 58 A 18 18 0 0 1 284 58 V 82"/>
+    <circle cx="325" cy="61" r="21"/>
+    <path d="M 346 40 V 83 A 21 21 0 0 1 311.5 99"/>
+  </g>
+  <circle cx="226" cy="21" r="4.8" fill="#111827"/>
+  <!-- 5-Element X-Nexus in single color -->
+  <g fill="none" stroke="#111827" stroke-width="9" stroke-linecap="round">
+    <path d="M 162 41 L 173 52"/>
+    <path d="M 202 41 L 191 52"/>
+    <path d="M 202 81 L 191 70"/>
+    <path d="M 162 81 L 173 70"/>
+  </g>
+  <circle cx="182" cy="61" r="5.2" fill="#111827"/>
+</svg>

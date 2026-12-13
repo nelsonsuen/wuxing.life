@@ -1,0 +1,129 @@
+---
+import { SITE } from '@/config/site';
+
+interface Props {
+  source: string;
+  elementTag?: string;
+  buttonText?: string;
+}
+
+const { source, elementTag = 'General', buttonText = 'Notify Me' } = Astro.props;
+---
+
+<div
+  data-astro-waitlist
+  data-source={source}
+  data-element-tag={elementTag}
+  data-endpoint={SITE.waitlistEndpoint || ''}
+>
+  <form
+    data-waitlist-form
+    class="mt-4 flex flex-col gap-2.5 sm:flex-row"
+    novalidate
+  >
+    <label for={`waitlist-${source}`} class="sr-only">Email address</label>
+    <input
+      id={`waitlist-${source}`}
+      data-waitlist-input
+      type="email"
+      placeholder="name@domain.com"
+      required
+      class="w-full flex-1 border border-[#CFC8B9] bg-[#FAF8F3] px-4 py-2.5 text-sm text-[#24262B] placeholder:text-[#8C8E94] focus:border-[#24262B] focus:bg-white focus:outline-none"
+    />
+    <button
+      type="submit"
+      data-waitlist-btn
+      class="inline-flex cursor-pointer items-center justify-center gap-2 border border-[#24262B] bg-[#24262B] px-5 py-2.5 font-mono text-[11px] font-medium tracking-[0.14em] text-[#F6F3EC] uppercase transition hover:border-[#B84233] hover:bg-[#B84233] disabled:opacity-60"
+    >
+      <span data-waitlist-btn-text>{buttonText}</span>
+      <span aria-hidden="true">→</span>
+    </button>
+  </form>
+
+  <div
+    data-waitlist-success
+    class="mt-4 hidden items-center gap-3 border border-[#3D6B4F]/40 bg-[#ECF2EC] px-4 py-3 text-sm text-[#2D523B]"
+  >
+    <span aria-hidden="true">✓</span>
+    <span>
+      Recorded on the correspondence list{elementTag !== 'General' ? ` (${elementTag} register)` : ''}.
+      One letter per seasonal turn — never spam.
+    </span>
+  </div>
+
+  <p data-waitlist-error class="mt-2 hidden font-mono text-xs text-[#B84233]"></p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-astro-waitlist]').forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>('[data-waitlist-form]');
+    const input = root.querySelector<HTMLInputElement>('[data-waitlist-input]');
+    const btn = root.querySelector<HTMLButtonElement>('[data-waitlist-btn]');
+    const btnText = root.querySelector<HTMLElement>('[data-waitlist-btn-text]');
+    const successEl = root.querySelector<HTMLElement>('[data-waitlist-success]');
+    const errorEl = root.querySelector<HTMLElement>('[data-waitlist-error]');
+
+    if (!form || !input || !btn) return;
+    const defaultLabel = btnText?.textContent || 'Notify Me';
+
+    input.addEventListener('input', () => {
+      if (errorEl) {
+        errorEl.classList.add('hidden');
+        errorEl.textContent = '';
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const trimmed = input.value.trim();
+      if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+        if (errorEl) {
+          errorEl.textContent = 'Please enter a valid email address.';
+          errorEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      btn.disabled = true;
+      if (btnText) btnText.textContent = 'Saving...';
+
+      const payload = {
+        email: trimmed,
+        elementTag: root.dataset.elementTag || 'General',
+        source: root.dataset.source || 'homepage-edit-waitlist',
+        timestamp: new Date().toISOString(),
+      };
+
+      try {
+        const endpoint = root.dataset.endpoint;
+        if (endpoint) {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) throw new Error('Submission failed');
+        } else {
+          const key = 'wuxing_waitlist_entries_v1';
+          const existing = JSON.parse(window.localStorage.getItem(key) || '[]');
+          existing.push(payload);
+          window.localStorage.setItem(key, JSON.stringify(existing));
+        }
+        form.classList.add('hidden');
+        if (successEl) {
+          successEl.classList.remove('hidden');
+          successEl.classList.add('flex');
+        }
+        input.value = '';
+      } catch {
+        if (errorEl) {
+          errorEl.textContent = 'Something went wrong. Please try again in a moment.';
+          errorEl.classList.remove('hidden');
+        }
+      } finally {
+        btn.disabled = false;
+        if (btnText) btnText.textContent = defaultLabel;
+      }
+    });
+  });
+</script>

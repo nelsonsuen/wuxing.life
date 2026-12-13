@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 364 124" width="364" height="124" role="img" aria-label="wuxing logo — W-Flow Color">
+  <defs>
+    <linearGradient id="wuxing-flow-grad" x1="22" y1="40" x2="90" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10D48E"/>
+      <stop offset="25%" stop-color="#0EA5E9"/>
+      <stop offset="50%" stop-color="#8B7CFF"/>
+      <stop offset="75%" stop-color="#FF5E4D"/>
+      <stop offset="100%" stop-color="#FFB627"/>
+    </linearGradient>
+    <linearGradient id="wuxing-dot-grad" x1="215" y1="16" x2="225" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="50%" stop-color="#8B7CFF"/>
+      <stop offset="100%" stop-color="#FF5E4D"/>
+    </linearGradient>
+  </defs>
+  <!-- Hero 5-Vertex Flowing W -->
+  <path d="M 26 41 C 31 58, 35 81, 41 81 C 47 81, 51 45, 56 45 C 61 45, 65 81, 71 81 C 77 81, 81 58, 86 41"
+        fill="none" stroke="url(#wuxing-flow-grad)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bespoke Geometric Wordmark: u x i n g -->
+  <g fill="none" stroke="#111827" stroke-width="8.8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- u -->
+    <path d="M 108 40 V 64 A 18 18 0 0 0 144 64 V 40 M 144 62 V 82"/>
+    <!-- x -->
+    <path d="M 166 40 L 198 82 M 198 40 L 166 82"/>
+    <!-- i stem -->
+    <path d="M 220 40 V 82"/>
+    <!-- n -->
+    <path d="M 241 40 V 82 M 241 58 A 18 18 0 0 1 277 58 V 82"/>
+    <!-- g -->
+    <circle cx="317" cy="61" r="21"/>
+    <path d="M 338 40 V 83 A 21 21 0 0 1 303.5 99"/>
+  </g>
+  <!-- Luminous Accent Dot on i -->
+  <circle cx="220" cy="21" r="5" fill="url(#wuxing-dot-grad)"/>
+</svg>

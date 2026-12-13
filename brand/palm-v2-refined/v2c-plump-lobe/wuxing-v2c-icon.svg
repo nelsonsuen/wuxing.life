@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="wuxing icon — Abstract Mitten-Gesture Palm 2C App Icon">
+  <defs>
+    <linearGradient id="v2c-bg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141824"/><stop offset="100%" stop-color="#090B10"/>
+    </linearGradient>
+    <linearGradient id="v2ci-grad" x1="16" y1="60" x2="98" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="25%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#A78BFA"/>
+      <stop offset="75%" stop-color="#FF6B5B"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+    <linearGradient id="v2ci-dot" x1="56" y1="68" x2="68" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#FF6B5B"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#v2c-bg)"/>
+  <g transform="translate(60, 60) scale(0.88) rotate(-6) translate(-59, -60)">
+    <path d="M 60 100 C 41 100, 30 90, 23 75 C 16 61, 16 47, 25 46 C 32 45.5, 36 52, 38 49 C 40 46, 39 20, 62 19 C 83 18, 95 33, 96 57 C 97 82, 83 100, 60 100 Z"
+          fill="none" stroke="url(#v2ci-grad)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="63" cy="72" r="5.8" fill="url(#v2ci-dot)"/>
+  </g>
+</svg>

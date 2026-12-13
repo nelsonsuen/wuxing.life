@@ -1,0 +1,151 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import WaitlistForm from '@/components/WaitlistForm';
+import { FIVE_ELEMENT_META, FIVE_ELEMENT_ORDER } from '@/utils/baziCalculator';
+
+const publishedPosts = await getCollection('journal', ({ data }) => data.draft !== true);
+---
+
+<BaseLayout
+  title="Philosophy & Methodology — Modern Wuxing and Feng Shui"
+  description="How wuxing.life translates classical Chinese Five Elements (Wuxing), Feng Shui, and Eastern philosophy into grounded design and daily rituals for modern life."
+  canonicalPath="/philosophy"
+>
+  <section class="mx-auto max-w-4xl px-5 pt-14 pb-16 md:px-8 md:pt-20">
+    <p class="font-mono text-[11px] font-medium tracking-[0.18em] text-[#B84233] uppercase">
+      03 · Philosophy &amp; Methodology
+    </p>
+    <h1 class="mt-3 font-serif text-4xl font-medium leading-[1.12] text-[#24262B] sm:text-5xl md:text-6xl">
+      Ancient Eastern systems, stripped of cliché and built for today.
+    </h1>
+    <p class="mt-6 text-base leading-relaxed text-[#676A70] sm:text-lg">
+      For millennia, <strong class="font-medium text-[#24262B]">Wuxing (Five Elements)</strong> and{' '}
+      <strong class="font-medium text-[#24262B]">Feng Shui</strong> helped people design calm
+      architecture, align work with the seasons, and notice subtle shifts in energy before burnout
+      set in. Somewhere along the way, those nuanced ecological systems were flattened into red
+      plastic lucky charms and vague horoscopes.
+    </p>
+    <p class="mt-4 text-base leading-relaxed text-[#676A70] sm:text-lg">
+      <strong class="font-medium text-[#24262B]">wuxing.life</strong> exists to restore their
+      clarity. We treat the Five Elements as a contemporary design and mindfulness language—connecting
+      light, material, color, and ritual to how you actually live and work.
+    </p>
+
+    <!-- Three Principles -->
+    <div class="mt-12 grid gap-px border border-[#DCD6C9] bg-[#DCD6C9] md:grid-cols-3">
+      <div class="bg-[#FAF8F3] p-6">
+        <span class="font-mono text-[10px] tracking-[0.16em] text-[#B84233] uppercase">
+          Principle 01
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B]">Cultural, Not Predictive</h2>
+        <p class="mt-2 text-sm leading-relaxed text-[#676A70]">
+          No fear-based warnings or miracle promises. Every recommendation is grounded in spatial
+          psychology, sensory texture, and classical philosophy.
+        </p>
+      </div>
+      <div class="bg-[#FAF8F3] p-6">
+        <span class="font-mono text-[10px] tracking-[0.16em] text-[#B84233] uppercase">
+          Principle 02
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B]">Material Honesty</h2>
+        <p class="mt-2 text-sm leading-relaxed text-[#676A70]">
+          Whether arranging a rented studio or selecting a desk object, we favor quiet materials:
+          walnut, terracotta, travertine, brushed brass, and hand-blown glass.
+        </p>
+      </div>
+      <div class="bg-[#FAF8F3] p-6">
+        <span class="font-mono text-[10px] tracking-[0.16em] text-[#B84233] uppercase">
+          Principle 03
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B]">Dynamic Balance</h2>
+        <p class="mt-2 text-sm leading-relaxed text-[#676A70]">
+          You are never trapped in a single label. Balance shifts across seasons, apartments, and
+          chapters of life—and small environmental nudges make an immediate difference.
+        </p>
+      </div>
+    </div>
+
+    <!-- Master 5-Phase Reference -->
+    <div class="mt-16">
+      <p class="font-mono text-[10px] tracking-[0.18em] text-[#8C8E94] uppercase">
+        The Five Phases Reference
+      </p>
+      <h2 class="mt-2 font-serif text-3xl font-medium text-[#24262B] md:text-4xl">
+        Wood, Fire, Earth, Metal &amp; Water
+      </h2>
+
+      <div class="mt-6 space-y-px border border-[#DCD6C9] bg-[#DCD6C9]">
+        {
+          FIVE_ELEMENT_ORDER.map((el) => {
+            const meta = FIVE_ELEMENT_META[el];
+            const elementMatch = publishedPosts.find((p) => p.data.elements.includes(el));
+            return (
+              <div class="bg-[#FAF8F3] p-6 md:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3.5">
+                    <span
+                      class="flex h-10 w-10 items-center justify-center font-serif text-lg font-medium text-[#FAF8F3]"
+                      style={`background-color: ${meta.colorHex};`}
+                    >
+                      {meta.zhName}
+                    </span>
+                    <div>
+                      <h3 class="font-serif text-2xl font-medium text-[#24262B]">
+                        {meta.key} ({meta.pinyin}) — {meta.archetype}
+                      </h3>
+                      <p class="font-mono text-[10px] tracking-[0.12em] text-[#8C8E94] uppercase">
+                        {meta.season} · Direction: {meta.direction} · {meta.energyKeyword}
+                      </p>
+                    </div>
+                  </div>
+                  {elementMatch && (
+                    <a
+                      href={`/journal/${elementMatch.data.slug ?? elementMatch.id}`}
+                      class="border border-[#24262B] px-3.5 py-1.5 font-mono text-[10px] tracking-[0.12em] text-[#24262B] uppercase transition hover:bg-[#24262B] hover:text-[#F6F3EC]"
+                    >
+                      {el} Essays →
+                    </a>
+                  )}
+                </div>
+
+                <p class="mt-4 text-sm leading-relaxed text-[#4C4F56]">{meta.shortDescription}</p>
+                <div class="mt-4 grid gap-3 border-t border-[#E5DFD2] pt-4 text-xs text-[#676A70] sm:grid-cols-3">
+                  <div>
+                    <strong class="block font-mono text-[10px] tracking-[0.12em] text-[#24262B] uppercase">
+                      Colors
+                    </strong>
+                    <span class="mt-1 block">{meta.colors.join(', ')}</span>
+                  </div>
+                  <div>
+                    <strong class="block font-mono text-[10px] tracking-[0.12em] text-[#24262B] uppercase">
+                      Materials
+                    </strong>
+                    <span class="mt-1 block">{meta.materials.join(', ')}</span>
+                  </div>
+                  <div>
+                    <strong class="block font-mono text-[10px] tracking-[0.12em] text-[#24262B] uppercase">
+                      Scents
+                    </strong>
+                    <span class="mt-1 block">{meta.scents.join(', ')}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    <!-- Bottom Correspondence -->
+    <div class="mt-16">
+      <WaitlistForm
+        client:visible
+        source="philosophy-page"
+        heading="Receive the Seasonal Wuxing Letter"
+        subcopy="One thoughtful dispatch per Solar Term transition: Feng Shui space resets, Five Elements notes, and early access to our curated objects."
+        buttonText="Subscribe Free"
+      />
+    </div>
+  </section>
+</BaseLayout>

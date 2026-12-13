@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 124" width="436" height="124" role="img" aria-label="wuxing logo — Five-Pillars Palm Dark Mode">
+  <defs>
+    <linearGradient id="pp1d-wood" x1="20" y1="59" x2="29" y2="75" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/><stop offset="100%" stop-color="#10D48E"/>
+    </linearGradient>
+    <linearGradient id="pp1d-water" x1="42" y1="30" x2="42" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="pp1d-metal" x1="58" y1="20" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DDD6FE"/><stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="pp1d-fire" x1="74" y1="27" x2="74" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C"/><stop offset="100%" stop-color="#FF5E4D"/>
+    </linearGradient>
+    <linearGradient id="pp1d-earth" x1="90" y1="41" x2="90" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(56, 61) scale(0.80) translate(-58, -60)" fill="none" stroke-width="9.6" stroke-linecap="round">
+    <path d="M 28 73 L 21 57" stroke="url(#pp1d-wood)"/>
+    <path d="M 42 61 L 42 31" stroke="url(#pp1d-water)"/>
+    <path d="M 58 59 L 58 21" stroke="url(#pp1d-metal)"/>
+    <path d="M 74 61 L 74 28" stroke="url(#pp1d-fire)"/>
+    <path d="M 90 65 L 90 42" stroke="url(#pp1d-earth)"/>
+    <path d="M 33 82 A 28 28 0 0 0 88 79" stroke="#F8FAFC" stroke-width="10"/>
+  </g>
+  <g fill="none" stroke="#F8FAFC" stroke-width="8.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 112 40 L 126 82 L 141 46 L 156 82 L 170 40"/>
+    <path d="M 190 40 V 64 A 18 18 0 0 0 226 64 V 40 M 226 62 V 82"/>
+    <path d="M 246 40 L 278 82 M 278 40 L 246 82"/>
+    <path d="M 298 40 V 82"/>
+    <path d="M 319 40 V 82 M 319 58 A 18 18 0 0 1 355 58 V 82"/>
+    <circle cx="395" cy="61" r="21"/>
+    <path d="M 416 40 V 83 A 21 21 0 0 1 381.5 99"/>
+  </g>
+  <circle cx="298" cy="21" r="4.8" fill="#F8FAFC"/>
+</svg>

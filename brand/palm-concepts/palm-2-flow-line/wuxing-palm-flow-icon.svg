@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="wuxing icon — Flow-Line Palm App Icon">
+  <defs>
+    <linearGradient id="p2-bg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141824"/><stop offset="100%" stop-color="#090B10"/>
+    </linearGradient>
+    <linearGradient id="p2i-grad" x1="18" y1="55" x2="98" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="25%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#A78BFA"/>
+      <stop offset="75%" stop-color="#FF6B5B"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+    <linearGradient id="p2i-orb" x1="60" y1="69" x2="72" y2="81" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#FF6B5B"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#p2-bg)"/>
+  <g transform="translate(60, 60) scale(0.88) translate(-59, -59)">
+    <path d="M 41 94 C 33 89, 25 77, 18 66 A 6.5 6.5 0 0 1 29 58 L 38 69 L 35 37 A 6.5 6.5 0 0 1 48 35 L 51 58 L 52 25 A 6.5 6.5 0 0 1 65 25 L 65 57 L 70 31 A 6.5 6.5 0 0 1 83 33 L 78 60 L 87 44 A 6.2 6.2 0 0 1 99 49 L 90 76 C 87 89, 77 98, 62 98 C 54 98, 47 96, 41 94 Z"
+          fill="none" stroke="url(#p2i-grad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 42 71 Q 53 74, 55 86" fill="none" stroke="url(#p2i-grad)" stroke-width="5.5" stroke-linecap="round"/>
+    <circle cx="66" cy="75" r="5" fill="url(#p2i-orb)"/>
+  </g>
+</svg>

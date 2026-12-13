@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 124" width="436" height="124" role="img" aria-label="wuxing logo — Soft Sculpted Palm 2A Dark">
+  <defs>
+    <linearGradient id="v2ad-grad" x1="16" y1="60" x2="100" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="25%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#A78BFA"/>
+      <stop offset="75%" stop-color="#FF6B5B"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+    <linearGradient id="v2ad-dot" x1="54" y1="70" x2="66" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#FF6B5B"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(56, 61) scale(0.80) translate(-59, -60)">
+    <path d="M 59 99 C 38 99, 26 88, 20 73 C 15 61, 16 49, 24 48 C 31 47, 33 55, 36 53 C 38 51, 36 27, 43 27 C 49 27, 48.5 38, 51.5 38 C 54.5 38, 54 20, 61 20 C 68 20, 67.5 38, 70.5 38 C 73.5 38, 73.5 25, 79.5 25 C 85 25, 84.5 43, 87 43 C 89.5 43, 90.5 38, 95 38 C 101 38, 102 55, 97 73 C 92 90, 78 99, 59 99 Z"
+          fill="none" stroke="url(#v2ad-grad)" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="60" cy="74" r="5.2" fill="url(#v2ad-dot)"/>
+  </g>
+  <g fill="none" stroke="#F8FAFC" stroke-width="8.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 112 40 L 126 82 L 141 46 L 156 82 L 170 40"/>
+    <path d="M 190 40 V 64 A 18 18 0 0 0 226 64 V 40 M 226 62 V 82"/>
+    <path d="M 246 40 L 278 82 M 278 40 L 246 82"/>
+    <path d="M 298 40 V 82"/>
+    <path d="M 319 40 V 82 M 319 58 A 18 18 0 0 1 355 58 V 82"/>
+    <circle cx="395" cy="61" r="21"/>
+    <path d="M 416 40 V 83 A 21 21 0 0 1 381.5 99"/>
+  </g>
+  <circle cx="298" cy="21" r="4.8" fill="#F8FAFC"/>
+</svg>

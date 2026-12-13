@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="wuxing icon — W-Flow App Icon">
+  <defs>
+    <linearGradient id="icon-bg-1" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141824"/>
+      <stop offset="100%" stop-color="#090B10"/>
+    </linearGradient>
+    <linearGradient id="icon-w-grad" x1="20" y1="36" x2="100" y2="84" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="25%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#A78BFA"/>
+      <stop offset="75%" stop-color="#FF6B5B"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#icon-bg-1)"/>
+  <path d="M 22 39 C 28 60, 33 83, 41 83 C 49 83, 53 43, 60 43 C 67 43, 71 83, 79 83 C 87 83, 92 60, 98 39"
+        fill="none" stroke="url(#icon-w-grad)" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

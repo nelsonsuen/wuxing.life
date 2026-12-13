@@ -1,0 +1,180 @@
+---
+import { FIVE_ELEMENT_META, type FiveElement } from '@/utils/baziCalculator';
+
+interface RoomPin {
+  id: string;
+  element: FiveElement;
+  x: string;
+  y: string;
+  object: string;
+  effect: string;
+}
+
+// B3: Strictly 3 hotspots — Wood (plant), Metal (brass lamp), Fire (candle). Earth pin removed.
+const ROOM_PINS: RoomPin[] = [
+  {
+    id: 'fiddle-fig',
+    element: 'Wood',
+    x: '91%',
+    y: '45%',
+    object: 'Fiddle-Leaf Fig',
+    effect: 'Vertical greenery lifts stagnant energy by the window.',
+  },
+  {
+    id: 'brass-lamp',
+    element: 'Metal',
+    x: '72.5%',
+    y: '44%',
+    object: 'Brushed Brass Lamp',
+    effect: 'Clean metallic geometry brings crisp visual clarity.',
+  },
+  {
+    id: 'amber-candle',
+    element: 'Fire',
+    x: '52%',
+    y: '74%',
+    object: 'Amber Glass Candle',
+    effect: 'Gentle dusk flame softens screen fatigue after dark.',
+  },
+];
+
+const initialPin = ROOM_PINS[0];
+const initialMeta = FIVE_ELEMENT_META[initialPin.element];
+---
+
+<figure class="w-full" data-room-canvas>
+  <div class="relative overflow-hidden border border-[#DCD6C9] bg-[#EFEAE0]">
+    <picture>
+      <source
+        type="image/avif"
+        srcset="/images/optimized/living-room-640.avif 640w, /images/optimized/living-room-1280.avif 1280w"
+        sizes="(max-width: 767px) 94vw, 1152px"
+      />
+      <source
+        type="image/webp"
+        srcset="/images/optimized/living-room-640.webp 640w, /images/optimized/living-room-1280.webp 1280w"
+        sizes="(max-width: 767px) 94vw, 1152px"
+      />
+      <img
+        src="/images/optimized/living-room-1280.webp"
+        alt="Sunlit modern living room highlighting Wood plant, Metal brass lamp, and Fire candle"
+        width="1280"
+        height="720"
+        class="aspect-[16/9] w-full object-cover"
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+
+    <!-- Interactive Element Pins (Wood / Metal / Fire) -->
+    {
+      ROOM_PINS.map((pin) => {
+        const meta = FIVE_ELEMENT_META[pin.element];
+        const isActive = pin.id === initialPin.id;
+        return (
+          <button
+            type="button"
+            data-room-pin={pin.id}
+            data-color={meta.colorHex}
+            data-label={`${meta.key} · ${pin.object}`}
+            data-effect={pin.effect}
+            aria-label={`${meta.key}: ${pin.object} — ${pin.effect}`}
+            aria-pressed={isActive ? 'true' : 'false'}
+            style={`left: ${pin.x}; top: ${pin.y};`}
+            class="group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer focus:outline-2 focus:outline-offset-4 focus:outline-white"
+          >
+            <span
+              data-pin-ring
+              class={`absolute -inset-2.5 rounded-full transition duration-300 ${
+                isActive ? 'scale-100 opacity-35' : 'scale-75 opacity-0 group-hover:opacity-25'
+              }`}
+              style={`background-color: ${meta.colorHex};`}
+            />
+            <span
+              data-pin-badge
+              class={`relative flex h-9 w-9 items-center justify-center rounded-full border font-serif text-sm font-medium shadow-md transition duration-200 ${
+                isActive
+                  ? 'scale-110 border-[#FAF8F3] text-[#FAF8F3]'
+                  : 'border-[#24262B]/25 bg-[#FAF8F3]/95 text-[#24262B] hover:scale-105'
+              }`}
+              style={isActive ? `background-color: ${meta.colorHex};` : undefined}
+            >
+              {meta.zhName}
+            </span>
+          </button>
+        );
+      })
+    }
+
+    <!-- Single-Line Active Explanation Overlay -->
+    <div
+      role="status"
+      aria-live="polite"
+      class="absolute bottom-3 left-3 right-3 flex items-center gap-3 border border-white/20 bg-[#0E0D0B]/88 px-4 py-3 text-[#F5F2EC] backdrop-blur-md sm:right-auto sm:bottom-5 sm:left-5 sm:max-w-[420px]"
+    >
+      <span
+        data-room-dot
+        class="h-2.5 w-2.5 shrink-0 rounded-full"
+        style={`background-color: ${initialMeta.colorHex};`}
+        aria-hidden="true"
+      />
+      <p class="text-xs leading-snug sm:text-sm">
+        <span data-room-title class="font-mono text-[10.5px] tracking-[0.12em] text-[#D8CFC2] uppercase">
+          {initialMeta.key} · {initialPin.object}
+        </span>
+        <span class="mx-1.5 text-white/30" aria-hidden="true">—</span>
+        <span data-room-effect class="text-[#FAF8F3]">{initialPin.effect}</span>
+      </p>
+    </div>
+  </div>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-room-canvas]').forEach((root) => {
+    const pins = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-room-pin]'));
+    const dot = root.querySelector<HTMLElement>('[data-room-dot]');
+    const title = root.querySelector<HTMLElement>('[data-room-title]');
+    const effect = root.querySelector<HTMLElement>('[data-room-effect]');
+
+    function selectPin(pinId: string) {
+      const target = pins.find((p) => p.dataset.roomPin === pinId);
+      if (!target) return;
+
+      const color = target.dataset.color || '#3D6B4F';
+      if (dot) dot.style.backgroundColor = color;
+      if (title) title.textContent = target.dataset.label || '';
+      if (effect) effect.textContent = target.dataset.effect || '';
+
+      pins.forEach((btn) => {
+        const active = btn.dataset.roomPin === pinId;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        const ring = btn.querySelector<HTMLElement>('[data-pin-ring]');
+        const badge = btn.querySelector<HTMLElement>('[data-pin-badge]');
+        if (ring) {
+          ring.className = `absolute -inset-2.5 rounded-full transition duration-300 ${
+            active ? 'scale-100 opacity-35' : 'scale-75 opacity-0 group-hover:opacity-25'
+          }`;
+        }
+        if (badge) {
+          badge.className = `relative flex h-9 w-9 items-center justify-center rounded-full border font-serif text-sm font-medium shadow-md transition duration-200 ${
+            active
+              ? 'scale-110 border-[#FAF8F3] text-[#FAF8F3]'
+              : 'border-[#24262B]/25 bg-[#FAF8F3]/95 text-[#24262B] hover:scale-105'
+          }`;
+          badge.style.backgroundColor = active ? (btn.dataset.color || '#3D6B4F') : '';
+        }
+      });
+    }
+
+    pins.forEach((pin) => {
+      pin.addEventListener('click', () => {
+        if (pin.dataset.roomPin) selectPin(pin.dataset.roomPin);
+      });
+      pin.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          pin.blur();
+        }
+      });
+    });
+  });
+</script>

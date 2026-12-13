@@ -1,0 +1,218 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DarkElementHero from '@/components/DarkElementHero.astro';
+import FiveElementPanels from '@/components/FiveElementPanels.astro';
+import HeroRoomCanvas from '@/components/HeroRoomCanvas.astro';
+import AutoCycleDiagram from '@/components/AutoCycleDiagram.astro';
+import JournalFeaturedSection, {
+  type FeaturedJournalPost,
+} from '@/components/JournalFeaturedSection.astro';
+import SolarTermLetter from '@/components/SolarTermLetter.astro';
+import { SITE } from '@/config/site';
+import type { FiveElement } from '@/utils/baziCalculator';
+
+// B5 & B2: Strictly only published essays (draft !== true). Never render drafts or placeholder cards.
+const publishedPosts = (await getCollection('journal', ({ data }) => data.draft !== true)).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()
+);
+
+const featuredPosts: FeaturedJournalPost[] = publishedPosts.slice(0, 3).map((post) => ({
+  slug: post.data.slug ?? post.id,
+  title: post.data.title,
+  summary: post.data.summary,
+  cover: post.data.cover,
+  coverAlt: post.data.coverAlt,
+  category: post.data.category,
+  readingTime: post.data.readingTime,
+}));
+
+// B3: Strictly gate "Read the spatial guide" on a published spatial essay (draft !== true && guideType === 'spatial')
+const spatialGuide = publishedPosts.find((p) => p.data.guideType === 'spatial');
+const spatialGuideHref = spatialGuide
+  ? `/journal/${spatialGuide.data.slug ?? spatialGuide.id}`
+  : null;
+
+// Map published field notes per element for B2 (strictly filtered by elements array)
+const elementLinks: Partial<Record<FiveElement, string>> = {};
+for (const el of ['Wood', 'Fire', 'Earth', 'Metal', 'Water'] as FiveElement[]) {
+  const match = publishedPosts.find((p) => p.data.elements.includes(el));
+  if (match) {
+    elementLinks[el] = `/journal/${match.data.slug ?? match.id}`;
+  }
+}
+---
+
+<BaseLayout
+  title={SITE.title}
+  description={SITE.description}
+  canonicalPath="/"
+  darkHero={true}
+>
+  <!-- HERO (Interactive Block 1 of 2) -->
+  <DarkElementHero />
+
+  <!-- B1: Definition Bar (Pure static SSR HTML, 0 KB JS) -->
+  <section
+    id="definition"
+    aria-labelledby="definition-heading"
+    data-reveal
+    class="bg-[#F4F0E8] py-20 md:py-28"
+    style="content-visibility: auto; contain-intrinsic-size: auto 340px;"
+  >
+    <div class="mx-auto max-w-3xl px-5 text-center md:px-8">
+      <h2
+        id="definition-heading"
+        class="font-mono text-[11px] font-medium tracking-[0.2em] text-[#676A70] uppercase"
+      >
+        WHAT IS WUXING
+      </h2>
+      <p class="mt-6 font-serif text-2xl font-normal leading-[1.45] text-[#1F2125] sm:text-3xl">
+        Wuxing (<span lang="zh-Hans">五行</span>), the Five Elements, is a 2,000-year-old Chinese
+        framework of wood, fire, earth, metal and water. It is the shared language behind feng
+        shui, Chinese astrology and traditional medicine.
+      </p>
+      <div class="mt-7">
+        <a
+          href="/philosophy"
+          class="inline-flex items-center font-mono text-[11px] font-medium tracking-[0.16em] text-[#24262B] uppercase underline underline-offset-4 transition hover:text-[#9E392B] focus:outline-2 focus:outline-offset-4 focus:outline-[#24262B]"
+        >
+          Start with the basics →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- B2: Five-Element Horizontal Expanding Panels (Desktop Accordion / Mobile Scroll-Snap) -->
+  <div data-reveal>
+    <FiveElementPanels elementLinks={elementLinks} />
+  </div>
+
+  <!-- B3: Spatial Scene (Interactive Block 2 of 2 — Full-Width Living Room, 3 Hotspots Only) -->
+  <section
+    id="spaces"
+    aria-labelledby="spaces-heading"
+    data-reveal
+    class="border-t border-[#E4DDD0] bg-[#FAF8F3] py-20 md:py-28"
+    style="content-visibility: auto; contain-intrinsic-size: auto 740px;"
+  >
+    <div class="mx-auto max-w-6xl px-5 md:px-8">
+      <div class="mb-8 flex flex-col items-start justify-between gap-5 md:flex-row md:items-end">
+        <h2
+          id="spaces-heading"
+          class="max-w-xl font-serif text-3xl font-normal leading-tight text-[#1F2125] md:text-4xl"
+          style="text-wrap: balance;"
+        >
+          Balance shows up in materials, not lucky charms.
+        </h2>
+        {
+          spatialGuideHref && (
+            <a
+              href={spatialGuideHref}
+              class="inline-flex shrink-0 items-center border border-[#24262B] px-5 py-2.5 font-mono text-[11px] font-medium tracking-[0.14em] text-[#24262B] uppercase transition hover:bg-[#24262B] hover:text-[#FAF8F3] focus:outline-2 focus:outline-offset-2 focus:outline-[#24262B]"
+            >
+              Read the spatial guide →
+            </a>
+          )
+        }
+      </div>
+
+      <HeroRoomCanvas />
+    </div>
+  </section>
+
+  <!-- B4: Generating Cycle (Auto-Playing 6s Loop, 0 KB JS) -->
+  <div data-reveal>
+    <AutoCycleDiagram />
+  </div>
+
+  <!-- B5: Journal Featured (Renders only published essays; omitted entirely when 0 published) -->
+  {
+    featuredPosts.length > 0 && (
+      <div data-reveal>
+        <JournalFeaturedSection posts={featuredPosts} />
+      </div>
+    )
+  }
+
+  <!-- B6: Solar Term Letter & B7: Objects Slim Banner -->
+  <div data-reveal>
+    <SolarTermLetter showJournalOpeningNote={featuredPosts.length === 0} />
+  </div>
+</BaseLayout>
+
+<style is:global>
+  /* T1: Progressive enhancement — everything is visible by default in SSR HTML */
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  [data-reveal].reveal-pending {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 480ms ease, transform 480ms ease;
+  }
+  [data-reveal].reveal-visible {
+    opacity: 1;
+    transform: none;
+    transition: opacity 480ms ease, transform 480ms ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal].reveal-pending {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  // T1: Progressive reveal — zero forced sync reflow (preserves content-visibility: auto) + hard 1.5s failsafe
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+    if (!nodes.length) return;
+    if (
+      typeof IntersectionObserver === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    var primed = false;
+    function showEl(el) {
+      el.classList.remove('reveal-pending');
+      el.classList.add('reveal-visible');
+    }
+
+    var io = new IntersectionObserver(
+      function (entries) {
+        if (!primed) {
+          primed = true;
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting && entry.boundingClientRect.top > 0) {
+              entry.target.classList.add('reveal-pending');
+            }
+          });
+          return;
+        }
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            showEl(entry.target);
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -24px 0px', threshold: 0.01 }
+    );
+
+    nodes.forEach(function (el) {
+      io.observe(el);
+    });
+
+    // Hard 1.5s failsafe: unconditionally ensure every section is visible
+    window.setTimeout(function () {
+      nodes.forEach(showEl);
+      io.disconnect();
+    }, 1500);
+  })();
+</script>

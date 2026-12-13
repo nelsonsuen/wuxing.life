@@ -1,0 +1,201 @@
+---
+/**
+ * Concept B — "Daylight Ritual"
+ * Separate visual exploration. Does NOT touch Concept A (BaseLayout / global tokens).
+ * noindex + excluded from sitemap so it never competes with the live site in search.
+ */
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'wuxing.life — Concept B · Daylight Ritual',
+  description = 'Concept B visual exploration for wuxing.life.',
+} = Astro.props;
+
+const nav = [
+  { label: 'Rooms', href: '#rooms' },
+  { label: 'Your Element', href: '#reading' },
+  { label: 'Rituals', href: '#rituals' },
+  { label: 'The Edit', href: '#edit' },
+  { label: 'Journal', href: '#journal' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/brand/wuxing-v2a-icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style is:global>
+      /* ---------- Concept B scoped tokens ---------- */
+      .v2 {
+        --b-sand: #f3ece2;
+        --b-linen: #fbf7f1;
+        --b-clay: #e8dccb;
+        --b-ink: #1f2a24;
+        --b-muted: #5e6660;
+        --b-faint: #8f958f;
+        --b-terracotta: #c0663f;
+        --b-terracotta-deep: #a2522f;
+        --b-sage: #8a9a7b;
+        --b-forest: #2f4a3a;
+        background: var(--b-sand);
+        color: var(--b-ink);
+        font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+        line-height: 1.65;
+      }
+      .v2 h1,
+      .v2 h2,
+      .v2 h3,
+      .v2 .b-serif {
+        font-family: 'Fraunces', Georgia, serif;
+        font-optical-sizing: auto;
+        letter-spacing: -0.015em;
+        font-weight: 400;
+      }
+      .v2 .b-italic {
+        font-family: 'Fraunces', Georgia, serif;
+        font-style: italic;
+        font-weight: 300;
+      }
+      /* Signature motif: the moon gate / arch */
+      .v2 .b-arch {
+        border-radius: 999px 999px 0 0;
+        overflow: hidden;
+      }
+      .v2 .b-arch-soft {
+        border-radius: 280px 280px 24px 24px;
+        overflow: hidden;
+      }
+      .v2 .b-moon {
+        border-radius: 9999px;
+        overflow: hidden;
+      }
+      .v2 .b-scroll::-webkit-scrollbar {
+        display: none;
+      }
+      .v2 .b-scroll {
+        scrollbar-width: none;
+      }
+      .v2 ::selection {
+        background: rgba(192, 102, 63, 0.2);
+      }
+    </style>
+  </head>
+
+  <body class="v2 min-h-screen">
+    <!-- Announcement bar -->
+    <div class="bg-[#2F4A3A] px-4 py-2 text-center text-[12.5px] text-[#F3ECE2]">
+      Free 30-second element reading · Winter Solstice (冬至) guide drops Dec 21 —
+      <a href="#reading" class="underline underline-offset-2 hover:text-white">find yours</a>
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 border-b border-[#1F2A24]/10 bg-[#F3ECE2]/90 backdrop-blur-md">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4 md:px-8">
+        <a href="/v2" class="flex items-center gap-2.5" aria-label="wuxing.life Concept B home">
+          <!-- Moon-gate mark -->
+          <span class="relative flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-[#1F2A24]">
+            <span class="h-3.5 w-3.5 rounded-full bg-[#C0663F]"></span>
+          </span>
+          <span class="b-serif text-[22px] leading-none text-[#1F2A24]">
+            wuxing<span class="text-[#C0663F]">.</span>life
+          </span>
+        </a>
+
+        <nav class="hidden items-center gap-7 lg:flex" aria-label="Concept B navigation">
+          {
+            nav.map((item) => (
+              <a href={item.href} class="text-[14px] text-[#1F2A24]/80 transition hover:text-[#C0663F]">
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <a
+          href="#reading"
+          class="rounded-full bg-[#1F2A24] px-5 py-2.5 text-[13.5px] font-medium text-[#F3ECE2] transition hover:bg-[#C0663F]"
+        >
+          Get my reading
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-24 bg-[#1F2A24] text-[#E8DCCB]">
+      <div class="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:grid-cols-12 md:px-8">
+        <div class="md:col-span-5">
+          <p class="b-serif text-3xl text-[#FBF7F1]">
+            Make your space feel <span class="b-italic text-[#E59A76]">like you</span> again.
+          </p>
+          <p class="mt-4 max-w-sm text-sm text-[#E8DCCB]/70">
+            Feng Shui, the Five Elements, and slow Eastern rituals — for real apartments, real
+            schedules, and real people. Cultural, never superstitious.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 gap-8 text-sm md:col-span-4">
+          <div>
+            <p class="text-[11px] tracking-[0.18em] text-[#E8DCCB]/50 uppercase">Explore</p>
+            <ul class="mt-4 space-y-2">
+              <li><a href="#rooms" class="hover:text-white">Room by room</a></li>
+              <li><a href="#reading" class="hover:text-white">Element reading</a></li>
+              <li><a href="#rituals" class="hover:text-white">Rituals</a></li>
+              <li><a href="#journal" class="hover:text-white">Journal</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-[11px] tracking-[0.18em] text-[#E8DCCB]/50 uppercase">Follow</p>
+            <ul class="mt-4 space-y-2">
+              <li><a href="#" class="hover:text-white">Pinterest</a></li>
+              <li><a href="#" class="hover:text-white">TikTok</a></li>
+              <li><a href="#" class="hover:text-white">Instagram</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="md:col-span-3">
+          <p class="text-[11px] tracking-[0.18em] text-[#E8DCCB]/50 uppercase">Concept B</p>
+          <p class="mt-4 text-sm text-[#E8DCCB]/70">
+            Visual exploration only. Compare with the current direction at
+            <a href="/" class="underline underline-offset-2 hover:text-white">Concept A</a>.
+          </p>
+        </div>
+      </div>
+      <div class="border-t border-white/10 px-5 pt-5 pb-24 text-center text-xs text-[#E8DCCB]/50">
+        © {new Date().getFullYear()} wuxing.life · Lifestyle &amp; cultural content, not medical or
+        financial advice.
+      </div>
+    </footer>
+
+    <!-- Floating A/B compare switch -->
+    <div class="fixed bottom-5 left-1/2 z-50 -translate-x-1/2">
+      <div class="flex items-center gap-1 rounded-full border border-[#1F2A24]/15 bg-[#FBF7F1]/95 p-1 text-[12.5px] shadow-[0_8px_30px_rgba(31,42,36,0.15)] backdrop-blur">
+        <a href="/" class="rounded-full px-4 py-1.5 text-[#5E6660] transition hover:text-[#1F2A24]">
+          A · Archival
+        </a>
+        <span class="rounded-full bg-[#1F2A24] px-4 py-1.5 font-medium text-[#F3ECE2]">
+          B · Daylight Ritual
+        </span>
+      </div>
+    </div>
+  </body>
+</html>

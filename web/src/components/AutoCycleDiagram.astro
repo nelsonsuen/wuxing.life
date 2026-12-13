@@ -1,0 +1,251 @@
+---
+// B4: Auto-playing 6-second Generating Cycle (Wood -> Fire -> Earth -> Metal -> Water)
+// Pure SVG + CSS keyframes (0 KB JS). Respects prefers-reduced-motion cleanly.
+
+const NODES = [
+  { key: 'Wood', zh: '木', x: 180, y: 44, color: '#3D6B4F', delay: '0s' },
+  { key: 'Fire', zh: '火', x: 309, y: 138, color: '#B84A39', delay: '1.2s' },
+  { key: 'Earth', zh: '土', x: 260, y: 290, color: '#C9924A', delay: '2.4s' },
+  { key: 'Metal', zh: '金', x: 100, y: 290, color: '#8A919A', delay: '3.6s' },
+  { key: 'Water', zh: '水', x: 51, y: 138, color: '#3F637F', delay: '4.8s' },
+] as const;
+
+const ARCS = [
+  { d: 'M 212 52 A 136 136 0 0 1 299 109', color: '#3D6B4F', delay: '0.15s' },
+  { d: 'M 314 172 A 136 136 0 0 1 281 264', color: '#B84A39', delay: '1.35s' },
+  { d: 'M 227 306 A 136 136 0 0 1 133 306', color: '#C9924A', delay: '2.55s' },
+  { d: 'M 79 264 A 136 136 0 0 1 46 172', color: '#8A919A', delay: '3.75s' },
+  { d: 'M 61 109 A 136 136 0 0 1 148 52', color: '#3F637F', delay: '4.95s' },
+] as const;
+---
+
+<section
+  id="cycle"
+  aria-labelledby="cycle-heading"
+  class="border-t border-[#E4DDD0] bg-[#FAF8F3] py-20 md:py-28"
+  style="content-visibility: auto; contain-intrinsic-size: auto 620px;"
+>
+  <div class="mx-auto max-w-4xl px-5 text-center md:px-8">
+    <h2 id="cycle-heading" class="sr-only">The Generating Cycle</h2>
+
+    <!-- 6-second Auto-Playing Generating Cycle Diagram -->
+    <div class="mx-auto max-w-[360px]">
+      <svg
+        viewBox="0 0 360 360"
+        width="360"
+        height="360"
+        role="img"
+        aria-label="Generating cycle diagram: Wood fuels Fire, Fire makes Earth, Earth bears Metal, Metal carries Water, Water nourishes Wood"
+        class="h-auto w-full"
+      >
+        <!-- Quiet Outer Orbit -->
+        <circle
+          cx="180"
+          cy="180"
+          r="136"
+          fill="none"
+          stroke="#DCD6C9"
+          stroke-width="1.25"
+        />
+
+        <!-- Flowing Nourishing Arcs -->
+        {
+          ARCS.map((arc) => (
+            <path
+              d={arc.d}
+              fill="none"
+              stroke={arc.color}
+              stroke-width="2.5"
+              stroke-linecap="round"
+              pathLength="100"
+              class="cycle-flow-arc"
+              style={`animation-delay: ${arc.delay};`}
+            />
+          ))
+        }
+
+        <!-- Center Mark -->
+        <text
+          x="180"
+          y="176"
+          text-anchor="middle"
+          fill="#676A70"
+          font-family="IBM Plex Mono, monospace"
+          font-size="10"
+          letter-spacing="2.2"
+        >
+          XIĀNGSHĒNG
+        </text>
+        <text
+          x="180"
+          y="196"
+          text-anchor="middle"
+          fill="#24262B"
+          font-family="Zen Old Mincho, Georgia, serif"
+          font-size="14"
+        >
+          Generating Cycle
+        </text>
+
+        <!-- 5 Element Nodes -->
+        {
+          NODES.map((n) => (
+            <g class="cycle-node" style={`animation-delay: ${n.delay};`}>
+              <circle
+                cx={n.x}
+                cy={n.y}
+                r="31"
+                fill={n.color}
+                class="cycle-node-halo"
+                style={`animation-delay: ${n.delay};`}
+              />
+              <circle
+                cx={n.x}
+                cy={n.y}
+                r="26"
+                fill="#FAF8F3"
+                stroke={n.color}
+                stroke-width="1.75"
+              />
+              <text
+                x={n.x}
+                y={n.y - 1}
+                text-anchor="middle"
+                fill="#24262B"
+                font-family="Zen Old Mincho, Georgia, serif"
+                font-size="16"
+              >
+                {n.zh}
+              </text>
+              <text
+                x={n.x}
+                y={n.y + 13}
+                text-anchor="middle"
+                fill="#575A60"
+                font-family="IBM Plex Mono, monospace"
+                font-size="8.5"
+                letter-spacing="0.8"
+              >
+                {n.key.toUpperCase()}
+              </text>
+            </g>
+          ))
+        }
+      </svg>
+    </div>
+
+    <p class="mx-auto mt-8 max-w-2xl font-serif text-xl leading-relaxed text-[#1F2125] sm:text-2xl">
+      Each element feeds the next: wood fuels fire, fire makes earth, earth bears metal, metal
+      carries water, water nourishes wood.
+    </p>
+
+    <div class="mt-7">
+      <a
+        href="/philosophy"
+        class="inline-flex items-center font-mono text-[11px] font-medium tracking-[0.16em] text-[#24262B] uppercase underline underline-offset-4 transition hover:text-[#9E392B] focus:outline-2 focus:outline-offset-4 focus:outline-[#24262B]"
+      >
+        Read the full theory →
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  @keyframes cycle-node-lit {
+    0%,
+    100% {
+      opacity: 0.48;
+    }
+    5%,
+    18% {
+      opacity: 1;
+    }
+    26% {
+      opacity: 0.48;
+    }
+  }
+
+  @keyframes cycle-halo-pulse {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    6%,
+    17% {
+      opacity: 0.2;
+    }
+    25% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes cycle-arc-flow {
+    0%,
+    100% {
+      opacity: 0.14;
+    }
+    6%,
+    18% {
+      opacity: 0.95;
+    }
+    26% {
+      opacity: 0.14;
+    }
+  }
+
+  .cycle-node {
+    animation: cycle-node-lit 6s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+
+  .cycle-node-halo {
+    opacity: 0;
+    animation: cycle-halo-pulse 6s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+
+  .cycle-flow-arc {
+    opacity: 0.14;
+    animation: cycle-arc-flow 6s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+
+  #cycle[data-cycle-playing='true'] .cycle-node,
+  #cycle[data-cycle-playing='true'] .cycle-node-halo,
+  #cycle[data-cycle-playing='true'] .cycle-flow-arc {
+    animation-play-state: running;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cycle-node {
+      animation: none;
+      opacity: 1;
+    }
+    .cycle-node-halo {
+      animation: none;
+      opacity: 0.1;
+    }
+    .cycle-flow-arc {
+      animation: none;
+      opacity: 0.65;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var sec = document.getElementById('cycle');
+    if (!sec || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      sec.setAttribute('data-cycle-playing', 'true');
+      return;
+    }
+    var io = new IntersectionObserver(
+      function (entries) {
+        sec.setAttribute('data-cycle-playing', entries[0] && entries[0].isIntersecting ? 'true' : 'false');
+      },
+      { threshold: 0.1 }
+    );
+    io.observe(sec);
+  })();
+</script>

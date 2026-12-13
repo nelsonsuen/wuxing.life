@@ -1,0 +1,551 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+import { ARCHETYPES, type ArchetypeProfile } from '@/utils/archetypes';
+
+export function getStaticPaths() {
+  return ARCHETYPES.map((archetype) => ({
+    params: { slug: archetype.slug },
+    props: { archetype },
+  }));
+}
+
+interface Props {
+  archetype: ArchetypeProfile;
+}
+
+const { archetype } = Astro.props;
+const canonicalPath = `/reading/${archetype.slug}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: `${archetype.name} — ${archetype.polarity} ${archetype.element} Archetype`,
+  description: archetype.ogDescription,
+  author: { '@type': 'Organization', name: SITE.name },
+  mainEntityOfPage: `${SITE.url}${canonicalPath}`,
+};
+---
+
+<BaseLayout
+  title={`${archetype.name} (${archetype.polarity} ${archetype.element}) — Five-Element Reading`}
+  description={archetype.ogDescription}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  ogImage={`/og/${archetype.slug}.png`}
+  darkHero={true}
+  jsonLd={jsonLd}
+>
+  <!-- Top Dark Reading Specimen Stage -->
+  <section
+    id="wuxing-hero"
+    data-initial-slug={archetype.slug}
+    data-initial-stem={archetype.stem}
+    class="bg-[#0E0D0B] text-[#F4F0E8]"
+  >
+    <div class="mx-auto max-w-5xl px-5 py-12 md:px-8 md:py-16">
+      <!-- Slug-mismatch correction banner (revealed only if ?d= calculates a different archetype) -->
+      <div
+        id="reading-correction-banner"
+        role="status"
+        class="mb-6 hidden border border-[#DF9B7D]/45 bg-[#241B17] px-4 py-3 font-mono text-xs text-[#F2C3AE]"
+      ></div>
+
+      <div class="grid items-center gap-8 border border-[#F4F0E8]/16 bg-[#141310] p-6 sm:p-9 md:grid-cols-12">
+        <!-- Deterministic Generative Artifact -->
+        <div class="flex flex-col items-center md:col-span-5">
+          <div class="border border-[#F4F0E8]/14 bg-[#0E0D0B] p-3">
+            <canvas
+              id="reading-artifact-canvas"
+              width="260"
+              height="260"
+              class="block h-[220px] w-[220px] sm:h-[250px] sm:w-[250px]"
+              role="img"
+              aria-label={`Deterministic generative Five-Element artifact for ${archetype.name}`}
+            ></canvas>
+          </div>
+          <p
+            id="reading-date-meta"
+            class="mt-3 text-center font-mono text-[10px] tracking-[0.14em] text-[#A8A194] uppercase"
+          >
+            Archetype Specimen · {archetype.polarity} {archetype.element}
+          </p>
+        </div>
+
+        <!-- Archetype Readout & Actions -->
+        <div class="md:col-span-7">
+          <p
+            id="reading-polarity"
+            class="font-mono text-[11px] font-medium tracking-[0.18em] text-[#F7AF86] uppercase"
+          >
+            {archetype.polarity} {archetype.element} · Day Master
+          </p>
+          <p class="mt-1 text-xs text-[#A8A194]">
+            Your core element, from your day of birth.
+          </p>
+          <h1
+            id="reading-title"
+            class="mt-2 font-serif text-4xl font-medium leading-tight text-[#F4F0E8] sm:text-5xl"
+          >
+            {archetype.name}
+          </h1>
+          <p
+            id="reading-one-line"
+            class="mt-3 text-base leading-relaxed text-[#D0C9BC]"
+          >
+            {archetype.oneLine}
+          </p>
+
+          <!-- Dynamic Five-Element Ratio Strip (populated when ?d= is present, or representative ratio) -->
+          <div class="mt-6">
+            <div id="reading-ratio-bar" class="flex h-2.5 w-full overflow-hidden bg-[#24211D]"></div>
+            <div
+              id="reading-ratio-labels"
+              class="mt-2.5 grid grid-cols-5 gap-1 font-mono text-[10px] text-[#BEB7AA]"
+            ></div>
+          </div>
+
+          <!-- Actions -->
+          <div class="mt-7 flex flex-wrap items-center gap-2.5">
+            <button
+              id="reading-download-btn"
+              type="button"
+              class="cursor-pointer border border-[#F4F0E8] bg-[#F4F0E8] px-4 py-2.5 font-mono text-[11px] font-medium tracking-[0.12em] text-[#0E0D0B] uppercase transition hover:bg-[#E6DFD2]"
+            >
+              Download wallpaper
+            </button>
+            <button
+              id="reading-share-btn"
+              type="button"
+              class="cursor-pointer border border-[#F4F0E8]/35 bg-transparent px-4 py-2.5 font-mono text-[11px] font-medium tracking-[0.12em] text-[#F4F0E8] uppercase transition hover:border-[#F4F0E8] hover:bg-[#F4F0E8]/10"
+            >
+              Share link
+            </button>
+            <a
+              href="/"
+              class="border border-[#B8533E] bg-[#B8533E]/20 px-4 py-2.5 font-mono text-[11px] font-medium tracking-[0.12em] text-[#F4F0E8] uppercase transition hover:bg-[#B8533E]"
+            >
+              Find your moment →
+            </a>
+          </div>
+
+          <p
+            id="reading-share-status"
+            role="status"
+            class="mt-2.5 hidden font-mono text-[11px] text-[#9AC2A7]"
+          ></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Night-to-Day Transition -->
+    <div
+      aria-hidden="true"
+      class="h-24 w-full sm:h-32"
+      style="background: linear-gradient(180deg, #0E0D0B 0%, #24211C 38%, #8F867A 74%, #F6F3EC 100%);"
+    ></div>
+  </section>
+
+  <!-- Substantive Editorial Profile Body (Warm Archival Paper) -->
+  <article class="mx-auto max-w-5xl px-5 py-12 md:px-8 md:py-16">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <!-- Main Essay Column -->
+      <div class="space-y-10 lg:col-span-8">
+        <section class="border-t border-[#DCD6C9] pt-6">
+          <p class="font-mono text-[11px] font-medium tracking-[0.18em] text-[#B84233] uppercase">
+            01 · Elemental Nature
+          </p>
+          <h2 id="reading-body-heading" class="mt-2 font-serif text-3xl font-medium text-[#24262B]">
+            Understanding {archetype.name}
+          </h2>
+          <p id="reading-nature" class="mt-4 text-base leading-relaxed text-[#3D4046]">
+            {archetype.nature}
+          </p>
+        </section>
+
+        <section class="grid gap-6 border-t border-[#DCD6C9] pt-6 sm:grid-cols-2">
+          <div class="border border-[#DCD6C9] bg-[#FAF8F3] p-6">
+            <p class="font-mono text-[10px] font-medium tracking-[0.16em] text-[#3D6B4F] uppercase">
+              When Balanced
+            </p>
+            <p id="reading-in-balance" class="mt-3 text-sm leading-relaxed text-[#3D4046]">
+              {archetype.inBalance}
+            </p>
+          </div>
+          <div class="border border-[#DCD6C9] bg-[#FAF8F3] p-6">
+            <p class="font-mono text-[10px] font-medium tracking-[0.16em] text-[#B84233] uppercase">
+              When Overstretched
+            </p>
+            <p id="reading-out-balance" class="mt-3 text-sm leading-relaxed text-[#3D4046]">
+              {archetype.outOfBalance}
+            </p>
+          </div>
+        </section>
+
+        <section class="border-t border-[#DCD6C9] pt-6">
+          <p class="font-mono text-[11px] font-medium tracking-[0.18em] text-[#B84233] uppercase">
+            02 · Space &amp; Tactile Environment
+          </p>
+          <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B]">
+            Designing a room that supports this pattern
+          </h2>
+          <p id="reading-space" class="mt-3 text-base leading-relaxed text-[#3D4046]">
+            {archetype.spacePrescription}
+          </p>
+          <div id="reading-materials" class="mt-5 flex flex-wrap gap-2">
+            {
+              archetype.materials.map((mat) => (
+                <span class="border border-[#DCD6C9] bg-[#FAF8F3] px-3 py-1 font-mono text-[11px] text-[#24262B]">
+                  {mat}
+                </span>
+              ))
+            }
+          </div>
+        </section>
+
+        <section class="border-t border-[#DCD6C9] pt-6">
+          <p class="font-mono text-[11px] font-medium tracking-[0.18em] text-[#B84233] uppercase">
+            03 · Daily Rhythm
+          </p>
+          <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B]">
+            One small practice that sticks
+          </h2>
+          <p id="reading-rhythm" class="mt-3 text-base leading-relaxed text-[#3D4046]">
+            {archetype.dailyRhythm}
+          </p>
+        </section>
+      </div>
+
+      <!-- Sidebar: Full Reading Consent Form + Archetype Directory -->
+      <aside class="space-y-8 lg:col-span-4">
+        <div class="border border-[#24262B] bg-[#FAF8F3] p-6">
+          <p class="font-mono text-[10px] font-medium tracking-[0.16em] text-[#B84233] uppercase">
+            Get Your Full Reading
+          </p>
+          <h3 class="mt-2 font-serif text-2xl font-medium text-[#24262B]">
+            Receive seasonal notes for your pattern.
+          </h3>
+          <form id="reading-email-form" class="mt-4 space-y-3" novalidate>
+            <label for="reading-email-input" class="sr-only">Email address</label>
+            <input
+              id="reading-email-input"
+              type="email"
+              required
+              placeholder="you@domain.com"
+              class="w-full border border-[#CFC8B9] bg-white px-3.5 py-2.5 font-mono text-xs text-[#24262B] focus:border-[#24262B] focus:outline-none"
+            />
+            <label class="flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-[#575A60]">
+              <input
+                id="reading-email-consent"
+                type="checkbox"
+                required
+                class="mt-0.5 h-4 w-4 shrink-0 accent-[#B84233]"
+              />
+              <span>
+                I consent to receive my reading and seasonal letters by email. Unsubscribe anytime;
+                we never share your address.
+              </span>
+            </label>
+            <button
+              type="submit"
+              class="w-full cursor-pointer border border-[#24262B] bg-[#24262B] px-4 py-2.5 font-mono text-[11px] font-medium tracking-[0.12em] text-[#FAF8F3] uppercase transition hover:border-[#B84233] hover:bg-[#B84233]"
+            >
+              Get my full reading
+            </button>
+            <p id="reading-email-status" role="status" class="hidden font-mono text-[11px]"></p>
+          </form>
+        </div>
+
+        <div class="border border-[#DCD6C9] bg-[#FAF8F3] p-6">
+          <p class="font-mono text-[10px] font-medium tracking-[0.16em] text-[#676A70] uppercase">
+            All Ten Archetypes
+          </p>
+          <ul class="mt-4 space-y-2 text-sm">
+            {
+              ARCHETYPES.map((item) => (
+                <li>
+                  <a
+                    href={`/reading/${item.slug}`}
+                    class={`flex items-center justify-between py-1 transition ${
+                      item.slug === archetype.slug
+                        ? 'font-semibold text-[#B84233]'
+                        : 'text-[#4C4F56] hover:text-[#24262B]'
+                    }`}
+                  >
+                    <span>{item.name}</span>
+                    <span class="font-mono text-[10px] text-[#676A70] uppercase">
+                      {item.polarity} {item.element}
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  import type { FiveElement } from '@/utils/baziCalculator';
+  import { ARCHETYPES, getArchetypeBySlug, getArchetypeByStem } from '@/utils/archetypes';
+  import {
+    computeArtifactSpec,
+    drawGenerativeArtifact,
+    downloadWallpaperPng,
+    type ArtifactRatios,
+    type ArtifactSpec,
+  } from '@/scripts/generativeArtifact';
+  import { trackEvent } from '@/utils/analytics';
+  import { SITE } from '@/config/site';
+
+  const ORDER: FiveElement[] = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
+  const BAR_HEX: Record<FiveElement, string> = {
+    Wood: '#52A874',
+    Fire: '#E06B53',
+    Earth: '#C9924A',
+    Metal: '#C9CDD2',
+    Water: '#57A7D6',
+  };
+
+  function defaultRatiosForElement(el: FiveElement): ArtifactRatios {
+    const base: ArtifactRatios = { Wood: 16, Fire: 16, Earth: 16, Metal: 16, Water: 16 };
+    base[el] = 36;
+    return base;
+  }
+
+  async function hydrateReadingPage() {
+    const hero = document.getElementById('wuxing-hero');
+    const canvas = document.getElementById('reading-artifact-canvas') as HTMLCanvasElement | null;
+    if (!hero || !canvas) return;
+
+    const initialSlug = hero.dataset.initialSlug || 'garden-clay';
+    let activeArchetype = getArchetypeBySlug(initialSlug) ?? ARCHETYPES[0];
+
+    const params = new URLSearchParams(window.location.search);
+    const dParam = params.get('d')?.trim() || '';
+    const tParam = params.get('t')?.trim() || '';
+
+    let ratios: ArtifactRatios = defaultRatiosForElement(activeArchetype.element);
+    let dominant: FiveElement = activeArchetype.element;
+    let lacking: FiveElement = activeArchetype.balancingElement;
+    let seedKey = `archetype|${activeArchetype.slug}`;
+    let dateLabel = `${activeArchetype.polarity} ${activeArchetype.element}`;
+    let birthDateUsed = '';
+    let birthTimeUsed = '';
+
+    if (dParam && /^\d{4}-\d{2}-\d{2}$/.test(dParam)) {
+      try {
+        const { calculateBaZiFiveElements } = await import('@/utils/baziCalculator');
+        const hasTime = Boolean(tParam && /^\d{2}:\d{2}$/.test(tParam));
+        const calc = calculateBaZiFiveElements({
+          birthDate: dParam,
+          birthTime: hasTime ? tParam : undefined,
+          unknownTime: !hasTime,
+        });
+
+        const trueArchetype = getArchetypeByStem(calc.dayMaster.stem);
+        ratios = { ...calc.percentages };
+        dominant = calc.dominantElement;
+        lacking = calc.lackingElement;
+        birthDateUsed = dParam;
+        birthTimeUsed = hasTime ? tParam : '';
+        seedKey = `${dParam}|${birthTimeUsed || 'unknown'}`;
+        dateLabel = hasTime
+          ? `${dParam} · ${tParam} · Local time`
+          : `${dParam} · Birth time not added`;
+
+        // If ?d= produces a different Day Master archetype than the route slug, trust calculation and correct!
+        if (trueArchetype.slug !== activeArchetype.slug) {
+          activeArchetype = trueArchetype;
+          const correctedQuery = new URLSearchParams({ d: dParam });
+          if (hasTime) correctedQuery.set('t', tParam);
+          const correctedPath = `/reading/${trueArchetype.slug}?${correctedQuery.toString()}`;
+          window.history.replaceState(null, '', correctedPath);
+
+          const banner = document.getElementById('reading-correction-banner');
+          if (banner) {
+            banner.textContent = `Corrected to ${trueArchetype.name} (${trueArchetype.polarity} ${trueArchetype.element}) from local calendar calculation for ${dParam}.`;
+            banner.classList.remove('hidden');
+          }
+
+          // Update visible editorial copy to match the true calculated archetype
+          document.title = `${trueArchetype.name} (${trueArchetype.polarity} ${trueArchetype.element}) — Five-Element Reading | wuxing.life`;
+          const setText = (id: string, val: string) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+          };
+          setText('reading-polarity', `${trueArchetype.polarity} ${trueArchetype.element} · Day Master Archetype`);
+          setText('reading-title', trueArchetype.name);
+          setText('reading-one-line', trueArchetype.oneLine);
+          setText('reading-body-heading', `Understanding ${trueArchetype.name}`);
+          setText('reading-nature', trueArchetype.nature);
+          setText('reading-in-balance', trueArchetype.inBalance);
+          setText('reading-out-balance', trueArchetype.outOfBalance);
+          setText('reading-space', trueArchetype.spacePrescription);
+          setText('reading-rhythm', trueArchetype.dailyRhythm);
+
+          const matWrap = document.getElementById('reading-materials');
+          if (matWrap) {
+            matWrap.innerHTML = trueArchetype.materials
+              .map(
+                (m) =>
+                  `<span class="border border-[#DCD6C9] bg-[#FAF8F3] px-3 py-1 font-mono text-[11px] text-[#24262B]">${m}</span>`
+              )
+              .join('');
+          }
+        }
+      } catch {
+        // Keep archetype default if invalid query date
+      }
+    }
+
+    const spec: ArtifactSpec = computeArtifactSpec(seedKey, ratios, dominant, lacking);
+
+    // Render deterministic generative artifact
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssSize = 260;
+    canvas.width = Math.round(cssSize * dpr);
+    canvas.height = Math.round(cssSize * dpr);
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#0E0D0B';
+      ctx.fillRect(0, 0, cssSize, cssSize);
+      drawGenerativeArtifact(ctx, cssSize / 2, cssSize / 2, cssSize, spec);
+    }
+
+    const metaEl = document.getElementById('reading-date-meta');
+    if (metaEl) metaEl.textContent = dateLabel;
+
+    const barEl = document.getElementById('reading-ratio-bar');
+    if (barEl) {
+      barEl.innerHTML = ORDER.map(
+        (el) => `<div style="width:${ratios[el]}%;background:${BAR_HEX[el]};" title="${el} ${ratios[el]}%"></div>`
+      ).join('');
+    }
+    const labelsEl = document.getElementById('reading-ratio-labels');
+    if (labelsEl) {
+      labelsEl.innerHTML = ORDER.map((el) => {
+        const isDom = el === dominant;
+        const val = Math.round(ratios[el] || 0);
+        const valText = val === 0 ? '—' : val < 10 ? 'quiet' : `${val}%`;
+        return `<div class="flex flex-col"><span class="inline-flex items-center gap-1 ${isDom ? 'text-[#F4F0E8] font-medium' : 'text-[#A8A194]'}"><span style="display:inline-block;width:6px;height:6px;background:${BAR_HEX[el]}"></span>${el}</span><span class="${isDom ? 'text-[#F4F0E8]' : 'text-[#8E877C]'}">${valText}</span></div>`;
+      }).join('');
+    }
+
+    // Download 9:16 PNG Wallpaper
+    const dlBtn = document.getElementById('reading-download-btn') as HTMLButtonElement | null;
+    dlBtn?.addEventListener('click', async () => {
+      dlBtn.disabled = true;
+      dlBtn.textContent = 'Rendering PNG...';
+      try {
+        await downloadWallpaperPng({
+          spec,
+          archetypeName: activeArchetype.name,
+          polarityElement: `${activeArchetype.polarity} ${activeArchetype.element}`,
+          oneLine: activeArchetype.oneLine,
+          dateLabel: birthDateUsed
+            ? birthTimeUsed
+              ? `${birthDateUsed} · ${birthTimeUsed}`
+              : `${birthDateUsed} · Birth time not added`
+            : `${activeArchetype.polarity} ${activeArchetype.element}`,
+          filename: `wuxing-${activeArchetype.slug}${birthDateUsed ? `-${birthDateUsed}` : ''}.png`,
+        });
+        trackEvent('wallpaper_download', {
+          archetype: activeArchetype.slug,
+          dominant,
+        });
+      } finally {
+        dlBtn.disabled = false;
+        dlBtn.textContent = 'Download wallpaper';
+      }
+    });
+
+    // Share Link
+    const shareBtn = document.getElementById('reading-share-btn');
+    const shareStatus = document.getElementById('reading-share-status');
+    shareBtn?.addEventListener('click', async () => {
+      const shareUrl = window.location.href;
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: `${activeArchetype.name} — wuxing.life`,
+            text: activeArchetype.oneLine,
+            url: shareUrl,
+          });
+        } else {
+          await navigator.clipboard.writeText(shareUrl);
+        }
+        if (shareStatus) {
+          shareStatus.textContent = `Link ready: ${shareUrl}`;
+          shareStatus.classList.remove('hidden');
+        }
+      } catch {
+        if (shareStatus) {
+          shareStatus.textContent = shareUrl;
+          shareStatus.classList.remove('hidden');
+        }
+      }
+    });
+
+    // Consent-gated Email Subscription
+    const emailForm = document.getElementById('reading-email-form') as HTMLFormElement | null;
+    const emailInput = document.getElementById('reading-email-input') as HTMLInputElement | null;
+    const emailConsent = document.getElementById('reading-email-consent') as HTMLInputElement | null;
+    const emailStatus = document.getElementById('reading-email-status');
+
+    emailForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!emailInput || !emailConsent || !emailStatus) return;
+      const email = emailInput.value.trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        emailStatus.textContent = 'Please enter a valid email address.';
+        emailStatus.className = 'font-mono text-[11px] text-[#B84233]';
+        return;
+      }
+      if (!emailConsent.checked) {
+        emailStatus.textContent = 'Please check the consent box before submitting.';
+        emailStatus.className = 'font-mono text-[11px] text-[#B84233]';
+        return;
+      }
+
+      const payload = {
+        email,
+        source: 'reading-page-full-reading',
+        archetype: activeArchetype.slug,
+        dominantElement: dominant,
+        lackingElement: lacking,
+        consent: true,
+        consentVersion: '2026-12',
+        consentedAt: new Date().toISOString(),
+      };
+
+      try {
+        if (SITE.waitlistEndpoint) {
+          await fetch(SITE.waitlistEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload),
+          });
+        } else {
+          const key = 'wuxing_waitlist_entries_v1';
+          const existing = JSON.parse(window.localStorage.getItem(key) || '[]');
+          existing.push(payload);
+          window.localStorage.setItem(key, JSON.stringify(existing));
+        }
+        trackEvent('email_subscribe', { archetype: activeArchetype.slug, consent: true });
+        emailStatus.textContent = 'Saved with consent. Watch for your reading & seasonal note.';
+        emailStatus.className = 'font-mono text-[11px] text-[#3D6B4F]';
+        emailInput.value = '';
+        emailConsent.checked = false;
+      } catch {
+        emailStatus.textContent = 'Unable to save right now. Please try again.';
+        emailStatus.className = 'font-mono text-[11px] text-[#B84233]';
+      }
+    });
+  }
+
+  hydrateReadingPage();
+</script>

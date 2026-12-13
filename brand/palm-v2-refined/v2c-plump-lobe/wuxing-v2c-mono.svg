@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 124" width="436" height="124" role="img" aria-label="wuxing logo — Abstract Mitten-Gesture Palm 2C Mono">
+  <g transform="translate(56, 61) scale(0.80) rotate(-6) translate(-59, -60)">
+    <path d="M 60 100 C 41 100, 30 90, 23 75 C 16 61, 16 47, 25 46 C 32 45.5, 36 52, 38 49 C 40 46, 39 20, 62 19 C 83 18, 95 33, 96 57 C 97 82, 83 100, 60 100 Z"
+          fill="none" stroke="#111827" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="63" cy="72" r="5.5" fill="#111827"/>
+  </g>
+  <g fill="none" stroke="#111827" stroke-width="8.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 112 40 L 126 82 L 141 46 L 156 82 L 170 40"/>
+    <path d="M 190 40 V 64 A 18 18 0 0 0 226 64 V 40 M 226 62 V 82"/>
+    <path d="M 246 40 L 278 82 M 278 40 L 246 82"/>
+    <path d="M 298 40 V 82"/>
+    <path d="M 319 40 V 82 M 319 58 A 18 18 0 0 1 355 58 V 82"/>
+    <circle cx="395" cy="61" r="21"/>
+    <path d="M 416 40 V 83 A 21 21 0 0 1 381.5 99"/>
+  </g>
+  <circle cx="298" cy="21" r="4.8" fill="#111827"/>
+</svg>

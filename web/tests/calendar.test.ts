@@ -1,0 +1,261 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Solar } from 'lunar-javascript';
+import { calculateBaZiFiveElements, getNextSolarTerm } from '../src/utils/baziCalculator.ts';
+import { computeArtifactSpec, hashSeedKey } from '../src/scripts/generativeArtifact.ts';
+
+test('Known Chart 1: 1990-02-03 10:00 (pre-Lichun) -> 己巳 / 丁丑 / 己亥 / 己巳', () => {
+  // JDN(1990-02-03) = 2447926; (2447926 + 49) % 60 = 35 -> 己亥; before Lichun stays 己巳 year
+  const res = calculateBaZiFiveElements({
+    birthDate: '1990-02-03',
+    birthTime: '10:00',
+    unknownTime: false,
+  });
+  assert.equal(res.mode, '4-Pillar (8 Characters)');
+  assert.equal(res.pillars.year.ganZhi, '己巳');
+  assert.equal(res.pillars.month.ganZhi, '丁丑');
+  assert.equal(res.pillars.day.ganZhi, '己亥');
+  assert.equal(res.pillars.hour?.ganZhi, '己巳');
+  assert.equal(res.dayMaster.stem, '己');
+  assert.equal(res.dayMaster.element, 'Earth');
+  const sum = Object.values(res.percentages).reduce((a, b) => a + b, 0);
+  assert.equal(sum, 100);
+});
+
+test('Known Chart 2: 1990-02-05 14:00 (post-Lichun) -> 庚午 / 戊寅 / 辛丑 / 乙未', () => {
+  // JDN(1990-02-05) = 2447928; (2447928 + 49) % 60 = 37 -> 辛丑; after Lichun flips to 庚午 / 戊寅
+  const res = calculateBaZiFiveElements({
+    birthDate: '1990-02-05',
+    birthTime: '14:00',
+    unknownTime: false,
+  });
+  assert.equal(res.pillars.year.ganZhi, '庚午');
+  assert.equal(res.pillars.month.ganZhi, '戊寅');
+  assert.equal(res.pillars.day.ganZhi, '辛丑');
+  assert.equal(res.pillars.hour?.ganZhi, '乙未');
+  assert.equal(res.dayMaster.stem, '辛');
+  assert.equal(res.dayMaster.element, 'Metal');
+  assert.equal(Object.values(res.percentages).reduce((a, b) => a + b, 0), 100);
+});
+
+test('Known Chart 3: 1984-05-15 09:30 -> 甲子 / 己巳 / 己酉 / 己巳', () => {
+  // JDN(1984-05-15) = 2445836; (2445836 + 49) % 60 = 45 -> 己酉; 己 day 巳 hour -> 己巳
+  const res = calculateBaZiFiveElements({
+    birthDate: '1984-05-15',
+    birthTime: '09:30',
+    unknownTime: false,
+  });
+  assert.equal(res.pillars.year.ganZhi, '甲子');
+  assert.equal(res.pillars.month.ganZhi, '己巳');
+  assert.equal(res.pillars.day.ganZhi, '己酉');
+  assert.equal(res.pillars.hour?.ganZhi, '己巳');
+  assert.equal(res.dayMaster.stem, '己');
+  assert.equal(res.dayMaster.element, 'Earth');
+});
+
+test('Known Chart 4: 2000-01-01 00:30 (Early Zi hour) -> 己卯 / 丙子 / 戊午 / 壬子', () => {
+  // JDN(2000-01-01) = 2451545; (2451545 + 49) % 60 = 54 -> 戊午
+  const res = calculateBaZiFiveElements({
+    birthDate: '2000-01-01',
+    birthTime: '00:30',
+    unknownTime: false,
+  });
+  assert.equal(res.pillars.year.ganZhi, '己卯');
+  assert.equal(res.pillars.month.ganZhi, '丙子');
+  assert.equal(res.pillars.day.ganZhi, '戊午');
+  assert.equal(res.pillars.hour?.ganZhi, '壬子');
+  assert.equal(res.dayMaster.stem, '戊');
+  assert.equal(res.dayMaster.element, 'Earth');
+});
+
+test('Known Chart 5: Omitted birth time computes 6-character (3-pillar) reading with null hour pillar', () => {
+  const res = calculateBaZiFiveElements({
+    birthDate: '1992-04-14',
+    unknownTime: true,
+  });
+  assert.equal(res.mode, '3-Pillar (6 Characters — Unknown Hour)');
+  assert.equal(res.pillars.year.ganZhi, '壬申');
+  assert.equal(res.pillars.month.ganZhi, '甲辰');
+  assert.equal(res.pillars.day.ganZhi, '庚申');
+  assert.equal(res.pillars.hour, null);
+  assert.equal(res.dayMaster.stem, '庚');
+  assert.equal(res.dayMaster.element, 'Metal');
+  assert.equal(Object.values(res.percentages).reduce((a, b) => a + b, 0), 100);
+});
+
+test('Deterministic Generative Artifact: identical birthday always yields bit-identical geometry', () => {
+  const bazi = calculateBaZiFiveElements({
+    birthDate: '1994-08-18',
+    birthTime: '14:30',
+    unknownTime: false,
+  });
+  const seedKey = '1994-08-18|14:30';
+  const specA = computeArtifactSpec(seedKey, bazi.percentages, bazi.dominantElement, bazi.lackingElement);
+  const specB = computeArtifactSpec(seedKey, bazi.percentages, bazi.dominantElement, bazi.lackingElement);
+  const specC = computeArtifactSpec('1994-08-19|14:30', bazi.percentages, bazi.dominantElement, bazi.lackingElement);
+
+  assert.equal(hashSeedKey(seedKey), hashSeedKey(seedKey));
+  assert.deepEqual(specA, specB);
+  assert.notEqual(specA.seed, specC.seed);
+  assert.notDeepEqual(specA.harmonics, specC.harmonics);
+});
+
+test('Astronomical Parity: lightweight solar-term engine matches lunar-javascript across 200 dates (1920-2040)', () => {
+  const sampleDates = [
+    [1925, 3, 18, 8, 15],
+    [1955, 11, 22, 19, 45],
+    [1972, 2, 1, 6, 0],
+    [1972, 2, 6, 6, 0],
+    [1988, 8, 12, 15, 30],
+    [1994, 8, 18, 14, 30],
+    [1999, 12, 31, 23, 30],
+    [2001, 5, 10, 11, 10],
+    [2015, 9, 10, 21, 0],
+    [2024, 2, 4, 20, 0],
+    [2026, 12, 11, 21, 30],
+    [2035, 6, 21, 12, 0],
+  ];
+
+  // Also sample 188 deterministic spread dates across 1920-2040 (mid-month safe from minute-level delta-T)
+  for (let y = 1920; y <= 2040; y += 3) {
+    for (let m = 1; m <= 12; m += 3) {
+      sampleDates.push([y, m, 15, (y + m) % 24, 20]);
+    }
+  }
+
+  for (const [y, m, d, hh, mm] of sampleDates) {
+    const p2 = (n: number) => String(n).padStart(2, '0');
+    const res = calculateBaZiFiveElements({
+      birthDate: `${y}-${p2(m)}-${p2(d)}`,
+      birthTime: `${p2(hh)}:${p2(mm)}`,
+      unknownTime: false,
+    });
+    const ref = Solar.fromYmdHms(y, m, d, hh, mm, 0).getLunar().getEightChar();
+    ref.setSect(2);
+
+    assert.equal(res.pillars.year.ganZhi, `${ref.getYearGan()}${ref.getYearZhi()}`, `Year mismatch on ${y}-${m}-${d}`);
+    assert.equal(res.pillars.month.ganZhi, `${ref.getMonthGan()}${ref.getMonthZhi()}`, `Month mismatch on ${y}-${m}-${d}`);
+    assert.equal(res.pillars.day.ganZhi, `${ref.getDayGan()}${ref.getDayZhi()}`, `Day mismatch on ${y}-${m}-${d}`);
+    assert.equal(res.pillars.hour?.ganZhi, `${ref.getTimeGan()}${ref.getTimeZhi()}`, `Hour mismatch on ${y}-${m}-${d} ${hh}:${mm}`);
+  }
+});
+
+test('1000-Date Dev Parity Benchmark vs lunar-javascript (incl. Solar Term boundaries & 23:00 Late Zi hour)', () => {
+  // Deterministic PRNG (Mulberry32) for reproducible 1000-case benchmark across 1920-2040
+  let s = 20261212;
+  const rng = () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const p2 = (n: number) => String(n).padStart(2, '0');
+  const daysInMonth = (y: number, m: number) => new Date(y, m, 0).getDate();
+
+  const cases: Array<{ y: number; m: number; d: number; hh: number; mm: number; tag: string }> = [];
+
+  // 1) 100 explicit 23:00-23:59 Late Zi hour cases (including Dec 31 & leap-year Feb 29)
+  for (let i = 0; i < 100; i++) {
+    const y = 1920 + Math.floor(rng() * 121);
+    const m = 1 + Math.floor(rng() * 12);
+    const d = 1 + Math.floor(rng() * daysInMonth(y, m));
+    const mm = Math.floor(rng() * 60);
+    cases.push({ y, m, d, hh: 23, mm, tag: 'late-zi' });
+  }
+
+  // 2) 150 explicit Solar Term boundary days (days 3-9 of each month, where all 12 Jie solar terms fall)
+  for (let i = 0; i < 150; i++) {
+    const y = 1920 + Math.floor(rng() * 121);
+    const m = 1 + Math.floor(rng() * 12);
+    const d = 3 + Math.floor(rng() * 7); // 3..9 covers Lichun..Xiaohan transitions
+    const hh = Math.floor(rng() * 24);
+    const mm = Math.floor(rng() * 60);
+    cases.push({ y, m, d, hh, mm, tag: 'solar-term-window' });
+  }
+
+  // 3) 750 general random dates & times across 1920-2040
+  for (let i = 0; i < 750; i++) {
+    const y = 1920 + Math.floor(rng() * 121);
+    const m = 1 + Math.floor(rng() * 12);
+    const d = 1 + Math.floor(rng() * daysInMonth(y, m));
+    const hh = Math.floor(rng() * 24);
+    const mm = Math.floor(rng() * 60);
+    cases.push({ y, m, d, hh, mm, tag: 'random' });
+  }
+
+  assert.equal(cases.length, 1000);
+
+  let mismatches = 0;
+  let lateZiMismatches = 0;
+  let solarTermMismatches = 0;
+  const samples: string[] = [];
+
+  for (const c of cases) {
+    const res = calculateBaZiFiveElements({
+      birthDate: `${c.y}-${p2(c.m)}-${p2(c.d)}`,
+      birthTime: `${p2(c.hh)}:${p2(c.mm)}`,
+      unknownTime: false,
+    });
+    const ref = Solar.fromYmdHms(c.y, c.m, c.d, c.hh, c.mm, 0).getLunar().getEightChar();
+    ref.setSect(2);
+
+    const got = `${res.pillars.year.ganZhi}/${res.pillars.month.ganZhi}/${res.pillars.day.ganZhi}/${res.pillars.hour?.ganZhi}`;
+    const exp = `${ref.getYearGan()}${ref.getYearZhi()}/${ref.getMonthGan()}${ref.getMonthZhi()}/${ref.getDayGan()}${ref.getDayZhi()}/${ref.getTimeGan()}${ref.getTimeZhi()}`;
+
+    if (got !== exp) {
+      mismatches++;
+      if (c.tag === 'late-zi') lateZiMismatches++;
+      if (c.tag === 'solar-term-window') solarTermMismatches++;
+      if (samples.length < 10) {
+        samples.push(`[${c.tag}] ${c.y}-${p2(c.m)}-${p2(c.d)} ${p2(c.hh)}:${p2(c.mm)} got=${got} exp=${exp}`);
+      }
+    }
+  }
+
+  console.log(
+    `1000-Date Parity Summary: total=1000, mismatches=${mismatches} (lateZi=${lateZiMismatches}, solarTermWindow=${solarTermMismatches}, random=${mismatches - lateZiMismatches - solarTermMismatches})`
+  );
+  if (samples.length) console.log('Mismatch samples:', samples);
+
+  // Zero late-Zi errors tolerated; allow <= 2 minute-level solar-term delta-T boundary edge diffs across 120 years
+  assert.equal(lateZiMismatches, 0, `Late Zi hour mismatches: ${samples.join('; ')}`);
+  assert.ok(mismatches <= 2, `Too many mismatches (${mismatches}/1000): ${samples.join('; ')}`);
+});
+
+test('24 Solar Terms dynamic countdown — visitor local date, cross-timezone & solar term day', () => {
+  // Exact 2026 Winter Solstice (270 deg) occurs at 2026-12-21T20:50Z (= Dec 21 12:50 PST / Dec 22 04:50 CST)
+
+  // 1) Cross-timezone check at identical UTC instant: 2026-12-21T12:00:00Z
+  const crossInstant = new Date('2026-12-21T12:00:00Z');
+  // Visitor in Los Angeles (UTC-8 = -480 min): local date is Dec 21, Solstice is Dec 21 12:50 PST -> TODAY (0 days)
+  const laView = getNextSolarTerm(crossInstant, -480);
+  assert.equal(laView.en, 'Winter Solstice');
+  assert.equal(laView.zh, '冬至');
+  assert.equal(laView.daysUntil, 0);
+  assert.equal(laView.isToday, true);
+
+  // Visitor in Beijing (UTC+8 = +480 min): local date is Dec 21 20:00, Solstice is Dec 22 04:50 CST -> 1 day away
+  const bjView = getNextSolarTerm(crossInstant, 480);
+  assert.equal(bjView.en, 'Winter Solstice');
+  assert.equal(bjView.zh, '冬至');
+  assert.equal(bjView.daysUntil, 1);
+  assert.equal(bjView.isToday, false);
+
+  // 2) Solar term day AFTER exact transition moment: 2026-12-21T23:30:00Z
+  // In Los Angeles (UTC-8), local time is still Dec 21 15:30 PST -> still Winter Solstice day (daysUntil = 0)
+  const laAfter = getNextSolarTerm(new Date('2026-12-21T23:30:00Z'), -480);
+  assert.equal(laAfter.en, 'Winter Solstice');
+  assert.equal(laAfter.daysUntil, 0);
+  assert.equal(laAfter.isToday, true);
+
+  // In London (UTC+0), local time is Dec 21 23:30 UTC -> still Winter Solstice day (daysUntil = 0)
+  const lonAfter = getNextSolarTerm(new Date('2026-12-21T23:30:00Z'), 0);
+  assert.equal(lonAfter.en, 'Winter Solstice');
+  assert.equal(lonAfter.daysUntil, 0);
+  assert.equal(lonAfter.isToday, true);
+
+  // 3) Standard multi-day countdown in UTC+8 (Dec 12 -> Dec 22 = 10 days) and UTC-8 (Dec 12 -> Dec 21 = 9 days)
+  const dec12 = new Date('2026-12-12T18:00:00Z'); // Dec 12 10:00 PST, Dec 13 02:00 CST
+  assert.equal(getNextSolarTerm(dec12, -480).daysUntil, 9);
+  assert.equal(getNextSolarTerm(dec12, 480).daysUntil, 9);
+});

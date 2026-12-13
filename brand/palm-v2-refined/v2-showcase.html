@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wuxing — Refined Abstract Rounded Palm (Option 2 V2)</title>
+  <link rel="icon" type="image/svg+xml" href="./v2a-soft-pebble/wuxing-v2a-icon.svg" />
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --dark: #0b0e14;
+      --border: #e5e7eb;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 40px 28px 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap;
+      gap: 16px; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
+    }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+    h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; }
+    .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 28px; margin-bottom: 28px; box-shadow: 0 6px 28px rgba(15, 23, 42, 0.035);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .tag { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f1f5f9; color: #334155; }
+    .tag.rec { background: #ecfdf5; color: #047857; }
+    .card h2 { font-size: 20px; font-weight: 700; margin-top: 6px; }
+    .card p { font-size: 13.5px; color: var(--muted); margin-top: 4px; max-width: 760px; }
+    .stages { display: grid; grid-template-columns: 1.35fr 1.35fr 1.1fr 0.9fr; gap: 14px; }
+    @media (max-width: 960px) { .stages { grid-template-columns: 1fr 1fr; } }
+    .box {
+      border-radius: 16px; border: 1px solid var(--border); min-height: 170px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px 20px; position: relative;
+    }
+    .box.light { background: #ffffff; }
+    .box.dark { background: var(--dark); border-color: #1e293b; }
+    .box.linen { background: #f3efe8; border-color: #e6dfd4; }
+    .box.icon-stage { background: #f8fafc; gap: 14px; }
+    .lbl {
+      position: absolute; top: 10px; left: 12px; font-size: 10px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase; color: #94a3b8;
+    }
+    .logo-img { width: 100%; max-width: 245px; height: auto; }
+    .icon-row { display: flex; align-items: flex-end; gap: 14px; }
+    .icon-col { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">WUXING.LIFE · OPTION 2 REFINEMENT — MORE ROUNDED &amp; ABSTRACT</div>
+        <h1>方案 2 精修版：更圆润、去手指细节、更抽象的「流动掌标」</h1>
+        <p class="sub">去除写实指缝与掌纹细节，将五指抽象为圆润柔和的几何云弧与流体波峰，提供 3 个渐进抽象度微调版本。</p>
+      </div>
+    </header>
+
+    <!-- 2A -->
+    <section class="card">
+      <div class="card-top">
+        <div>
+          <span class="tag rec">精修 2A · 推荐平衡点（圆润柔指 + 掌心静点）</span>
+          <h2>Soft Sculpted Palm「温润柔掌」</h2>
+          <p>保留一眼可辨的手掌修长比例，大幅圆润化五指弧线与柔缓 U 型指谷，彻底去掉写实掌纹，掌心仅留一颗平衡微光点。</p>
+        </div>
+      </div>
+      <div class="stages">
+        <div class="box light"><span class="lbl">Primary Light</span><img class="logo-img" src="./v2a-soft-pebble/wuxing-v2a-color.svg" alt="2A Color" /></div>
+        <div class="box dark"><span class="lbl">Dark Mode</span><img class="logo-img" src="./v2a-soft-pebble/wuxing-v2a-dark.svg" alt="2A Dark" /></div>
+        <div class="box linen"><span class="lbl">Monochrome Print</span><img class="logo-img" src="./v2a-soft-pebble/wuxing-v2a-mono.svg" alt="2A Mono" /></div>
+        <div class="box icon-stage">
+          <span class="lbl">App / Favicon</span>
+          <div class="icon-row">
+            <div class="icon-col"><img src="./v2a-soft-pebble/wuxing-v2a-icon.svg" width="64" height="64" alt="64" /><span>64px</span></div>
+            <div class="icon-col"><img src="./v2a-soft-pebble/wuxing-v2a-icon.svg" width="32" height="32" alt="32" /><span>32px</span></div>
+            <div class="icon-col"><img src="./v2a-soft-pebble/wuxing-v2a-icon.svg" width="16" height="16" alt="16" /><span>16px</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2B -->
+    <section class="card">
+      <div class="card-top">
+        <div>
+          <span class="tag">精修 2B · 更抽象一笔（浅波浪柔弧 + 开放腕口）</span>
+          <h2>Abstract Wave Palm「柔波单线掌」</h2>
+          <p>进一步弱化指缝细节，将四指抽象为顶端连续起伏的柔和浅波，左侧保留圆润拇指识别轮廓，下方轻留呼吸开口、无内点。</p>
+        </div>
+      </div>
+      <div class="stages">
+        <div class="box light"><span class="lbl">Primary Light</span><img class="logo-img" src="./v2b-wave-palm/wuxing-v2b-color.svg" alt="2B Color" /></div>
+        <div class="box dark"><span class="lbl">Dark Mode</span><img class="logo-img" src="./v2b-wave-palm/wuxing-v2b-dark.svg" alt="2B Dark" /></div>
+        <div class="box linen"><span class="lbl">Monochrome Print</span><img class="logo-img" src="./v2b-wave-palm/wuxing-v2b-mono.svg" alt="2B Mono" /></div>
+        <div class="box icon-stage">
+          <span class="lbl">App / Favicon</span>
+          <div class="icon-row">
+            <div class="icon-col"><img src="./v2b-wave-palm/wuxing-v2b-icon.svg" width="64" height="64" alt="64" /><span>64px</span></div>
+            <div class="icon-col"><img src="./v2b-wave-palm/wuxing-v2b-icon.svg" width="32" height="32" alt="32" /><span>32px</span></div>
+            <div class="icon-col"><img src="./v2b-wave-palm/wuxing-v2b-icon.svg" width="16" height="16" alt="16" /><span>16px</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2C -->
+    <section class="card">
+      <div class="card-top">
+        <div>
+          <span class="tag">精修 2C · 极致抽象符号（零指缝软萌挥手轮廓）</span>
+          <h2>Abstract Mitten-Gesture Palm「极简挥手圆掌」</h2>
+          <p>彻底摒弃所有手指分隔细节，仅以拇指与一体圆润掌冠勾勒出微微倾斜的友好挥手姿态，线宽与 wuxing 字体完全等粗，极具国际极简图标张力。</p>
+        </div>
+      </div>
+      <div class="stages">
+        <div class="box light"><span class="lbl">Primary Light</span><img class="logo-img" src="./v2c-plump-lobe/wuxing-v2c-color.svg" alt="2C Color" /></div>
+        <div class="box dark"><span class="lbl">Dark Mode</span><img class="logo-img" src="./v2c-plump-lobe/wuxing-v2c-dark.svg" alt="2C Dark" /></div>
+        <div class="box linen"><span class="lbl">Monochrome Print</span><img class="logo-img" src="./v2c-plump-lobe/wuxing-v2c-mono.svg" alt="2C Mono" /></div>
+        <div class="box icon-stage">
+          <span class="lbl">App / Favicon</span>
+          <div class="icon-row">
+            <div class="icon-col"><img src="./v2c-plump-lobe/wuxing-v2c-icon.svg" width="64" height="64" alt="64" /><span>64px</span></div>
+            <div class="icon-col"><img src="./v2c-plump-lobe/wuxing-v2c-icon.svg" width="32" height="32" alt="32" /><span>32px</span></div>
+            <div class="icon-col"><img src="./v2c-plump-lobe/wuxing-v2c-icon.svg" width="16" height="16" alt="16" /><span>16px</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,504 @@
+---
+import { getCollection } from 'astro:content';
+import { Solar } from 'lunar-javascript';
+import V2Layout from '@/layouts/V2Layout.astro';
+import V2QuickReading, { B_ELEMENT } from '@/components/v2/V2QuickReading';
+import V2Waitlist from '@/components/v2/V2Waitlist';
+import { FIVE_ELEMENT_META, FIVE_ELEMENT_ORDER } from '@/utils/baziCalculator';
+import { CURATED_OBJECTS } from '@/data/curatedObjects';
+
+/* ---------- Build-time seasonal badge (refreshes on every deploy) ---------- */
+const TERMS: Record<string, { en: string; element: 'Wood' | 'Fire' | 'Earth' | 'Metal' | 'Water' }> = {
+  立春: { en: 'Start of Spring', element: 'Wood' }, 雨水: { en: 'Rain Water', element: 'Wood' },
+  惊蛰: { en: 'Awakening of Insects', element: 'Wood' }, 春分: { en: 'Spring Equinox', element: 'Wood' },
+  清明: { en: 'Clear & Bright', element: 'Wood' }, 谷雨: { en: 'Grain Rain', element: 'Earth' },
+  立夏: { en: 'Start of Summer', element: 'Fire' }, 小满: { en: 'Grain Buds', element: 'Fire' },
+  芒种: { en: 'Grain in Ear', element: 'Fire' }, 夏至: { en: 'Summer Solstice', element: 'Fire' },
+  小暑: { en: 'Minor Heat', element: 'Fire' }, 大暑: { en: 'Major Heat', element: 'Earth' },
+  立秋: { en: 'Start of Autumn', element: 'Metal' }, 处暑: { en: 'End of Heat', element: 'Metal' },
+  白露: { en: 'White Dew', element: 'Metal' }, 秋分: { en: 'Autumn Equinox', element: 'Metal' },
+  寒露: { en: 'Cold Dew', element: 'Metal' }, 霜降: { en: "Frost's Descent", element: 'Earth' },
+  立冬: { en: 'Start of Winter', element: 'Water' }, 小雪: { en: 'Minor Snow', element: 'Water' },
+  大雪: { en: 'Major Snow', element: 'Water' }, 冬至: { en: 'Winter Solstice', element: 'Water' },
+  小寒: { en: 'Minor Cold', element: 'Water' }, 大寒: { en: 'Major Cold', element: 'Earth' },
+};
+const lunarNow = Solar.fromDate(new Date()).getLunar();
+const termZh = lunarNow.getPrevJieQi(true).getName();
+const term = TERMS[termZh] ?? { en: 'Seasonal Turn', element: 'Water' as const };
+const nextTermZh = lunarNow.getNextJieQi(true).getName();
+
+/* ---------- Content ---------- */
+const posts = (await getCollection('journal')).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()
+);
+const bySlug = (s: string) => posts.find((p) => p.id === s);
+const deskPost = bySlug('minimalist-desk-feng-shui-guide');
+const bedPost = bySlug('small-apartment-bedroom-feng-shui');
+const firePost = bySlug('fire-element-burnout-evening-rituals');
+const guidePost = bySlug('five-elements-wuxing-beginners-guide');
+const waterPost = bySlug('water-and-metal-elements-mental-clarity');
+
+const rooms = [
+  {
+    name: 'Desk',
+    hook: 'Can’t focus at home?',
+    img: '/images/pl-002-desk-fengshui.jpg',
+    href: deskPost ? `/journal/${deskPost.id}` : '/journal',
+    meta: 'Command position · Wood',
+  },
+  {
+    name: 'Bedroom',
+    hook: 'Tired after 8 hours?',
+    img: '/images/v2/bedroom.jpg',
+    href: bedPost ? `/journal/${bedPost.id}` : '/journal',
+    meta: 'Headboard · Earth',
+  },
+  {
+    name: 'Living corner',
+    hook: 'Room feels “off”?',
+    img: '/images/v2/hero-living.jpg',
+    pos: '70% center',
+    href: guidePost ? `/journal/${guidePost.id}` : '/journal',
+    meta: 'Balance all five',
+  },
+];
+
+const editPicks = [CURATED_OBJECTS[2], CURATED_OBJECTS[4], CURATED_OBJECTS[6], CURATED_OBJECTS[8]];
+---
+
+<V2Layout
+  title="wuxing.life — Make your space feel like you again (Concept B)"
+  description="Concept B · Daylight Ritual visual direction for wuxing.life."
+>
+  <!-- ================= HERO ================= -->
+  <section class="mx-auto max-w-7xl px-5 pt-10 pb-16 md:px-8 md:pt-16 md:pb-24">
+    <div class="grid items-center gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <!-- Live seasonal chip -->
+        <a
+          href="#rituals"
+          class="inline-flex items-center gap-2.5 rounded-full bg-[#FBF7F1] py-1.5 pr-4 pl-1.5 text-[13px] text-[#1F2A24] ring-1 ring-[#1F2A24]/10 transition hover:ring-[#C0663F]/40"
+        >
+          <span
+            class="flex h-7 w-7 items-center justify-center rounded-full text-[13px] text-white"
+            style={`background:${B_ELEMENT[term.element].color}`}
+          >
+            {FIVE_ELEMENT_META[term.element].zhName}
+          </span>
+          <span>
+            Now: <strong class="font-medium">{termZh} {term.en}</strong>
+            <span class="text-[#8F958F]"> · {term.element} season</span>
+          </span>
+        </a>
+
+        <h1 class="mt-7 text-[44px] leading-[1.04] text-[#1F2A24] sm:text-6xl lg:text-[72px]">
+          Make your space feel <span class="b-italic text-[#C0663F]">like you</span> again.
+        </h1>
+
+        <p class="mt-6 max-w-lg text-[17px] leading-relaxed text-[#5E6660]">
+          Feng Shui and the Five Elements, translated for small apartments, busy weeks, and real
+          budgets. No lucky cats. No fear. Just calmer rooms and small rituals that actually stick.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href="#reading"
+            class="rounded-full bg-[#C0663F] px-7 py-4 text-[15px] font-medium text-white transition hover:bg-[#A2522F]"
+          >
+            Get my free element reading
+          </a>
+          <a
+            href="#rooms"
+            class="rounded-full px-6 py-4 text-[15px] font-medium text-[#1F2A24] ring-1 ring-[#1F2A24]/20 transition hover:bg-[#FBF7F1]"
+          >
+            Start with a room →
+          </a>
+        </div>
+
+        <div class="mt-10 flex items-center gap-4">
+          <div class="flex -space-x-2">
+            {
+              FIVE_ELEMENT_ORDER.map((el) => (
+                <span
+                  class="flex h-9 w-9 items-center justify-center rounded-full text-[13px] text-white ring-2 ring-[#F3ECE2]"
+                  style={`background:${B_ELEMENT[el].color}`}
+                  title={el}
+                >
+                  {FIVE_ELEMENT_META[el].zhName}
+                </span>
+              ))
+            }
+          </div>
+          <p class="text-[13.5px] leading-snug text-[#5E6660]">
+            Five elements. One you.<br />
+            <span class="text-[#8F958F]">A 2,000-year-old system, made practical.</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Hero image in moon-gate arch -->
+      <div class="relative lg:col-span-6">
+        <div class="b-arch-soft relative mx-auto aspect-[4/5] w-full max-w-[520px] bg-[#E8DCCB]">
+          <img
+            src="/images/v2/hero-living.jpg"
+            alt="Sunlit apartment living corner with linen sofa, travertine side table, terracotta incense holder and an olive tree"
+            class="h-full w-full object-cover"
+            style="object-position: 62% center;"
+            loading="eager"
+          />
+        </div>
+        <!-- Floating annotation cards (Pinterest-style "what's working here") -->
+        <div class="absolute top-[18%] -left-2 hidden max-w-[210px] rounded-2xl bg-[#FBF7F1]/95 p-4 shadow-[0_12px_40px_rgba(31,42,36,0.14)] backdrop-blur sm:block lg:-left-6">
+          <p class="text-[11px] font-semibold tracking-[0.14em] text-[#5E7F55] uppercase">木 Wood</p>
+          <p class="mt-1 text-[13px] leading-snug text-[#1F2A24]">
+            A tall plant by the window lifts energy upward.
+          </p>
+        </div>
+        <div class="absolute right-0 bottom-[14%] hidden max-w-[210px] rounded-2xl bg-[#FBF7F1]/95 p-4 shadow-[0_12px_40px_rgba(31,42,36,0.14)] backdrop-blur sm:block lg:-right-4">
+          <p class="text-[11px] font-semibold tracking-[0.14em] text-[#C79A5B] uppercase">土 Earth</p>
+          <p class="mt-1 text-[13px] leading-snug text-[#1F2A24]">
+            Heavy travertine anchors a restless room.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ROOMS ================= -->
+  <section id="rooms" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 md:px-8">
+    <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      <div>
+        <p class="text-[12px] font-medium tracking-[0.16em] text-[#C0663F] uppercase">Start where it hurts</p>
+        <h2 class="mt-2 text-4xl text-[#1F2A24] md:text-5xl">Pick a room. Fix one thing tonight.</h2>
+      </div>
+      <a href="/journal?pillar=feng-shui" class="text-[14px] text-[#1F2A24] underline underline-offset-4 hover:text-[#C0663F]">
+        All Feng Shui guides →
+      </a>
+    </div>
+
+    <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        rooms.map((room) => (
+          <a href={room.href} class="group block">
+            <div class="b-arch aspect-[3/4] bg-[#E8DCCB]">
+              <img
+                src={room.img}
+                alt={`${room.name} Feng Shui inspiration`}
+                class="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                style={room.pos ? `object-position:${room.pos}` : undefined}
+                loading="lazy"
+              />
+            </div>
+            <p class="mt-4 text-[13px] text-[#8F958F]">{room.hook}</p>
+            <h3 class="mt-0.5 text-2xl text-[#1F2A24] group-hover:text-[#C0663F]">{room.name}</h3>
+            <p class="mt-1 text-[12.5px] tracking-[0.06em] text-[#5E6660] uppercase">{room.meta}</p>
+          </a>
+        ))
+      }
+      <!-- Typographic tile -->
+      <a href="/journal" class="group block">
+        <div class="b-arch flex aspect-[3/4] flex-col items-center justify-center bg-[#2F4A3A] p-8 text-center">
+          <span class="b-serif text-6xl text-[#E59A76]">門</span>
+          <p class="b-serif mt-4 text-2xl text-[#F3ECE2]">The entryway</p>
+          <p class="mt-2 text-[13px] text-balance text-[#F3ECE2]/70">Where energy (and you) first&nbsp;walks&nbsp;in.</p>
+          <span class="mt-5 rounded-full bg-white/10 px-3 py-1 text-[11px] tracking-[0.14em] text-[#F3ECE2] uppercase">
+            Guide coming soon
+          </span>
+        </div>
+        <p class="mt-4 text-[13px] text-[#8F958F]">First impressions matter</p>
+        <h3 class="mt-0.5 text-2xl text-[#1F2A24] group-hover:text-[#C0663F]">Entryway</h3>
+        <p class="mt-1 text-[12.5px] tracking-[0.06em] text-[#5E6660] uppercase">Mouth of Qi · Metal</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= QUICK READING ================= -->
+  <section id="reading" class="scroll-mt-20 bg-[#E8DCCB]/60 py-20 md:py-28">
+    <div class="mx-auto grid max-w-7xl items-start gap-12 px-5 md:px-8 lg:grid-cols-12">
+      <div class="lg:col-span-5 lg:pt-6">
+        <p class="text-[12px] font-medium tracking-[0.16em] text-[#C0663F] uppercase">Your element reading</p>
+        <h2 class="mt-2 text-4xl leading-tight text-[#1F2A24] md:text-5xl">
+          You’re not one element. <span class="b-italic">You’re a mix.</span>
+        </h2>
+        <p class="mt-5 text-[16px] leading-relaxed text-[#5E6660]">
+          Forget “I’m a Fire sign.” Your birth date holds all five elements in a unique ratio. The
+          one running lowest tells you what your space, wardrobe, and evenings are quietly asking
+          for.
+        </p>
+
+        <ol class="mt-8 space-y-5">
+          {
+            [
+              ['Enter your birth date', 'Time is optional — we handle the rest.'],
+              ['See your five-element mix', 'Calculated with real solar-term astronomy, not birth-year shortcuts.'],
+              ['Get three tiny shifts', 'One for your room, one to wear, one ritual for tonight.'],
+            ].map(([t, d], i) => (
+              <li class="flex gap-4">
+                <span class="b-serif flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FBF7F1] text-[16px] text-[#C0663F]">
+                  {i + 1}
+                </span>
+                <div>
+                  <p class="font-medium text-[#1F2A24]">{t}</p>
+                  <p class="text-[14px] text-[#5E6660]">{d}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <div class="lg:col-span-7">
+        <V2QuickReading client:visible />
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MEET THE FIVE ================= -->
+  <section class="mx-auto max-w-7xl px-5 py-20 md:px-8">
+    <div class="max-w-2xl">
+      <p class="text-[12px] font-medium tracking-[0.16em] text-[#C0663F] uppercase">Meet the five</p>
+      <h2 class="mt-2 text-4xl text-[#1F2A24] md:text-5xl">Each one has a feeling.</h2>
+    </div>
+
+    <div class="b-scroll mt-10 -mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0">
+      {
+        FIVE_ELEMENT_ORDER.map((el) => {
+          const m = FIVE_ELEMENT_META[el];
+          const t = B_ELEMENT[el];
+          return (
+            <a
+              href={`/journal?element=${el}`}
+              class="group flex w-[240px] shrink-0 snap-start flex-col rounded-[24px] p-6 transition hover:-translate-y-1 md:w-auto"
+              style={`background:${t.wash}`}
+            >
+              <span class="b-serif text-5xl" style={`color:${t.color}`}>{m.zhName}</span>
+              <h3 class="mt-4 text-2xl text-[#1F2A24]">{el}</h3>
+              <p class="b-italic text-[15px] text-[#5E6660]">{m.energyKeyword}</p>
+              <p class="mt-4 text-[13px] leading-relaxed text-[#1F2A24]/80">{m.shortDescription}</p>
+              <p class="mt-auto pt-5 text-[12px] text-[#5E6660]">
+                <span class="font-medium text-[#1F2A24]">Bring in:</span> {m.materials.slice(0, 2).join(', ')}
+              </p>
+            </a>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <!-- ================= RITUALS (dark) ================= -->
+  <section id="rituals" class="scroll-mt-20 bg-[#1F2A24] text-[#F3ECE2]">
+    <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <div class="b-arch-soft aspect-[3/4] w-full max-w-[440px] bg-black/20">
+          <img
+            src="/images/v2/dusk-ritual.jpg"
+            alt="Terracotta incense chamber, steaming stoneware tea cup and warm lamp at blue hour"
+            class="h-full w-full object-cover"
+            loading="lazy"
+          />
+        </div>
+      </div>
+      <div class="lg:col-span-7">
+        <p class="text-[12px] font-medium tracking-[0.16em] text-[#E59A76] uppercase">Rituals · 火 Fire</p>
+        <h2 class="mt-3 text-4xl leading-tight text-[#FBF7F1] md:text-6xl">
+          Burnout is a fire problem, <span class="b-italic text-[#E59A76]">not a time problem.</span>
+        </h2>
+        <p class="mt-6 max-w-xl text-[16px] leading-relaxed text-[#F3ECE2]/75">
+          Eastern thought draws a line between real warmth and empty heat. Five small dusk rituals
+          to swap blue-light buzz for a steady glow.
+        </p>
+
+        <div class="mt-10 grid gap-px overflow-hidden rounded-[22px] bg-white/10 sm:grid-cols-3">
+          {
+            [
+              ['6:30 PM', 'Light shift', 'Overheads off. One warm 2700K lamp on.'],
+              ['7:00 PM', 'Smoke & scent', 'One stick of sandalwood closes the workday.'],
+              ['7:15 PM', 'Warm cup', 'Roasted tea, both hands, no phone.'],
+            ].map(([time, title, text]) => (
+              <div class="bg-[#1F2A24] p-6">
+                <p class="text-[12px] tracking-[0.12em] text-[#E59A76] uppercase">{time}</p>
+                <p class="b-serif mt-2 text-xl text-[#FBF7F1]">{title}</p>
+                <p class="mt-1 text-[13.5px] text-[#F3ECE2]/70">{text}</p>
+              </div>
+            ))
+          }
+        </div>
+
+        {
+          firePost && (
+            <a
+              href={`/journal/${firePost.id}`}
+              class="mt-8 inline-flex items-center gap-2 rounded-full bg-[#C0663F] px-6 py-3.5 text-[14.5px] font-medium text-white transition hover:bg-[#A2522F]"
+            >
+              Read all five rituals →
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= THE EDIT (commerce preview) ================= -->
+  <section id="edit" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 md:px-8 md:py-28">
+    <div class="grid items-center gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <div class="relative overflow-hidden rounded-[28px] bg-[#E8DCCB]">
+          <img
+            src="/images/v2/bracelets.jpg"
+            alt="Five natural stone bracelets — green aventurine, carnelian, tiger eye, clear quartz and obsidian — on linen"
+            class="aspect-[4/3] w-full object-cover"
+            style="object-position: center 40%;"
+            loading="lazy"
+          />
+          <div class="absolute top-5 left-5 rounded-full bg-[#FBF7F1]/95 px-4 py-1.5 text-[12px] font-medium text-[#1F2A24] backdrop-blur">
+            First drop · Spring 2027
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <p class="text-[12px] font-medium tracking-[0.16em] text-[#C0663F] uppercase">The Element Edit</p>
+        <h2 class="mt-2 text-4xl leading-tight text-[#1F2A24] md:text-5xl">
+          Five stones. <span class="b-italic">Wear the one you’re missing.</span>
+        </h2>
+        <p class="mt-5 text-[16px] leading-relaxed text-[#5E6660]">
+          Aventurine for Wood, carnelian for Fire, tiger eye for Earth, quartz &amp; silver for
+          Metal, obsidian for Water. Adjustable, gender-neutral, made to stack.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-2">
+          {
+            FIVE_ELEMENT_ORDER.map((el) => (
+              <span
+                class="inline-flex items-center gap-2 rounded-full bg-[#FBF7F1] px-3 py-1.5 text-[13px] text-[#1F2A24] ring-1 ring-[#1F2A24]/10"
+              >
+                <span class="h-3 w-3 rounded-full" style={`background:${B_ELEMENT[el].color}`} />
+                {el}
+              </span>
+            ))
+          }
+        </div>
+        <p class="b-serif mt-6 text-3xl text-[#1F2A24]">
+          $42 <span class="text-[16px] text-[#8F958F]">– $68</span>
+        </p>
+        <div class="mt-5">
+          <V2Waitlist client:visible source="v2-edit-bracelets" button="Notify me" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Object grid -->
+    <div class="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        editPicks.map((item) => {
+          const t = B_ELEMENT[item.element];
+          return (
+            <div class="group">
+              <div
+                class="relative flex aspect-square items-center justify-center rounded-[24px] transition group-hover:-translate-y-1"
+                style={`background:${t.wash}`}
+              >
+                <span
+                  class="b-moon flex h-[46%] w-[46%] items-center justify-center"
+                  style={`background:${t.color}`}
+                >
+                  <span class="b-serif text-5xl text-white/90">{FIVE_ELEMENT_META[item.element].zhName}</span>
+                </span>
+                <span class="absolute top-4 right-4 rounded-full bg-white/80 px-2.5 py-1 text-[11px] text-[#1F2A24]">
+                  {item.element}
+                </span>
+              </div>
+              <div class="mt-4 flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="text-[19px] leading-snug text-[#1F2A24]">{item.title}</h3>
+                  <p class="mt-0.5 text-[13px] text-[#5E6660]">{item.material}</p>
+                </div>
+                <p class="b-serif shrink-0 text-[18px] text-[#1F2A24]">{item.priceRangeUsd}</p>
+              </div>
+            </div>
+          );
+        })
+      }
+    </div>
+    <p class="mt-6 text-center text-[13px] text-[#8F958F]">
+      Product photography placeholder — real object shots replace the element moons at launch.
+    </p>
+  </section>
+
+  <!-- ================= JOURNAL (Pinterest-native) ================= -->
+  <section id="journal" class="scroll-mt-24 bg-[#FBF7F1] py-20 md:py-28">
+    <div class="mx-auto max-w-7xl px-5 md:px-8">
+      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <p class="text-[12px] font-medium tracking-[0.16em] text-[#C0663F] uppercase">Journal</p>
+          <h2 class="mt-2 text-4xl text-[#1F2A24] md:text-5xl">Save these for later.</h2>
+        </div>
+        <a href="/journal" class="text-[14px] text-[#1F2A24] underline underline-offset-4 hover:text-[#C0663F]">
+          Read all guides →
+        </a>
+      </div>
+
+      <div class="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3 [&>*]:mb-6">
+        {
+          [
+            { post: deskPost, img: '/images/pl-002-desk-fengshui.jpg', ratio: 'aspect-[4/5]' },
+            { post: guidePost, img: '/images/pl-001-five-materials.jpg', ratio: 'aspect-[3/4]' },
+            { post: waterPost, img: null, ratio: '' },
+            { post: bedPost, img: '/images/v2/bedroom.jpg', ratio: 'aspect-[4/5]' },
+            { post: firePost, img: null, ratio: '' },
+          ]
+            .filter((x) => x.post)
+            .map(({ post, img, ratio }) => {
+              const el = post!.data.elements.length === 1 ? post!.data.elements[0] : 'All';
+              const tone = el !== 'All' ? B_ELEMENT[el] : null;
+              return (
+                <a href={`/journal/${post!.data.slug ?? post!.id}`} class="group block break-inside-avoid">
+                  {img ? (
+                    <div class={`overflow-hidden rounded-[22px] bg-[#E8DCCB] ${ratio}`}>
+                      <img
+                        src={img}
+                        alt={post!.data.title}
+                        class="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                        loading="lazy"
+                      />
+                    </div>
+                  ) : (
+                    <div class="rounded-[22px] p-7" style={`background:${tone ? tone.wash : '#E8DCCB'}`}>
+                      <p class="b-italic text-[26px] leading-snug text-[#1F2A24]">
+                        “{post!.data.definition.split('.')[0]}.”
+                      </p>
+                    </div>
+                  )}
+                  <div class="mt-3 px-1">
+                    <p class="text-[12px] tracking-[0.08em] text-[#8F958F] uppercase">
+                      {el === 'All' ? 'All five' : el} · {post!.data.readingTime}
+                    </p>
+                    <h3 class="mt-1 text-[21px] leading-snug text-[#1F2A24] group-hover:text-[#C0663F]">
+                      {post!.data.title}
+                    </h3>
+                  </div>
+                </a>
+              );
+            })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LETTER ================= -->
+  <section class="mx-auto max-w-7xl px-5 pt-20 md:px-8">
+    <div class="relative overflow-hidden rounded-[32px] bg-[#2F4A3A] px-7 py-14 text-center md:px-16 md:py-20">
+      <div class="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full border border-white/10"></div>
+      <div class="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full border border-white/10"></div>
+      <p class="text-[12px] font-medium tracking-[0.16em] text-[#E59A76] uppercase">The seasonal letter</p>
+      <h2 class="mx-auto mt-3 max-w-2xl text-4xl leading-tight text-[#FBF7F1] md:text-5xl">
+        A short note each time the season turns.
+      </h2>
+      <p class="mx-auto mt-4 max-w-xl text-[15.5px] text-[#F3ECE2]/75">
+        Next up: <strong class="font-medium text-[#FBF7F1]">{nextTermZh}</strong>. One room reset,
+        one ritual, one object — and first access to the Element Edit.
+      </p>
+      <div class="mt-8 flex justify-center">
+        <V2Waitlist client:visible source="v2-letter" button="Subscribe" dark />
+      </div>
+    </div>
+  </section>
+</V2Layout>

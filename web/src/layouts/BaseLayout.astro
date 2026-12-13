@@ -1,0 +1,546 @@
+---
+import '@/styles/global.css';
+import { SITE } from '@/config/site';
+import { FEATURES } from '@/config/features';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  publishedTime?: string;
+  darkHero?: boolean;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  ogImage = '/images/hero-dark-poster.webp',
+  publishedTime,
+  darkHero = false,
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, SITE.url).toString();
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, SITE.url).toString();
+const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+const shouldNoindex = noindex || SITE.isPreview;
+
+const baseSchemas: Array<Record<string, unknown>> = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/brand/wuxing-v2a-icon.svg`,
+    sameAs: Object.values(SITE.social),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: SITE.url,
+    description: SITE.description,
+  },
+];
+
+const extraSchemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const allSchemas = [...baseSchemas, ...extraSchemas];
+
+const currentPath = Astro.url.pathname;
+const navItems = [
+  { index: '01', label: 'Journal', href: '/journal' },
+  { index: '02', label: 'Calculator', href: '/calculator' },
+  { index: '03', label: 'Philosophy', href: '/philosophy' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {shouldNoindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/brand/wuxing-v2a-icon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS`} href="/rss.xml" />
+
+    {darkHero && <link rel="preload" as="image" href="/images/hero-dark-poster.webp" fetchpriority="high" />}
+
+    <!-- OpenGraph / Pinterest / Social -->
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content={SITE.locale} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Self-Hosted Latin-Only Editorial Typography (inlined @font-face removes render-blocking CSS RTT -> instant FCP/LCP!) -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/zen-old-mincho-400-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/ibm-plex-mono-400-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/manrope-400-latin.woff2" crossorigin />
+    <style is:inline>
+      @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/ibm-plex-mono-400-latin.woff2') format('woff2');}
+      @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/ibm-plex-mono-500-latin.woff2') format('woff2');}
+      @font-face{font-family:'Manrope';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/manrope-400-latin.woff2') format('woff2');}
+      @font-face{font-family:'Manrope';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/manrope-500-latin.woff2') format('woff2');}
+      @font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/manrope-600-latin.woff2') format('woff2');}
+      @font-face{font-family:'Zen Old Mincho';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/zen-old-mincho-400-latin.woff2') format('woff2');}
+      @font-face{font-family:'Zen Old Mincho';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/zen-old-mincho-500-latin.woff2') format('woff2');}
+      @font-face{font-family:'Zen Old Mincho';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/zen-old-mincho-600-latin.woff2') format('woff2');}
+    </style>
+
+    <!-- Privacy-Friendly Plausible Analytics + Offline-Safe Event Queue -->
+    <script is:inline>
+      window.plausible =
+        window.plausible ||
+        function () {
+          (window.plausible.q = window.plausible.q || []).push(arguments);
+        };
+    </script>
+    <script defer data-domain="wuxing.life" src="https://plausible.io/js/script.js"></script>
+
+    {
+      allSchemas.map((schema) => (
+        <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+      ))
+    }
+  </head>
+
+  <body class="flex min-h-screen flex-col bg-[#F6F3EC] text-[#24262B]">
+    <!-- Adaptive Archival Header (Fixed translucent warm-black over Hero -> warm ivory on scroll) -->
+    <header
+      id="site-header"
+      data-dark-hero={darkHero ? 'true' : 'false'}
+      class={`${darkHero ? 'fixed inset-x-0 top-0' : 'sticky top-0'} z-40 border-b backdrop-blur-md transition-colors duration-300 ${
+        darkHero
+          ? 'site-header--dark border-transparent text-[#F4F0E8]'
+          : 'border-[#DCD6C9] bg-[#F6F3EC]/94 text-[#24262B]'
+      }`}
+    >
+      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 md:h-auto md:px-8 md:py-3.5">
+        <!-- Brand Mark: Minimal Monochrome 5-Element Curved Disk + wuxing.life -->
+        <a href="/" class="group flex shrink-0 items-center gap-2.5">
+          <svg
+            viewBox="0 0 32 32"
+            width="28"
+            height="28"
+            fill="none"
+            aria-hidden="true"
+            class="h-7 w-7 shrink-0 text-current transition-transform duration-500 group-hover:rotate-12"
+          >
+            <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35" />
+            <path d="M16 4.2 A11.8 11.8 0 0 1 26.8 11.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" />
+            <path d="M27.3 14.3 A11.8 11.8 0 0 1 23.8 24.9" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" />
+            <path d="M21.3 26.5 A11.8 11.8 0 0 1 10.7 26.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" />
+            <path d="M8.2 24.9 A11.8 11.8 0 0 1 4.7 14.3" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" />
+            <path d="M5.2 11.5 A11.8 11.8 0 0 1 13.4 4.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" />
+            <circle cx="16" cy="16" r="2.2" fill="currentColor" />
+          </svg>
+          <span class="header-brand-title whitespace-nowrap font-serif text-lg font-medium tracking-tight">
+            wuxing.life
+          </span>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden items-center gap-5 md:flex lg:gap-7" aria-label="Primary navigation">
+          {
+            navItems.map((item) => {
+              const active =
+                currentPath === item.href ||
+                (item.href !== '/' && currentPath.startsWith(item.href));
+              return (
+                <a
+                  href={item.href}
+                  class={`header-nav-link inline-flex items-baseline gap-1.5 whitespace-nowrap text-[13px] font-medium transition ${
+                    active ? 'text-[#B84233]' : ''
+                  }`}
+                >
+                  <span class="header-muted font-mono text-[10px]">{item.index}</span>
+                  <span>{item.label}</span>
+                </a>
+              );
+            })
+          }
+
+          {
+            FEATURES.ENABLE_SHOP ? (
+              <a
+                href="/shop"
+                class="header-nav-link inline-flex items-baseline gap-1.5 whitespace-nowrap text-[13px] font-medium transition"
+              >
+                <span class="header-muted font-mono text-[10px]">04</span>
+                <span>Objects</span>
+              </a>
+            ) : (
+              FEATURES.SHOW_SHOP_TEASER && (
+                <a
+                  href="/#objects-banner"
+                  class="header-nav-link inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] font-medium transition"
+                >
+                  <span class="header-muted font-mono text-[10px]">04</span>
+                  <span>Objects</span>
+                  <span class="header-badge border px-1.5 py-0.5 font-mono text-[9px] tracking-[0.12em] uppercase">
+                    Soon
+                  </span>
+                </a>
+              )
+            )
+          }
+        </nav>
+
+        <!-- Primary Action (Desktop: Full Chart | Mobile: Single-row Menu trigger) -->
+        <div class="flex shrink-0 items-center gap-3">
+          <a
+            href="/calculator"
+            class="header-cta hidden whitespace-nowrap border px-4 py-2 font-mono text-[11px] font-medium tracking-[0.12em] uppercase transition md:inline-flex"
+          >
+            Full Chart
+          </a>
+          <button
+            id="mobile-menu-open"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+            class="header-menu-btn inline-flex h-9 cursor-pointer items-center gap-2 border px-3 font-mono text-[11px] font-medium tracking-[0.14em] uppercase transition focus:outline-2 focus:outline-offset-2 focus:outline-current md:hidden"
+          >
+            <span>Menu</span>
+            <svg viewBox="0 0 18 14" width="15" height="12" fill="none" aria-hidden="true">
+              <path d="M1 2h16M1 7h16M1 12h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Full-Screen Mobile Navigation Drawer (A5 & A7: unified styling, Objects with SOON badge) -->
+    <div
+      id="mobile-nav-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Site navigation"
+      aria-hidden="true"
+      class="fixed inset-0 z-50 hidden flex-col justify-between bg-[#0E0D0B] px-6 py-5 text-[#F4F0E8] opacity-0 transition-opacity duration-200 md:hidden"
+    >
+      <div class="flex items-center justify-between">
+        <a href="/" class="flex items-center gap-2.5 text-[#F4F0E8]">
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none" aria-hidden="true">
+            <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35" />
+            <path d="M16 4.2 A11.8 11.8 0 0 1 26.8 11.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" />
+            <path d="M27.3 14.3 A11.8 11.8 0 0 1 23.8 24.9" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" />
+            <path d="M21.3 26.5 A11.8 11.8 0 0 1 10.7 26.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" />
+            <path d="M8.2 24.9 A11.8 11.8 0 0 1 4.7 14.3" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" />
+            <path d="M5.2 11.5 A11.8 11.8 0 0 1 13.4 4.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" />
+            <circle cx="16" cy="16" r="2.2" fill="currentColor" />
+          </svg>
+          <span class="font-serif text-lg font-medium tracking-tight">wuxing.life</span>
+        </a>
+
+        <button
+          id="mobile-menu-close"
+          type="button"
+          aria-label="Close navigation menu"
+          class="inline-flex h-9 cursor-pointer items-center gap-1.5 border border-white/25 px-3 font-mono text-[11px] tracking-[0.14em] text-[#F4F0E8] uppercase transition hover:border-white focus:outline-2 focus:outline-offset-2 focus:outline-white"
+        >
+          <span>Close</span>
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <nav aria-label="Mobile navigation" class="my-auto flex flex-col divide-y divide-white/10">
+        <a
+          href="/journal"
+          data-mobile-nav-link
+          class="flex items-baseline justify-between py-5 font-serif text-3xl text-[#F4F0E8] transition hover:text-white focus:outline-2 focus:outline-offset-4 focus:outline-white"
+        >
+          <span>Journal</span>
+          <span class="font-mono text-[11px] tracking-[0.16em] text-[#A8A196]">01</span>
+        </a>
+        <a
+          href="/calculator"
+          data-mobile-nav-link
+          class="flex items-baseline justify-between py-5 font-serif text-3xl text-[#F4F0E8] transition hover:text-white focus:outline-2 focus:outline-offset-4 focus:outline-white"
+        >
+          <span>Calculator</span>
+          <span class="font-mono text-[11px] tracking-[0.16em] text-[#A8A196]">02</span>
+        </a>
+        <a
+          href="/philosophy"
+          data-mobile-nav-link
+          class="flex items-baseline justify-between py-5 font-serif text-3xl text-[#F4F0E8] transition hover:text-white focus:outline-2 focus:outline-offset-4 focus:outline-white"
+        >
+          <span>Philosophy</span>
+          <span class="font-mono text-[11px] tracking-[0.16em] text-[#A8A196]">03</span>
+        </a>
+        <a
+          href="/#objects-banner"
+          data-mobile-nav-link
+          class="flex items-center justify-between py-5 font-serif text-3xl text-[#F4F0E8] transition hover:text-white focus:outline-2 focus:outline-offset-4 focus:outline-white"
+        >
+          <span class="inline-flex items-center gap-3">
+            <span>Objects</span>
+            <span class="border border-white/25 px-2 py-0.5 font-mono text-[10px] tracking-[0.14em] text-[#C8C1B4] uppercase">
+              Soon
+            </span>
+          </span>
+          <span class="font-mono text-[11px] tracking-[0.16em] text-[#A8A196]">04</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center justify-between border-t border-white/12 pt-4 font-mono text-[10px] tracking-[0.14em] text-[#A8A196] uppercase">
+        <span>Five Elements · Modern Guide</span>
+        <div class="flex items-center gap-1.5" aria-hidden="true">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#52A874]"></span>
+          <span class="h-1.5 w-1.5 rounded-full bg-[#E06B53]"></span>
+          <span class="h-1.5 w-1.5 rounded-full bg-[#C9924A]"></span>
+          <span class="h-1.5 w-1.5 rounded-full bg-[#C9CDD2]"></span>
+          <span class="h-1.5 w-1.5 rounded-full bg-[#57A7D6]"></span>
+        </div>
+      </div>
+    </div>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <!-- Archival Footer (B8: only existing routes, 5-element dots, cultural & spatial study disclaimer) -->
+    <footer class="border-t border-[#D8D1C4] bg-[#EFEAE0]">
+      <div class="mx-auto max-w-6xl px-5 py-14 md:px-8">
+        <div class="grid gap-10 md:grid-cols-12">
+          <div class="md:col-span-6">
+            <div class="flex items-center gap-2.5 text-[#24262B]">
+              <svg
+                viewBox="0 0 32 32"
+                width="24"
+                height="24"
+                fill="none"
+                aria-hidden="true"
+                class="h-6 w-6 shrink-0"
+              >
+                <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35" />
+                <path d="M16 4.2 A11.8 11.8 0 0 1 26.8 11.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M27.3 14.3 A11.8 11.8 0 0 1 23.8 24.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M21.3 26.5 A11.8 11.8 0 0 1 10.7 26.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M8.2 24.9 A11.8 11.8 0 0 1 4.7 14.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M5.2 11.5 A11.8 11.8 0 0 1 13.4 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <circle cx="16" cy="16" r="2.2" fill="currentColor" />
+              </svg>
+              <span class="font-serif text-lg font-medium text-[#24262B]">
+                wuxing.life
+              </span>
+            </div>
+            <p class="mt-4 max-w-sm text-sm leading-relaxed text-[#575A60]">
+              The Five Elements, translated for modern spaces, seasonal rhythms, and everyday routines.
+            </p>
+            <div class="mt-5 flex flex-wrap items-center gap-3 font-mono text-[10px] tracking-[0.14em] text-[#575A60] uppercase">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="h-2 w-2 rounded-full bg-[#3D6B4F]" aria-hidden="true" />Wood
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="h-2 w-2 rounded-full bg-[#B84A39]" aria-hidden="true" />Fire
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="h-2 w-2 rounded-full bg-[#C9924A]" aria-hidden="true" />Earth
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="h-2 w-2 rounded-full bg-[#9AA1AA]" aria-hidden="true" />Metal
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="h-2 w-2 rounded-full bg-[#3F637F]" aria-hidden="true" />Water
+              </span>
+            </div>
+          </div>
+
+          <div class="md:col-span-3">
+            <p class="font-mono text-[10px] font-medium tracking-[0.18em] text-[#676A70] uppercase">
+              Explore
+            </p>
+            <ul class="mt-4 space-y-2.5 text-sm text-[#4C4F56]">
+              <li><a href="/journal" class="hover:text-[#B84233]">Journal</a></li>
+              <li><a href="/calculator" class="hover:text-[#B84233]">Element Calculator</a></li>
+              <li><a href="/reading" class="hover:text-[#B84233]">Ten Archetypes</a></li>
+              <li><a href="/philosophy" class="hover:text-[#B84233]">Philosophy</a></li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-3">
+            <p class="font-mono text-[10px] font-medium tracking-[0.18em] text-[#676A70] uppercase">
+              Correspondence
+            </p>
+            <ul class="mt-4 space-y-2.5 text-sm text-[#4C4F56]">
+              <li><a href="/#solar-letter" class="hover:text-[#B84233]">Solar Term Letter</a></li>
+              <li><a href={`mailto:${SITE.email}`} class="hover:text-[#B84233]">{SITE.email}</a></li>
+              <li><a href="/rss.xml" class="hover:text-[#B84233]">RSS Feed</a></li>
+              <li><a href="/llms.txt" class="hover:text-[#B84233]">AI Index (llms.txt)</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#D6CFC2] pt-6 font-mono text-[11px] text-[#575A60] sm:flex-row sm:items-center">
+          <p>© {new Date().getFullYear()} WUXING.LIFE</p>
+          <p>Cultural &amp; spatial study only — not medical or financial advice.</p>
+        </div>
+      </div>
+    </footer>
+
+    <style is:global>
+      #site-header .header-muted {
+        color: #676A70;
+      }
+      #site-header .header-nav-link {
+        color: #4C4F56;
+      }
+      #site-header .header-nav-link:hover {
+        color: #24262B;
+      }
+      #site-header .header-badge {
+        border-color: #DCD6C9;
+      }
+      #site-header .header-cta {
+        border-color: #24262B;
+        background-color: #24262B;
+        color: #F6F3EC;
+      }
+      #site-header .header-cta:hover {
+        border-color: #B84233;
+        background-color: #B84233;
+      }
+      #site-header .header-menu-btn {
+        border-color: rgba(36, 38, 43, 0.25);
+        color: #24262B;
+      }
+      #site-header.site-header--dark .header-menu-btn {
+        border-color: rgba(244, 240, 232, 0.35);
+        color: #F4F0E8;
+      }
+
+      /* Dark state when floating directly over #0E0D0B Hero (translucent warm black + blur, zero grey band) */
+      #site-header.site-header--dark {
+        background-color: rgba(14, 13, 11, 0.50);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom-color: transparent;
+      }
+      #site-header.site-header--dark .header-muted {
+        color: #C8C1B4;
+      }
+      #site-header.site-header--dark .header-nav-link {
+        color: #D8D1C5;
+      }
+      #site-header.site-header--dark .header-nav-link:hover {
+        color: #F4F0E8;
+      }
+      #site-header.site-header--dark .header-badge {
+        border-color: rgba(244, 240, 232, 0.25);
+        color: #C8C1B4;
+      }
+      #site-header.site-header--dark .header-cta {
+        border-color: rgba(244, 240, 232, 0.45);
+        background-color: transparent;
+        color: #F4F0E8;
+      }
+      #site-header.site-header--dark .header-cta:hover {
+        border-color: #F4F0E8;
+        background-color: #F4F0E8;
+        color: #0E0D0B;
+      }
+    </style>
+
+    <script is:inline>
+      (function () {
+        var openBtn = document.getElementById('mobile-menu-open');
+        var closeBtn = document.getElementById('mobile-menu-close');
+        var drawer = document.getElementById('mobile-nav-drawer');
+        if (!openBtn || !closeBtn || !drawer) return;
+
+        function setOpen(open) {
+          if (open) {
+            drawer.classList.remove('hidden');
+            drawer.classList.add('flex');
+            drawer.setAttribute('aria-hidden', 'false');
+            openBtn.setAttribute('aria-expanded', 'true');
+            document.body.style.overflow = 'hidden';
+            requestAnimationFrame(function () {
+              drawer.classList.remove('opacity-0');
+              drawer.classList.add('opacity-100');
+              closeBtn.focus();
+            });
+          } else {
+            drawer.classList.remove('opacity-100');
+            drawer.classList.add('opacity-0');
+            drawer.setAttribute('aria-hidden', 'true');
+            openBtn.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = '';
+            setTimeout(function () {
+              if (drawer.getAttribute('aria-hidden') === 'true') {
+                drawer.classList.add('hidden');
+                drawer.classList.remove('flex');
+              }
+            }, 200);
+            openBtn.focus();
+          }
+        }
+
+        openBtn.addEventListener('click', function () { setOpen(true); });
+        closeBtn.addEventListener('click', function () { setOpen(false); });
+        drawer.querySelectorAll('[data-mobile-nav-link]').forEach(function (a) {
+          a.addEventListener('click', function () { setOpen(false); });
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && drawer.getAttribute('aria-hidden') === 'false') {
+            setOpen(false);
+          }
+        });
+      })();
+    </script>
+
+    {
+      darkHero && (
+        <script is:inline>
+          (function () {
+            var header = document.getElementById('site-header');
+            var hero = document.getElementById('wuxing-hero');
+            if (!header || !hero) return;
+            var darkClasses = ['site-header--dark', 'border-transparent', 'text-[#F4F0E8]'];
+            var lightClasses = ['border-[#DCD6C9]', 'bg-[#F6F3EC]/94', 'text-[#24262B]'];
+            var isDark = true;
+
+            function syncHeader() {
+              var heroBottom = hero.getBoundingClientRect().bottom;
+              var shouldBeDark = heroBottom > 120;
+              if (shouldBeDark === isDark) return;
+              isDark = shouldBeDark;
+              if (isDark) {
+                lightClasses.forEach(function (c) { header.classList.remove(c); });
+                darkClasses.forEach(function (c) { header.classList.add(c); });
+              } else {
+                darkClasses.forEach(function (c) { header.classList.remove(c); });
+                lightClasses.forEach(function (c) { header.classList.add(c); });
+              }
+            }
+
+            window.addEventListener('scroll', syncHeader, { passive: true });
+            syncHeader();
+          })();
+        </script>
+      )
+    }
+  </body>
+</html>

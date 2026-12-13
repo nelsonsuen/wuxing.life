@@ -1,0 +1,280 @@
+---
+import { SITE } from '@/config/site';
+import { getNextSolarTerm } from '@/utils/baziCalculator';
+
+interface Props {
+  /** True when 0 published journal essays exist (B5 rule: shows "The journal opens in January.") */
+  showJournalOpeningNote?: boolean;
+}
+
+const { showJournalOpeningNote = false } = Astro.props;
+
+// SSR renders term name WITHOUT concrete day count ("Winter Solstice (冬至) is coming.")
+// so visitor-local timezone day calculation on client never shows a stale build-time number or causes CLS.
+const ssrTerm = getNextSolarTerm(new Date(), 0);
+const ssrHeading = `${ssrTerm.en} (${ssrTerm.zh}) is coming.`;
+---
+
+<!-- B6: Solar Term Letter -->
+<section
+  id="solar-letter"
+  aria-labelledby="solar-letter-heading"
+  class="border-t border-[#E4DDD0] bg-[#F4F0E8] py-20 md:py-28"
+  style="content-visibility: auto; contain-intrinsic-size: auto 460px;"
+>
+  <div class="mx-auto max-w-2xl px-5 text-center md:px-8">
+    {
+      showJournalOpeningNote && (
+        <p class="mb-5 font-mono text-[11px] tracking-[0.16em] text-[#676A70] uppercase">
+          The journal opens in January.
+        </p>
+      )
+    }
+
+    <h2
+      id="solar-letter-heading"
+      data-solar-term-heading
+      class="min-h-[1.25em] font-serif text-3xl font-normal leading-tight text-[#1F2125] sm:text-4xl"
+      style="text-wrap: balance;"
+    >
+      {ssrHeading}
+    </h2>
+
+    <p class="mx-auto mt-4 max-w-lg text-base leading-relaxed text-[#575A60]">
+      One quiet note for each of the 24 solar terms. A seasonal ritual, one idea, no noise.
+    </p>
+
+    <div
+      data-solar-letter-root
+      data-source="solar-term-letter"
+      data-endpoint={SITE.waitlistEndpoint || '/api/subscribe'}
+      class="mx-auto mt-8 max-w-md text-left"
+    >
+      <p
+        data-source-note
+        hidden
+        class="mb-2.5 text-center font-mono text-[10.5px] tracking-[0.1em] text-[#575A60] uppercase"
+      ></p>
+
+      <form data-letter-form novalidate class="space-y-3">
+        <!-- Honeypot field (hidden visually & from assistive tech; silently traps automated bots) -->
+        <div class="sr-only" aria-hidden="true">
+          <label for="solar-letter-company">Leave this field empty</label>
+          <input
+            id="solar-letter-company"
+            data-letter-honeypot
+            type="text"
+            name="companyUrl"
+            tabindex="-1"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="flex flex-col gap-2.5 sm:flex-row">
+          <label for="solar-letter-email" class="sr-only">Email address</label>
+          <input
+            id="solar-letter-email"
+            data-letter-email
+            type="email"
+            autocomplete="email"
+            placeholder="you@domain.com"
+            required
+            class="h-11 w-full flex-1 border border-[#CFC8B9] bg-[#FAF8F3] px-4 text-sm text-[#1F2125] placeholder:text-[#76787E] focus:border-[#24262B] focus:bg-white focus:outline-2 focus:outline-offset-2 focus:outline-[#24262B]"
+          />
+          <button
+            type="submit"
+            data-letter-btn
+            class="h-11 shrink-0 cursor-pointer border border-[#24262B] bg-[#24262B] px-6 font-mono text-[11px] font-medium tracking-[0.14em] text-[#F4F0E8] uppercase transition hover:border-[#9E392B] hover:bg-[#9E392B] focus:outline-2 focus:outline-offset-2 focus:outline-[#24262B] disabled:opacity-60"
+          >
+            Join the letter
+          </button>
+        </div>
+
+        <label class="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#575A60]">
+          <input
+            id="solar-letter-consent"
+            data-letter-consent
+            type="checkbox"
+            required
+            class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#24262B]"
+          />
+          <span>
+            I agree to receive seasonal notes by email. Unsubscribe anytime; never shared.{' '}
+            <a href="/privacy" class="underline underline-offset-2 hover:text-[#24262B]">
+              Privacy
+            </a>
+            .
+          </span>
+        </label>
+
+        <p data-letter-error role="alert" hidden class="font-mono text-xs text-[#9E392B]"></p>
+      </form>
+
+      <div
+        data-letter-success
+        role="status"
+        aria-live="polite"
+        hidden
+        class="flex items-center gap-3 border border-[#3D6B4F]/40 bg-[#EDF3EE] px-4 py-3.5 text-sm text-[#264733]"
+      >
+        <span aria-hidden="true">✓</span>
+        <span data-letter-success-text></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- B7: Objects Slim Banner (zero price, zero product image, scrolls cleanly to B6 with objects-waitlist source) -->
+<section
+  id="objects-banner"
+  aria-label="Objects waitlist announcement"
+  class="border-t border-[#E4DDD0] bg-[#FAF8F3] py-5"
+>
+  <div class="mx-auto max-w-6xl px-5 text-center md:px-8">
+    <a
+      href="#solar-letter"
+      data-objects-waitlist-trigger
+      class="inline-flex flex-wrap items-center justify-center gap-x-2 font-mono text-[11px] tracking-[0.14em] text-[#24262B] uppercase transition hover:text-[#9E392B] focus:outline-2 focus:outline-offset-4 focus:outline-[#24262B]"
+    >
+      <span>Objects · First drop in 2027 · Join the waitlist →</span>
+    </a>
+  </div>
+</section>
+
+<script>
+  const CONSENT_TEXT_VERSION = '2026-12-v1';
+
+  // Compute visitor-local solar term day count after idle so zero startup TBT & zero CLS
+  const headingEl = document.querySelector<HTMLElement>('[data-solar-term-heading]');
+  if (headingEl) {
+    const refreshSolarTerm = () => {
+      void import('@/utils/baziCalculator').then(({ getNextSolarTerm }) => {
+        const now = new Date();
+        const term = getNextSolarTerm(now, -now.getTimezoneOffset());
+        headingEl.textContent = term.isToday
+          ? `${term.en} (${term.zh}) is today.`
+          : term.daysUntil === 1
+            ? `${term.en} (${term.zh}) is tomorrow.`
+            : `${term.en} (${term.zh}) is in ${term.daysUntil} days.`;
+      });
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(refreshSolarTerm, { timeout: 1500 });
+    } else {
+      globalThis.setTimeout(refreshSolarTerm, 400);
+    }
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-solar-letter-root]');
+  const form = root?.querySelector<HTMLFormElement>('[data-letter-form]');
+  const emailInput = root?.querySelector<HTMLInputElement>('[data-letter-email]');
+  const consentInput = root?.querySelector<HTMLInputElement>('[data-letter-consent]');
+  const honeypotInput = root?.querySelector<HTMLInputElement>('[data-letter-honeypot]');
+  const submitBtn = root?.querySelector<HTMLButtonElement>('[data-letter-btn]');
+  const errorEl = root?.querySelector<HTMLElement>('[data-letter-error]');
+  const successEl = root?.querySelector<HTMLElement>('[data-letter-success]');
+  const successText = root?.querySelector<HTMLElement>('[data-letter-success-text]');
+  const sourceNote = root?.querySelector<HTMLElement>('[data-source-note]');
+
+  function showError(msg: string) {
+    if (!errorEl) return;
+    errorEl.textContent = msg;
+    errorEl.hidden = false;
+  }
+
+  function clearError() {
+    if (!errorEl) return;
+    errorEl.textContent = '';
+    errorEl.hidden = true;
+  }
+
+  // B7 slim banner trigger -> smoothly scroll to B6 & tag source as objects-waitlist
+  document.querySelectorAll<HTMLElement>('[data-objects-waitlist-trigger]').forEach((trigger) => {
+    trigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (root) {
+        root.dataset.source = 'objects-waitlist';
+      }
+      if (sourceNote) {
+        sourceNote.textContent = 'Objects 2027 waitlist · Seasonal notes included';
+        sourceNote.hidden = false;
+      }
+      const section = document.getElementById('solar-letter');
+      section?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.setTimeout(() => emailInput?.focus(), 380);
+    });
+  });
+
+  emailInput?.addEventListener('input', clearError);
+  consentInput?.addEventListener('change', clearError);
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!root || !emailInput || !consentInput || !submitBtn) return;
+
+    const email = emailInput.value.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError('Please enter a valid email address.');
+      emailInput.focus();
+      return;
+    }
+
+    if (!consentInput.checked) {
+      showError('Please check the consent box before joining.');
+      consentInput.focus();
+      return;
+    }
+
+    clearError();
+    submitBtn.disabled = true;
+    const prevLabel = submitBtn.textContent || 'Join the letter';
+    submitBtn.textContent = 'Saving...';
+
+    const source = root.dataset.source || 'solar-term-letter';
+    const payload = {
+      email,
+      source,
+      consentGiven: true,
+      consentTimestamp: new Date().toISOString(),
+      consentTextVersion: CONSENT_TEXT_VERSION,
+      companyUrl: honeypotInput?.value || '',
+    };
+
+    try {
+      const endpoint = root.dataset.endpoint || '/api/subscribe';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Unable to save right now. Please try again shortly.');
+      }
+
+      form.hidden = true;
+      if (successText) {
+        successText.textContent =
+          data.message ||
+          (source === 'objects-waitlist'
+            ? 'Check your inbox to confirm your spot on the 2027 Objects waitlist.'
+            : 'Check your inbox to confirm your Solar Term Letter subscription.');
+      }
+      if (successEl) {
+        successEl.hidden = false;
+      }
+    } catch (err) {
+      showError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to save right now. Please try again shortly.'
+      );
+      submitBtn.disabled = false;
+      submitBtn.textContent = prevLabel;
+    }
+  });
+</script>

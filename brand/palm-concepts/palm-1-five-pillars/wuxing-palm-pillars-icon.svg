@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="wuxing icon — Five-Pillars Palm App Icon">
+  <defs>
+    <linearGradient id="p1-bg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141824"/><stop offset="100%" stop-color="#090B10"/>
+    </linearGradient>
+    <linearGradient id="p1i-wood" x1="20" y1="59" x2="29" y2="75" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/><stop offset="100%" stop-color="#10D48E"/>
+    </linearGradient>
+    <linearGradient id="p1i-water" x1="42" y1="30" x2="42" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="p1i-metal" x1="58" y1="20" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DDD6FE"/><stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="p1i-fire" x1="74" y1="27" x2="74" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C"/><stop offset="100%" stop-color="#FF5E4D"/>
+    </linearGradient>
+    <linearGradient id="p1i-earth" x1="90" y1="41" x2="90" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#p1-bg)"/>
+  <g transform="translate(60, 60) scale(0.88) translate(-58, -60)" fill="none" stroke-width="10" stroke-linecap="round">
+    <path d="M 28 73 L 21 57" stroke="url(#p1i-wood)"/>
+    <path d="M 42 61 L 42 31" stroke="url(#p1i-water)"/>
+    <path d="M 58 59 L 58 21" stroke="url(#p1i-metal)"/>
+    <path d="M 74 61 L 74 28" stroke="url(#p1i-fire)"/>
+    <path d="M 90 65 L 90 42" stroke="url(#p1i-earth)"/>
+    <path d="M 33 82 A 28 28 0 0 0 88 79" stroke="#F8FAFC" stroke-width="10.2"/>
+  </g>
+</svg>

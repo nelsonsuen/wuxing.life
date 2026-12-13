@@ -1,0 +1,100 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+---
+
+<BaseLayout
+  title="Privacy Policy — wuxing.life"
+  description="How wuxing.life collects, uses, retains, and lets you remove email subscription data and consent records."
+  canonicalPath="/privacy"
+  noindex={true}
+>
+  <section class="mx-auto max-w-4xl px-5 pt-14 pb-20 md:px-8 md:pt-20">
+    <p class="font-mono text-[11px] font-medium tracking-[0.18em] text-[#B84233] uppercase">
+      Privacy · Draft Skeleton (Consent Version 2026-12-v1)
+    </p>
+    <h1 class="mt-3 font-serif text-4xl font-medium leading-[1.12] text-[#24262B] sm:text-5xl md:text-6xl">
+      Privacy &amp; email data practices.
+    </h1>
+    <p class="mt-6 text-base leading-relaxed text-[#676A70] sm:text-lg">
+      We collect as little personal data as possible. Full legal copy will be finalized prior to
+      public launch; this skeleton outlines our data commitments and is currently marked{' '}
+      <code>noindex</code>.
+    </p>
+
+    <div class="mt-12 space-y-px border border-[#DCD6C9] bg-[#DCD6C9]">
+      <section id="data-collected" class="bg-[#FAF8F3] p-6 md:p-8">
+        <span class="font-mono text-[10px] tracking-[0.16em] text-[#B84233] uppercase">
+          01 · Data Collected
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B]">
+          What we collect
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-[#575A60]">
+          [Reserved copy: Only the email address you voluntarily submit, the signup source tag
+          (<code>solar-term-letter</code>, <code>objects-waitlist</code>, or <code>hero-reading</code>),
+          your explicit consent timestamp, and consent text version (<code>2026-12-v1</code>). Birth
+          dates entered in the Hero or Calculator are computed locally in your browser and are not
+          stored unless explicitly submitted.]
+        </p>
+      </section>
+
+      <section id="purpose" class="bg-[#FAF8F3] p-6 md:p-8">
+        <span class="font-mono text-[10px] tracking-[0.16em] text-[#B84233] uppercase">
+          02 · Purpose
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B]">
+          How we use your data
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-[#575A60]">
+          [Reserved copy: Strictly to send confirmed double-opt-in seasonal notes (24 Solar Terms
+          letter), requested element reading notes, or the 2027 Objects release notice. Never sold,
+          rented, or shared with third-party advertisers.]
+        </p>
+      </section>
+
+      <section id="retention" class="bg-[#FAF8F3] p-6 md:p-8">
+        <span class="font-mono text-[10px] tracking-[0.16em] text-[#B84233] uppercase">
+          03 · Retention
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B]">
+          How long we keep it
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-[#575A60]">
+          [Reserved copy: Unconfirmed double-opt-in requests expire automatically; confirmed
+          subscriber records are retained only while you remain subscribed and deleted promptly upon
+          unsubscribe or erasure request.]
+        </p>
+      </section>
+
+      <section id="unsubscribe" class="bg-[#FAF8F3] p-6 md:p-8">
+        <span class="font-mono text-[10px] tracking-[0.16em] text-[#B84233] uppercase">
+          04 · Your Control
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B]">
+          How to unsubscribe or delete your data
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-[#575A60]">
+          [Reserved copy: Every email includes a one-click unsubscribe link at the bottom. You may
+          also request immediate full deletion of your record at any time via email.]
+        </p>
+      </section>
+
+      <section id="contact" class="bg-[#FAF8F3] p-6 md:p-8">
+        <span class="font-mono text-[10px] tracking-[0.16em] text-[#B84233] uppercase">
+          05 · Contact
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B]">
+          Privacy contact
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-[#575A60]">
+          Email us anytime at{' '}
+          <a href={`mailto:${SITE.email}`} class="text-[#24262B] underline underline-offset-4 hover:text-[#B84233]">
+            {SITE.email}
+          </a>
+          .
+        </p>
+      </section>
+    </div>
+  </section>
+</BaseLayout>

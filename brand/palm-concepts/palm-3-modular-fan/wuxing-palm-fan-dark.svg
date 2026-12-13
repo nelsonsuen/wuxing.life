@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 124" width="436" height="124" role="img" aria-label="wuxing logo — Radiant Fan Palm Dark Mode">
+  <defs>
+    <linearGradient id="pf3d-wood" x1="20" y1="60" x2="37" y2="75" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/><stop offset="100%" stop-color="#10D48E"/>
+    </linearGradient>
+    <linearGradient id="pf3d-water" x1="38" y1="29" x2="46" y2="61" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="pf3d-metal" x1="60" y1="21" x2="60" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DDD6FE"/><stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="pf3d-fire" x1="82" y1="29" x2="74" y2="61" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C"/><stop offset="100%" stop-color="#FF5E4D"/>
+    </linearGradient>
+    <linearGradient id="pf3d-earth" x1="99" y1="49" x2="84" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(56, 61) scale(0.78) translate(-60, -61)">
+    <g fill="none" stroke-width="11" stroke-linecap="round">
+      <path d="M 37 75 L 20 60" stroke="url(#pf3d-wood)"/>
+      <path d="M 46 61 L 38 29" stroke="url(#pf3d-water)"/>
+      <path d="M 60 58 L 60 21" stroke="url(#pf3d-metal)"/>
+      <path d="M 74 61 L 82 29" stroke="url(#pf3d-fire)"/>
+      <path d="M 84 70 L 99 49" stroke="url(#pf3d-earth)"/>
+      <path d="M 38 83 A 25 25 0 0 0 82 83" stroke="#F8FAFC"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#F8FAFC" stroke-width="8.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 112 40 L 126 82 L 141 46 L 156 82 L 170 40"/>
+    <path d="M 190 40 V 64 A 18 18 0 0 0 226 64 V 40 M 226 62 V 82"/>
+    <path d="M 246 40 L 278 82 M 278 40 L 246 82"/>
+    <path d="M 298 40 V 82"/>
+    <path d="M 319 40 V 82 M 319 58 A 18 18 0 0 1 355 58 V 82"/>
+    <circle cx="395" cy="61" r="21"/>
+    <path d="M 416 40 V 83 A 21 21 0 0 1 381.5 99"/>
+  </g>
+  <circle cx="298" cy="21" r="4.8" fill="#F8FAFC"/>
+</svg>

@@ -1,0 +1,74 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import JournalFilterGrid, { type JournalCardItem } from '@/components/JournalFilterGrid';
+
+const publishedPosts = (await getCollection('journal', ({ data }) => data.draft !== true)).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()
+);
+
+const cardItems: JournalCardItem[] = publishedPosts.map((post) => ({
+  slug: post.data.slug ?? post.id,
+  title: post.data.title,
+  summary: post.data.summary,
+  cover: post.data.cover,
+  coverAlt: post.data.coverAlt,
+  category: post.data.category,
+  elements: post.data.elements,
+  readingTime: post.data.readingTime,
+  publishedLabel: post.data.publishedAt.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }),
+}));
+---
+
+<BaseLayout
+  title="Journal — Five Elements, Spatial Guides & Eastern Living"
+  description="Plain-English essays on the Five Elements (Wuxing), modern Feng Shui, and seasonal living for calmer rooms and clearer routines."
+>
+  <section class="mx-auto max-w-6xl px-5 pt-14 pb-16 md:px-8 md:pt-20">
+    <p class="font-mono text-[11px] font-medium tracking-[0.18em] text-[#9E392B] uppercase">
+      01 · The Journal
+    </p>
+    <h1 class="mt-3 max-w-3xl font-serif text-4xl font-medium leading-[1.12] text-[#24262B] sm:text-5xl md:text-6xl">
+      Field notes on materials, seasons, and the Five Elements.
+    </h1>
+
+    {
+      cardItems.length > 0 ? (
+        <div class="mt-10">
+          <JournalFilterGrid client:load posts={cardItems} />
+        </div>
+      ) : (
+        <div class="mt-12 border border-[#DCD6C9] bg-[#FAF8F3] p-8 md:p-12">
+          <p class="font-mono text-[11px] tracking-[0.16em] text-[#676A70] uppercase">
+            First Issue
+          </p>
+          <h2 class="mt-2 font-serif text-3xl font-medium text-[#24262B]">
+            The journal opens in January.
+          </h2>
+          <p class="mt-3 max-w-xl text-base leading-relaxed text-[#575A60]">
+            Our opening essays on the Five Elements, bedroom layout, and the Ten Day Masters are in
+            final edit. Join the Solar Term Letter to receive the first issue when it publishes.
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-4">
+            <a
+              href="/#solar-letter"
+              class="inline-flex items-center border border-[#24262B] bg-[#24262B] px-5 py-2.5 font-mono text-[11px] font-medium tracking-[0.14em] text-[#F6F3EC] uppercase transition hover:border-[#9E392B] hover:bg-[#9E392B]"
+            >
+              Join the letter →
+            </a>
+            <a
+              href="/philosophy"
+              class="font-mono text-[11px] tracking-[0.14em] text-[#24262B] uppercase underline underline-offset-4 hover:text-[#9E392B]"
+            >
+              Read the philosophy →
+            </a>
+          </div>
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>

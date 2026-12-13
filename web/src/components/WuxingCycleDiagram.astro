@@ -1,0 +1,475 @@
+---
+import { FIVE_ELEMENT_META, type FiveElement } from '@/utils/baziCalculator';
+
+interface NodePos {
+  element: FiveElement;
+  x: number;
+  y: number;
+}
+
+const NODES: NodePos[] = [
+  { element: 'Fire', x: 180, y: 42 },
+  { element: 'Earth', x: 311, y: 137 },
+  { element: 'Metal', x: 261, y: 292 },
+  { element: 'Water', x: 99, y: 292 },
+  { element: 'Wood', x: 49, y: 137 },
+];
+
+const GENERATING_EDGES: Array<{ from: FiveElement; to: FiveElement; summary: string }> = [
+  { from: 'Wood', to: 'Fire', summary: 'Momentum fuels warmth and creative spark.' },
+  { from: 'Fire', to: 'Earth', summary: 'Warmth settles into calm, grounded trust.' },
+  { from: 'Earth', to: 'Metal', summary: 'Steady routines refine into crisp clarity.' },
+  { from: 'Metal', to: 'Water', summary: 'Subtracting clutter opens deep stillness.' },
+  { from: 'Water', to: 'Wood', summary: 'Unhurried rest nourishes fresh growth.' },
+];
+
+const REGULATING_EDGES: Array<{ from: FiveElement; to: FiveElement; summary: string }> = [
+  { from: 'Wood', to: 'Earth', summary: 'Active growth breaks stagnant inertia.' },
+  { from: 'Earth', to: 'Water', summary: 'Grounded habits steady emotional overwhelm.' },
+  { from: 'Water', to: 'Fire', summary: 'Quiet solitude cools overwork and burnout.' },
+  { from: 'Fire', to: 'Metal', summary: 'Warmth softens rigid perfectionism.' },
+  { from: 'Metal', to: 'Wood', summary: 'Clean boundaries keep ambition focused.' },
+];
+
+function getNode(el: FiveElement): NodePos {
+  return NODES.find((n) => n.element === el)!;
+}
+
+function trimLine(x1: number, y1: number, x2: number, y2: number, pad = 33) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const dist = Math.hypot(dx, dy) || 1;
+  const ux = dx / dist;
+  const uy = dy / dist;
+  return {
+    x1: Number((x1 + ux * pad).toFixed(2)),
+    y1: Number((y1 + uy * pad).toFixed(2)),
+    x2: Number((x2 - ux * pad).toFixed(2)),
+    y2: Number((y2 - uy * pad).toFixed(2)),
+  };
+}
+
+const initialSelected: FiveElement = 'Wood';
+const initialOutgoing = GENERATING_EDGES.find((e) => e.from === initialSelected)!;
+const initialIncoming = GENERATING_EDGES.find((e) => e.to === initialSelected)!;
+
+const payload = {
+  nodes: NODES.map((n) => ({
+    ...n,
+    zhName: FIVE_ELEMENT_META[n.element].zhName,
+    colorHex: FIVE_ELEMENT_META[n.element].colorHex,
+  })),
+  generating: GENERATING_EDGES.map((e) => {
+    const p1 = getNode(e.from);
+    const p2 = getNode(e.to);
+    return { ...e, seg: trimLine(p1.x, p1.y, p2.x, p2.y, 33) };
+  }),
+  regulating: REGULATING_EDGES.map((e) => {
+    const p1 = getNode(e.from);
+    const p2 = getNode(e.to);
+    return { ...e, seg: trimLine(p1.x, p1.y, p2.x, p2.y, 33) };
+  }),
+};
+---
+
+<div
+  class="grid gap-10 lg:grid-cols-12 lg:items-center"
+  data-wuxing-cycle
+  data-cycle-payload={JSON.stringify(payload)}
+>
+  <!-- Interactive SVG Pentagram -->
+  <div class="flex flex-col items-center border border-[#DCD6C9] bg-[#FAF8F3] p-6 md:p-8 lg:col-span-6">
+    <div class="flex w-full items-center justify-between border-b border-[#DCD6C9] pb-4">
+      <span class="font-mono text-[10px] tracking-[0.16em] text-[#5E6168] uppercase">
+        FIG. 03 · INTERACTIVE CYCLE
+      </span>
+
+      <div class="inline-flex border border-[#24262B]" role="group" aria-label="Cycle mode">
+        <button
+          type="button"
+          data-cycle-mode="generating"
+          class="cursor-pointer bg-[#24262B] px-3 py-1 font-mono text-[10px] font-medium tracking-[0.12em] text-[#F6F3EC] uppercase transition"
+        >
+          生 Generating
+        </button>
+        <button
+          type="button"
+          data-cycle-mode="regulating"
+          class="cursor-pointer border-l border-[#24262B] bg-transparent px-3 py-1 font-mono text-[10px] font-medium tracking-[0.12em] text-[#4C4F56] uppercase transition hover:bg-[#EFEAE0]"
+        >
+          克 Regulating
+        </button>
+      </div>
+    </div>
+
+    <svg
+      viewBox="0 0 360 340"
+      class="mt-4 w-full max-w-[360px]"
+      role="img"
+      aria-label="Five Elements generating cycle diagram"
+      data-cycle-svg
+    >
+      <defs>
+        <marker
+          id="cycle-arrow-muted"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#C4BEB2" />
+        </marker>
+        <marker
+          id="cycle-arrow-active"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path data-cycle-arrow-path d="M 0 1 L 10 5 L 0 9 z" fill="#24262B" />
+        </marker>
+      </defs>
+
+      <!-- Subtle Outer Reference Circle -->
+      <circle
+        cx="180"
+        cy="182"
+        r="138"
+        fill="none"
+        stroke="#E5DFD2"
+        stroke-width="1"
+        stroke-dasharray="3 4"
+      />
+
+      <!-- Directed Edges -->
+      <g data-cycle-edges>
+        {
+          payload.generating.map((edge) => {
+            const isHighlighted = edge.from === initialSelected;
+            return (
+              <line
+                x1={edge.seg.x1}
+                y1={edge.seg.y1}
+                x2={edge.seg.x2}
+                y2={edge.seg.y2}
+                stroke={isHighlighted ? '#24262B' : '#CCC6BA'}
+                stroke-width={isHighlighted ? '2.2' : '1.1'}
+                marker-end={isHighlighted ? 'url(#cycle-arrow-active)' : 'url(#cycle-arrow-muted)'}
+              />
+            );
+          })
+        }
+      </g>
+
+      <!-- Center Label -->
+      <text
+        data-cycle-center-zh
+        x="180"
+        y="177"
+        text-anchor="middle"
+        class="fill-[#24262B] font-serif text-lg"
+        style="font-size: 18px;"
+      >
+        相生
+      </text>
+      <text
+        data-cycle-center-en
+        x="180"
+        y="196"
+        text-anchor="middle"
+        class="fill-[#8C8E94] font-mono uppercase"
+        style="font-size: 9px; letter-spacing: 0.16em;"
+      >
+        NOURISHING
+      </text>
+
+      <!-- Clickable Element Nodes -->
+      {
+        NODES.map((node) => {
+          const meta = FIVE_ELEMENT_META[node.element];
+          const isSelected = node.element === initialSelected;
+          const isTarget = initialOutgoing.to === node.element;
+          return (
+            <g
+              data-cycle-node={node.element}
+              role="button"
+              tabindex="0"
+              aria-label={`${meta.zhName} ${node.element}`}
+              class="cursor-pointer focus:outline-none"
+            >
+              <circle
+                data-node-circle
+                cx={node.x}
+                cy={node.y}
+                r="27"
+                fill={isSelected ? meta.colorHex : '#FAF8F3'}
+                stroke={isSelected ? meta.colorHex : isTarget ? '#24262B' : '#CFC8B9'}
+                stroke-width={isSelected || isTarget ? '2' : '1.2'}
+              />
+              <text
+                data-node-zh
+                x={node.x}
+                y={node.y - 2}
+                text-anchor="middle"
+                fill={isSelected ? '#FAF8F3' : '#24262B'}
+                style="font-family: var(--font-serif); font-size: 16px; font-weight: 500;"
+              >
+                {meta.zhName}
+              </text>
+              <text
+                data-node-en
+                x={node.x}
+                y={node.y + 13}
+                text-anchor="middle"
+                fill={isSelected ? '#F6F3EC' : '#676A70'}
+                style="font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.08em;"
+              >
+                {node.element.toUpperCase()}
+              </text>
+            </g>
+          );
+        })
+      }
+    </svg>
+
+    <p class="mt-2 font-mono text-[10px] tracking-[0.12em] text-[#5E6168] uppercase">
+      Click any element node to trace its relationship
+    </p>
+  </div>
+
+  <!-- Relationship Visual Column -->
+  <div class="lg:col-span-6">
+    <p class="font-mono text-[11px] font-medium tracking-[0.18em] text-[#B84233] uppercase">
+      03 · The Cycle
+    </p>
+    <h2 class="mt-2 font-serif text-3xl font-medium leading-tight text-[#24262B] md:text-4xl">
+      Every element moves in relation.
+    </h2>
+    <p class="mt-3 text-sm text-[#676A70]">
+      Click a node to see what feeds it (<strong class="font-medium text-[#24262B]">生</strong>) or
+      tempers excess (<strong class="font-medium text-[#24262B]">克</strong>).
+    </p>
+
+    <div class="mt-7 space-y-3.5">
+      <div class="border border-[#24262B] bg-[#FAF8F3] p-5">
+        <div class="flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase">
+          <span class="inline-flex items-center gap-1.5 text-[#24262B]">
+            <span
+              data-out-from-dot
+              class="h-2.5 w-2.5"
+              style={`background-color: ${FIVE_ELEMENT_META[initialSelected].colorHex};`}
+            />
+            <span data-out-from-label>
+              {FIVE_ELEMENT_META[initialSelected].zhName} {initialSelected}
+            </span>
+          </span>
+          <span data-out-verb class="text-[#B84233]">── 生 nourishes →</span>
+          <span class="inline-flex items-center gap-1.5 text-[#24262B]">
+            <span
+              data-out-to-dot
+              class="h-2.5 w-2.5"
+              style={`background-color: ${FIVE_ELEMENT_META[initialOutgoing.to].colorHex};`}
+            />
+            <span data-out-to-label>
+              {FIVE_ELEMENT_META[initialOutgoing.to].zhName} {initialOutgoing.to}
+            </span>
+          </span>
+        </div>
+        <p data-out-summary class="mt-3 font-serif text-lg leading-snug text-[#24262B]">
+          {initialOutgoing.summary}
+        </p>
+      </div>
+
+      <div class="border border-[#DCD6C9] bg-[#F6F3EC] p-5">
+        <div class="flex flex-wrap items-center gap-2.5 font-mono text-[11px] text-[#676A70] uppercase">
+          <span class="inline-flex items-center gap-1.5">
+            <span
+              data-in-from-dot
+              class="h-2 w-2"
+              style={`background-color: ${FIVE_ELEMENT_META[initialIncoming.from].colorHex};`}
+            />
+            <span data-in-from-label>
+              {FIVE_ELEMENT_META[initialIncoming.from].zhName} {initialIncoming.from}
+            </span>
+          </span>
+          <span data-in-verb>→ feeds</span>
+          <span class="inline-flex items-center gap-1.5 text-[#24262B]">
+            <span
+              data-in-to-dot
+              class="h-2 w-2"
+              style={`background-color: ${FIVE_ELEMENT_META[initialSelected].colorHex};`}
+            />
+            <span data-in-to-label>
+              {FIVE_ELEMENT_META[initialSelected].zhName} {initialSelected}
+            </span>
+          </span>
+        </div>
+        <p data-in-summary class="mt-2.5 text-sm leading-relaxed text-[#676A70]">
+          {initialIncoming.summary}
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <a
+        href="/philosophy"
+        class="font-mono text-[11px] font-medium tracking-[0.12em] text-[#24262B] uppercase underline underline-offset-4 hover:text-[#B84233]"
+      >
+        Read Full Five-Phase Theory →
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-wuxing-cycle]').forEach((root) => {
+    const raw = root.dataset.cyclePayload;
+    if (!raw) return;
+    const data = JSON.parse(raw) as {
+      nodes: Array<{ element: string; x: number; y: number; zhName: string; colorHex: string }>;
+      generating: Array<{
+        from: string;
+        to: string;
+        summary: string;
+        seg: { x1: number; y1: number; x2: number; y2: number };
+      }>;
+      regulating: Array<{
+        from: string;
+        to: string;
+        summary: string;
+        seg: { x1: number; y1: number; x2: number; y2: number };
+      }>;
+    };
+
+    const nodeMap = Object.fromEntries(data.nodes.map((n) => [n.element, n]));
+    let mode: 'generating' | 'regulating' = 'generating';
+    let selected = 'Wood';
+
+    const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cycle-mode]'));
+    const nodeGroups = Array.from(root.querySelectorAll<SVGGElement>('[data-cycle-node]'));
+    const edgesGroup = root.querySelector<SVGGElement>('[data-cycle-edges]');
+    const arrowPath = root.querySelector<SVGPathElement>('[data-cycle-arrow-path]');
+    const centerZh = root.querySelector<SVGTextElement>('[data-cycle-center-zh]');
+    const centerEn = root.querySelector<SVGTextElement>('[data-cycle-center-en]');
+    const svg = root.querySelector<SVGSVGElement>('[data-cycle-svg]');
+
+    const outFromDot = root.querySelector<HTMLElement>('[data-out-from-dot]');
+    const outFromLabel = root.querySelector<HTMLElement>('[data-out-from-label]');
+    const outVerb = root.querySelector<HTMLElement>('[data-out-verb]');
+    const outToDot = root.querySelector<HTMLElement>('[data-out-to-dot]');
+    const outToLabel = root.querySelector<HTMLElement>('[data-out-to-label]');
+    const outSummary = root.querySelector<HTMLElement>('[data-out-summary]');
+
+    const inFromDot = root.querySelector<HTMLElement>('[data-in-from-dot]');
+    const inFromLabel = root.querySelector<HTMLElement>('[data-in-from-label]');
+    const inVerb = root.querySelector<HTMLElement>('[data-in-verb]');
+    const inToDot = root.querySelector<HTMLElement>('[data-in-to-dot]');
+    const inToLabel = root.querySelector<HTMLElement>('[data-in-to-label]');
+    const inSummary = root.querySelector<HTMLElement>('[data-in-summary]');
+
+    function render() {
+      const edges = mode === 'generating' ? data.generating : data.regulating;
+      const activeOutgoing = edges.find((e) => e.from === selected)!;
+      const activeIncoming = edges.find((e) => e.to === selected)!;
+      const accent = mode === 'generating' ? '#24262B' : '#B84233';
+
+      if (svg) svg.setAttribute('aria-label', `Five Elements ${mode} cycle diagram`);
+      if (arrowPath) arrowPath.setAttribute('fill', accent);
+      if (centerZh) centerZh.textContent = mode === 'generating' ? '相生' : '相克';
+      if (centerEn) centerEn.textContent = mode === 'generating' ? 'NOURISHING' : 'BALANCING';
+
+      modeBtns.forEach((btn) => {
+        const isGen = btn.dataset.cycleMode === 'generating';
+        const isActive = btn.dataset.cycleMode === mode;
+        const borderClass = isGen ? '' : 'border-l border-[#24262B]';
+        const activeStyle = isGen ? 'bg-[#24262B] text-[#F6F3EC]' : 'bg-[#B84233] text-[#FAF8F3]';
+        btn.className = `cursor-pointer ${borderClass} px-3 py-1 font-mono text-[10px] font-medium tracking-[0.12em] uppercase transition ${
+          isActive ? activeStyle : 'bg-transparent text-[#4C4F56] hover:bg-[#EFEAE0]'
+        }`;
+      });
+
+      if (edgesGroup) {
+        const NS = 'http://www.w3.org/2000/svg';
+        edgesGroup.innerHTML = '';
+        for (const edge of edges) {
+          const isHi = edge.from === selected;
+          const line = document.createElementNS(NS, 'line');
+          line.setAttribute('x1', String(edge.seg.x1));
+          line.setAttribute('y1', String(edge.seg.y1));
+          line.setAttribute('x2', String(edge.seg.x2));
+          line.setAttribute('y2', String(edge.seg.y2));
+          line.setAttribute('stroke', isHi ? accent : '#CCC6BA');
+          line.setAttribute('stroke-width', isHi ? '2.2' : '1.1');
+          if (mode === 'regulating' && !isHi) {
+            line.setAttribute('stroke-dasharray', '4 4');
+          }
+          line.setAttribute(
+            'marker-end',
+            isHi ? 'url(#cycle-arrow-active)' : 'url(#cycle-arrow-muted)'
+          );
+          edgesGroup.appendChild(line);
+        }
+      }
+
+      nodeGroups.forEach((g) => {
+        const el = g.dataset.cycleNode!;
+        const meta = nodeMap[el];
+        const isSel = el === selected;
+        const isTarget = activeOutgoing.to === el;
+        const circle = g.querySelector<SVGCircleElement>('[data-node-circle]');
+        const zh = g.querySelector<SVGTextElement>('[data-node-zh]');
+        const en = g.querySelector<SVGTextElement>('[data-node-en]');
+        if (circle) {
+          circle.setAttribute('fill', isSel ? meta.colorHex : '#FAF8F3');
+          circle.setAttribute('stroke', isSel ? meta.colorHex : isTarget ? accent : '#CFC8B9');
+          circle.setAttribute('stroke-width', isSel || isTarget ? '2' : '1.2');
+        }
+        if (zh) zh.setAttribute('fill', isSel ? '#FAF8F3' : '#24262B');
+        if (en) en.setAttribute('fill', isSel ? '#F6F3EC' : '#676A70');
+      });
+
+      const selMeta = nodeMap[selected];
+      const outMeta = nodeMap[activeOutgoing.to];
+      const inMeta = nodeMap[activeIncoming.from];
+
+      if (outFromDot) outFromDot.style.backgroundColor = selMeta.colorHex;
+      if (outFromLabel) outFromLabel.textContent = `${selMeta.zhName} ${selected}`;
+      if (outVerb) outVerb.textContent = mode === 'generating' ? '── 生 nourishes →' : '── 克 tempers →';
+      if (outToDot) outToDot.style.backgroundColor = outMeta.colorHex;
+      if (outToLabel) outToLabel.textContent = `${outMeta.zhName} ${activeOutgoing.to}`;
+      if (outSummary) outSummary.textContent = activeOutgoing.summary;
+
+      if (inFromDot) inFromDot.style.backgroundColor = inMeta.colorHex;
+      if (inFromLabel) inFromLabel.textContent = `${inMeta.zhName} ${activeIncoming.from}`;
+      if (inVerb) inVerb.textContent = mode === 'generating' ? '→ feeds' : '→ checks';
+      if (inToDot) inToDot.style.backgroundColor = selMeta.colorHex;
+      if (inToLabel) inToLabel.textContent = `${selMeta.zhName} ${selected}`;
+      if (inSummary) inSummary.textContent = activeIncoming.summary;
+    }
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        mode = btn.dataset.cycleMode === 'regulating' ? 'regulating' : 'generating';
+        render();
+      });
+    });
+
+    nodeGroups.forEach((g) => {
+      const pick = () => {
+        selected = g.dataset.cycleNode!;
+        render();
+      };
+      g.addEventListener('click', pick);
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          pick();
+        }
+      });
+    });
+  });
+</script>

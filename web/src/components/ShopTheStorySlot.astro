@@ -1,0 +1,102 @@
+---
+import { CURATED_OBJECTS, getCuratedObjectsByElement } from '@/data/curatedObjects';
+import { FIVE_ELEMENT_META, type FiveElement } from '@/utils/baziCalculator';
+import { FEATURES } from '@/config/features';
+import WaitlistForm from '@/components/WaitlistForm';
+
+interface Props {
+  element: FiveElement | 'All';
+  articleSlug: string;
+}
+
+const { element, articleSlug } = Astro.props;
+
+const items =
+  element === 'All'
+    ? [CURATED_OBJECTS[0], CURATED_OBJECTS[6]]
+    : getCuratedObjectsByElement(element);
+
+const elementLabel =
+  element === 'All' ? 'Five Elements' : `${element} · ${FIVE_ELEMENT_META[element].zhName}`;
+---
+
+<section
+  aria-label="Shop the Story"
+  class="mt-14 border border-[#24262B] bg-[#FAF8F3] p-6 md:p-8"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCD6C9] pb-4">
+    <div>
+      <p class="font-mono text-[10px] font-medium tracking-[0.18em] text-[#B84233] uppercase">
+        Object Study · {elementLabel}
+      </p>
+      <h2 class="mt-1 font-serif text-2xl font-medium text-[#24262B] md:text-3xl">
+        Curated Objects for This Practice
+      </h2>
+    </div>
+    <span class="border border-[#DCD6C9] bg-[#F6F3EC] px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-[#676A70] uppercase">
+      {FEATURES.ENABLE_SHOP ? 'In Stock' : FEATURES.ENABLE_AFFILIATE ? 'Partner Picks' : 'In Curation'}
+    </span>
+  </div>
+
+  <p class="mt-3 text-sm text-[#676A70]">
+    We hand-vet tactile $30–$99 desk objects, incense vessels, and minimalist accessories aligned
+    with the Five Elements—no clutter, no synthetic gimmicks.
+  </p>
+
+  <div class="mt-6 grid gap-px border border-[#DCD6C9] bg-[#DCD6C9] md:grid-cols-2">
+    {
+      items.map((item) => (
+        <div class="flex flex-col justify-between bg-[#F6F3EC] p-5">
+          <div>
+            <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.12em] text-[#8C8E94] uppercase">
+              <span>{item.category}</span>
+              <span class="font-medium text-[#24262B]">{item.priceRangeUsd}</span>
+            </div>
+            <h3 class="mt-2 font-serif text-xl font-medium text-[#24262B]">{item.title}</h3>
+            <p class="mt-1 font-mono text-[11px] text-[#676A70]">{item.material}</p>
+            <p class="mt-2 text-xs leading-relaxed text-[#676A70]">{item.whyItWorks}</p>
+          </div>
+
+          <div class="mt-4 border-t border-[#DCD6C9] pt-3">
+            {FEATURES.ENABLE_SHOP && item.shopifyCheckoutUrl ? (
+              <a
+                href={item.shopifyCheckoutUrl}
+                class="font-mono text-[11px] font-medium tracking-[0.12em] text-[#B84233] uppercase hover:underline"
+              >
+                Acquire Object →
+              </a>
+            ) : FEATURES.ENABLE_AFFILIATE && item.affiliateUrl ? (
+              <a
+                href={item.affiliateUrl}
+                rel="sponsored noopener noreferrer"
+                target="_blank"
+                class="font-mono text-[11px] font-medium tracking-[0.12em] text-[#B84233] uppercase hover:underline"
+              >
+                View Partner Pick →
+              </a>
+            ) : (
+              <span class="font-mono text-[10px] tracking-[0.14em] text-[#8C8E94] uppercase">
+                First Edition Dropping Soon
+              </span>
+            )}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  {
+    !FEATURES.ENABLE_SHOP && (
+      <div class="mt-6 border-t border-[#DCD6C9] pt-6">
+        <WaitlistForm
+          client:visible
+          compact
+          source={`article-${articleSlug}`}
+          elementTag={element === 'All' ? 'General' : element}
+          subcopy="Join the correspondence list for early access when our curated objects and partner picks open."
+          buttonText="Request Early Access"
+        />
+      </div>
+    )
+  }
+</section>

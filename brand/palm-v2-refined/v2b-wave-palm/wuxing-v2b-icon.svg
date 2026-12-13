@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="wuxing icon — Abstract Wave Palm 2B App Icon">
+  <defs>
+    <linearGradient id="v2b-bg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141824"/><stop offset="100%" stop-color="#090B10"/>
+    </linearGradient>
+    <linearGradient id="v2bi-grad" x1="16" y1="60" x2="100" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="25%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#A78BFA"/>
+      <stop offset="75%" stop-color="#FF6B5B"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#v2b-bg)"/>
+  <g transform="translate(60, 60) scale(0.88) translate(-59, -60)">
+    <path d="M 44 96 C 31 91, 23 81, 18 69 C 14 58, 16 48, 25 48 C 32 48, 34 55, 37 51 C 40 47, 37 29, 45 29 C 50 29, 50 35, 53 35 C 56 35, 56 21, 63 21 C 70 21, 70 35, 73 35 C 76 35, 76 27, 82 27 C 87 27, 87 40, 90 40 C 92.5 40, 93 38, 96 39 C 101 41, 101 58, 96 74 C 90 91, 76 99, 59 99"
+          fill="none" stroke="url(#v2bi-grad)" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

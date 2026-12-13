@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wuxing — Brand Logo & Visual System Showcase</title>
+  <link rel="icon" type="image/svg+xml" href="./concept-1-w-flow/wuxing-w-flow-icon.svg" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-dark: #0b0e14;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --wood: #10d48e;
+      --water: #0ea5e9;
+      --metal: #8b7cff;
+      --fire: #ff5e4d;
+      --earth: #ffb627;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 48px 24px 96px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 16px; margin-bottom: 48px; padding-bottom: 24px; border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); max-width: 620px; margin-top: 8px; font-size: 15px; }
+    .palette-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin-bottom: 52px;
+    }
+    .swatch {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; display: flex; align-items: center; gap: 14px;
+    }
+    .swatch-dot {
+      width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.4);
+    }
+    .swatch-name { font-weight: 600; font-size: 14px; }
+    .swatch-hex { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); }
+    .concept {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 32px; margin-bottom: 40px; box-shadow: 0 4px 24px rgba(15, 23, 42, 0.03);
+    }
+    .concept-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+      gap: 16px; margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+      border-radius: 999px; font-size: 12px; font-weight: 600; background: #f1f5f9; color: #334155;
+    }
+    .badge.rec { background: #ecfdf5; color: #047857; }
+    .concept h2 { font-size: 22px; font-weight: 700; margin-top: 8px; letter-spacing: -0.01em; }
+    .concept p { color: var(--muted); font-size: 14px; max-width: 720px; margin-top: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+    @media (max-width: 860px) { .grid-3 { grid-template-columns: 1fr; } }
+    .stage {
+      border-radius: 16px; padding: 36px 24px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px; min-height: 180px;
+      border: 1px solid var(--border); position: relative;
+    }
+    .stage.light { background: #ffffff; }
+    .stage.dark { background: var(--surface-dark); border-color: #1e293b; }
+    .stage.mono { background: #f5f3ef; }
+    .stage-label {
+      position: absolute; top: 12px; left: 14px; font-size: 11px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+    }
+    .stage.dark .stage-label { color: #94a3b8; }
+    .stage img.wordmark { max-width: 240px; width: 100%; height: auto; }
+    .meta-row {
+      display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; margin-bottom: 20px;
+    }
+    @media (max-width: 860px) { .meta-row { grid-template-columns: 1fr; } }
+    .panel {
+      border: 1px solid var(--border); border-radius: 16px; padding: 20px; background: #fafbfc;
+    }
+    .panel-title {
+      font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); margin-bottom: 14px;
+    }
+    .icon-sizes { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+    .icon-item { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+    .navbar-demo {
+      background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .navbar-links { display: flex; gap: 18px; font-size: 13px; color: #475569; font-weight: 500; }
+    .navbar-cta {
+      background: #111827; color: #ffffff; font-size: 12px; font-weight: 600;
+      padding: 7px 14px; border-radius: 999px;
+    }
+    .mockup-wrap {
+      border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: #fff;
+    }
+    .mockup-wrap img { width: 100%; display: block; }
+    footer {
+      text-align: center; color: var(--muted); font-size: 13px; margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="eyebrow">WUXING.LIFE — BRAND IDENTITY EXPLORATION</div>
+        <h1>wuxing 品牌 Logo 视觉提案（矢量可缩放预览）</h1>
+        <p class="subtitle">
+          面向现代生活方式、身心平衡与东方智慧的极简年轻化视觉体系。以下三套方案均提供真实矢量 SVG（浅色主标、深色模式、实体单色印制、独立 App 图标与 Favicon）及场景效果板。
+        </p>
+      </div>
+    </header>
+
+    <!-- 5-Element Modern Color Palette -->
+    <div class="palette-bar">
+      <div class="swatch">
+        <div class="swatch-dot" style="background: linear-gradient(135deg, #10D48E, #34D399);"></div>
+        <div><div class="swatch-name">木 Wood · 生长</div><div class="swatch-hex">#10D48E → #34D399</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-dot" style="background: linear-gradient(135deg, #0EA5E9, #38BDF8);"></div>
+        <div><div class="swatch-name">水 Water · 流动</div><div class="swatch-hex">#0EA5E9 → #38BDF8</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-dot" style="background: linear-gradient(135deg, #8B7CFF, #C4B5FD);"></div>
+        <div><div class="swatch-name">金 Metal · 澄明</div><div class="swatch-hex">#8B7CFF → #C4B5FD</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-dot" style="background: linear-gradient(135deg, #FF5E4D, #FF8A4C);"></div>
+        <div><div class="swatch-name">火 Fire · 能量</div><div class="swatch-hex">#FF5E4D → #FF8A4C</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-dot" style="background: linear-gradient(135deg, #FFB627, #FCD34D);"></div>
+        <div><div class="swatch-name">土 Earth · 平衡</div><div class="swatch-hex">#FFB627 → #FCD34D</div></div>
+      </div>
+    </div>
+
+    <!-- Concept 1 -->
+    <section class="concept">
+      <div class="concept-header">
+        <div>
+          <span class="badge rec">方案一 · 推荐主推</span>
+          <h2>W-Flow「五韵律动」字体标</h2>
+          <p>
+            利用字母 <strong>w</strong> 天然具备的 5 个几何转折点（3 峰 2 谷），以连续流畅的现代五行渐变丝带重构首字母，搭配极简几何小写字标与微光 i 点。欧美设计语境中最具标识感与年轻力的“文字即图标”路线，单个 W 可无缝独立作为 App Icon、网站 Favicon 及产品压印标。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="stage light">
+          <span class="stage-label">Primary · Light</span>
+          <img class="wordmark" src="./concept-1-w-flow/wuxing-w-flow-color.svg" alt="W-Flow Color" />
+        </div>
+        <div class="stage dark">
+          <span class="stage-label">Dark Mode</span>
+          <img class="wordmark" src="./concept-1-w-flow/wuxing-w-flow-dark.svg" alt="W-Flow Dark" />
+        </div>
+        <div class="stage mono">
+          <span class="stage-label">Monochrome · Print / Emboss</span>
+          <img class="wordmark" src="./concept-1-w-flow/wuxing-w-flow-mono.svg" alt="W-Flow Mono" />
+        </div>
+      </div>
+
+      <div class="meta-row">
+        <div class="panel">
+          <div class="panel-title">App Icon & Favicon 缩放清晰度测试</div>
+          <div class="icon-sizes">
+            <div class="icon-item"><img src="./concept-1-w-flow/wuxing-w-flow-icon.svg" width="72" height="72" alt="72px" /><span>72px</span></div>
+            <div class="icon-item"><img src="./concept-1-w-flow/wuxing-w-flow-icon.svg" width="48" height="48" alt="48px" /><span>48px</span></div>
+            <div class="icon-item"><img src="./concept-1-w-flow/wuxing-w-flow-icon.svg" width="32" height="32" alt="32px" /><span>32px</span></div>
+            <div class="icon-item"><img src="./concept-1-w-flow/wuxing-w-flow-icon.svg" width="16" height="16" alt="16px" /><span>16px</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">网站顶部导航栏实景预览</div>
+          <div class="navbar-demo">
+            <img src="./concept-1-w-flow/wuxing-w-flow-color.svg" height="30" alt="Navbar Logo" />
+            <div class="navbar-links"><span>Daily</span><span>Elements</span><span>Journal</span><span>Shop</span></div>
+            <div class="navbar-cta">Explore</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mockup-wrap">
+        <img src="./mockups/concept-1-w-flow.jpg" alt="Concept 1 Brand Application Board" />
+      </div>
+    </section>
+
+    <!-- Concept 2 -->
+    <section class="concept">
+      <div class="concept-header">
+        <div>
+          <span class="badge">方案二 · 先锋潮牌 / 科技感</span>
+          <h2>X-Nexus「五行交汇」中心文字标</h2>
+          <p>
+            将单词核心字母 <strong>x</strong> 转化为极简五元几何星核：四道圆润斜向光束（木、火、土、水）在克制的瑞士负空间中向中心悬浮圆核（金）汇聚。视觉记忆点极强、极具现代先锋生活方式与数字产品辨识度。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="stage light">
+          <span class="stage-label">Primary · Light</span>
+          <img class="wordmark" src="./concept-2-x-nexus/wuxing-x-nexus-color.svg" alt="X-Nexus Color" />
+        </div>
+        <div class="stage dark">
+          <span class="stage-label">Dark Mode</span>
+          <img class="wordmark" src="./concept-2-x-nexus/wuxing-x-nexus-dark.svg" alt="X-Nexus Dark" />
+        </div>
+        <div class="stage mono">
+          <span class="stage-label">Monochrome · Print / Emboss</span>
+          <img class="wordmark" src="./concept-2-x-nexus/wuxing-x-nexus-mono.svg" alt="X-Nexus Mono" />
+        </div>
+      </div>
+
+      <div class="meta-row">
+        <div class="panel">
+          <div class="panel-title">App Icon & Favicon 缩放清晰度测试</div>
+          <div class="icon-sizes">
+            <div class="icon-item"><img src="./concept-2-x-nexus/wuxing-x-nexus-icon.svg" width="72" height="72" alt="72px" /><span>72px</span></div>
+            <div class="icon-item"><img src="./concept-2-x-nexus/wuxing-x-nexus-icon.svg" width="48" height="48" alt="48px" /><span>48px</span></div>
+            <div class="icon-item"><img src="./concept-2-x-nexus/wuxing-x-nexus-icon.svg" width="32" height="32" alt="32px" /><span>32px</span></div>
+            <div class="icon-item"><img src="./concept-2-x-nexus/wuxing-x-nexus-icon.svg" width="16" height="16" alt="16px" /><span>16px</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">网站顶部导航栏实景预览</div>
+          <div class="navbar-demo">
+            <img src="./concept-2-x-nexus/wuxing-x-nexus-color.svg" height="30" alt="Navbar Logo" />
+            <div class="navbar-links"><span>Daily</span><span>Elements</span><span>Journal</span><span>Shop</span></div>
+            <div class="navbar-cta">Explore</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mockup-wrap">
+        <img src="./mockups/concept-2-x-nexus.jpg" alt="Concept 2 Brand Application Board" />
+      </div>
+    </section>
+
+    <!-- Concept 3 -->
+    <section class="concept">
+      <div class="concept-header">
+        <div>
+          <span class="badge">方案三 · 国际经典生态</span>
+          <h2>Pentad Cycle「五元相生环」组合标</h2>
+          <p>
+            五段均匀呼吸的现代渐变圆弧构成生生不息的相生闭环，搭配克制干净的定制几何小写 <strong>wuxing</strong> 字标。最稳健的国际化健康与科技品牌结构（对标 Apple Fitness / Oura 审美），未来极易延展至网站加载动效、实体产品系列与多子品牌体系。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="stage light">
+          <span class="stage-label">Primary · Light</span>
+          <img class="wordmark" src="./concept-3-pentad-cycle/wuxing-pentad-color.svg" alt="Pentad Color" />
+        </div>
+        <div class="stage dark">
+          <span class="stage-label">Dark Mode</span>
+          <img class="wordmark" src="./concept-3-pentad-cycle/wuxing-pentad-dark.svg" alt="Pentad Dark" />
+        </div>
+        <div class="stage mono">
+          <span class="stage-label">Monochrome · Print / Emboss</span>
+          <img class="wordmark" src="./concept-3-pentad-cycle/wuxing-pentad-mono.svg" alt="Pentad Mono" />
+        </div>
+      </div>
+
+      <div class="meta-row">
+        <div class="panel">
+          <div class="panel-title">App Icon & Favicon 缩放清晰度测试</div>
+          <div class="icon-sizes">
+            <div class="icon-item"><img src="./concept-3-pentad-cycle/wuxing-pentad-icon.svg" width="72" height="72" alt="72px" /><span>72px</span></div>
+            <div class="icon-item"><img src="./concept-3-pentad-cycle/wuxing-pentad-icon.svg" width="48" height="48" alt="48px" /><span>48px</span></div>
+            <div class="icon-item"><img src="./concept-3-pentad-cycle/wuxing-pentad-icon.svg" width="32" height="32" alt="32px" /><span>32px</span></div>
+            <div class="icon-item"><img src="./concept-3-pentad-cycle/wuxing-pentad-icon.svg" width="16" height="16" alt="16px" /><span>16px</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">网站顶部导航栏实景预览</div>
+          <div class="navbar-demo">
+            <img src="./concept-3-pentad-cycle/wuxing-pentad-color.svg" height="30" alt="Navbar Logo" />
+            <div class="navbar-links"><span>Daily</span><span>Elements</span><span>Journal</span><span>Shop</span></div>
+            <div class="navbar-cta">Explore</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mockup-wrap">
+        <img src="./mockups/concept-3-pentad-cycle.jpg" alt="Concept 3 Brand Application Board" />
+      </div>
+    </section>
+
+    <footer>
+      wuxing.life Brand Identity Proposal · All vector SVGs ready for web, app & physical production.
+    </footer>
+  </div>
+</body>
+</html>

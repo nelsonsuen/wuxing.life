@@ -1,0 +1,82 @@
+---
+export interface FeaturedJournalPost {
+  slug: string;
+  title: string;
+  summary: string;
+  cover: string;
+  coverAlt: string;
+  category: string;
+  readingTime: string;
+}
+
+interface Props {
+  posts: FeaturedJournalPost[];
+}
+
+const { posts } = Astro.props;
+---
+
+{
+  posts.length > 0 && (
+    <section
+      id="journal-featured"
+      aria-labelledby="journal-heading"
+      class="border-t border-[#E4DDD0] bg-[#F4F0E8] py-20 md:py-28"
+      style="content-visibility: auto; contain-intrinsic-size: auto 660px;"
+    >
+      <div class="mx-auto max-w-6xl px-5 md:px-8">
+        <div class="flex items-baseline justify-between gap-4 border-b border-[#DCD6C9] pb-5">
+          <h2 id="journal-heading" class="font-serif text-3xl font-normal text-[#1F2125] md:text-4xl">
+            From the journal
+          </h2>
+          <a
+            href="/journal"
+            class="shrink-0 font-mono text-[11px] font-medium tracking-[0.14em] text-[#24262B] uppercase underline underline-offset-4 transition hover:text-[#9E392B]"
+          >
+            All essays →
+          </a>
+        </div>
+
+        <div class="mt-9 grid grid-cols-1 gap-8 md:grid-cols-3">
+          {posts.slice(0, 3).map((post) => {
+            const avifSrc = post.cover.replace(/\.webp$/, '.avif');
+            return (
+              <article class="group flex flex-col">
+                <a href={`/journal/${post.slug}`} class="flex flex-1 flex-col">
+                  <div class="overflow-hidden border border-[#DCD6C9] bg-[#EFEAE0]">
+                    <picture>
+                      {avifSrc !== post.cover && <source type="image/avif" srcset={avifSrc} />}
+                      <img
+                        src={post.cover}
+                        alt={post.coverAlt}
+                        width="640"
+                        height="426"
+                        loading="lazy"
+                        decoding="async"
+                        class="aspect-[3/2] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                      />
+                    </picture>
+                  </div>
+
+                  <div class="mt-4 flex items-center gap-2 font-mono text-[10px] tracking-[0.14em] text-[#575A60] uppercase">
+                    <span class="text-[#9E392B]">{post.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{post.readingTime}</span>
+                  </div>
+
+                  <h3 class="mt-2 font-serif text-2xl font-normal leading-snug text-[#1F2125] group-hover:text-[#9E392B]">
+                    {post.title}
+                  </h3>
+
+                  <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[#575A60]">
+                    {post.summary}
+                  </p>
+                </a>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}

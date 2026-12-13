@@ -1,0 +1,108 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ElementCalculator, { type ArticleSummary } from '@/components/ElementCalculator';
+import { SITE } from '@/config/site';
+
+const posts = (await getCollection('journal', ({ data }) => data.draft !== true)).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()
+);
+
+const articleSummaries: ArticleSummary[] = posts.map((p) => ({
+  slug: p.data.slug ?? p.id,
+  title: p.data.title,
+  description: p.data.summary,
+  element: p.data.elements.length === 1 ? p.data.elements[0] : 'All',
+  pillarLabel: p.data.category,
+  readTime: p.data.readingTime,
+}));
+
+const calculatorFaqs = [
+  {
+    question: 'How does the wuxing.life Five Elements Calculator work?',
+    answer:
+      'It converts your Gregorian birth date and optional birth time into classical Four Pillars (BaZi) using exact 24 Solar Term transition timestamps and weighted hidden earthly stems, then normalizes your Wood, Fire, Earth, Metal, and Water proportions into percentages.',
+  },
+  {
+    question: 'What if I do not know my exact birth time?',
+    answer:
+      'Check "Unknown time" to automatically run a balanced 3-Pillar (Year, Month, Day) calculation. Because the Month and Day pillars carry the highest seasonal and personal weight, you still receive an accurate core balance.',
+  },
+  {
+    question: 'Is a low percentage of an element bad luck?',
+    answer:
+      'Not at all. In modern Wuxing philosophy, a lower element simply highlights the colors, textures, spatial adjustments, and daily habits that can help you feel noticeably more balanced and grounded.',
+  },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'wuxing.life Five Elements (BaZi) Calculator',
+    url: `${SITE.url}/calculator`,
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'All',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    description:
+      'Free Chinese Five Elements (Wuxing) and BaZi elemental balance calculator with exact 24 Solar Term boundaries and modern Feng Shui lifestyle prescriptions.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: calculatorFaqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Free Chinese Five Elements (Wuxing & BaZi) Calculator"
+  description="Calculate your Wood, Fire, Earth, Metal, and Water elemental balance using exact 24 Solar Terms and hidden stems. Get practical space, color, and ritual recommendations."
+  canonicalPath="/calculator"
+  jsonLd={schemas}
+>
+  <section class="mx-auto max-w-6xl px-5 pt-12 pb-16 md:px-8 md:pt-16">
+    <ElementCalculator client:load articles={articleSummaries} />
+
+    <!-- Methodology & FAQ -->
+    <div class="mx-auto mt-16 max-w-4xl">
+      <div class="border border-[#DCD6C9] bg-[#FAF8F3] p-6 md:p-10">
+        <p class="font-mono text-[10px] font-medium tracking-[0.18em] text-[#B84233] uppercase">
+          Methodology &amp; FAQ
+        </p>
+        <h2 class="mt-2 font-serif text-3xl font-medium text-[#24262B]">
+          Why Exact Solar Terms Matter
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-[#676A70]">
+          Many simplified online quizzes only look at the last digit of your birth year—or switch
+          months on the 1st of the Gregorian calendar. Traditional BaZi switches months at the
+          exact astronomical minute of each <strong class="text-[#24262B]">Solar Term (Jiéqì · 节气)</strong>{' '}
+          and weights the hidden stems inside each Earthly Branch. Our engine runs locally in your
+          browser so your birth details never leave your device.
+        </p>
+
+        <div class="mt-8 space-y-px border border-[#DCD6C9] bg-[#DCD6C9]">
+          {
+            calculatorFaqs.map((faq) => (
+              <div class="bg-[#F6F3EC] p-5">
+                <h3 class="font-serif text-xl font-medium text-[#24262B]">{faq.question}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-[#676A70]">{faq.answer}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

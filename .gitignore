@@ -1,0 +1,22 @@
+# Dependencies & build output
+node_modules/
+web/node_modules/
+web/dist/
+web/.astro/
+web/.vercel/
+.vercel/
+
+# Secrets & local environment files (NEVER commit real API keys)
+.env
+.env.local
+.env.*.local
+web/.env
+web/.env.local
+web/.env.*.local
+
+# Heavy acceptance screenshots, recordings & Lighthouse JSONs
+acceptance/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
