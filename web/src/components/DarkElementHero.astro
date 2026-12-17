@@ -113,6 +113,44 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
               <span>Water <strong data-pct="Water" class="font-medium text-[#F5F2EC] tabular-nums">20%</strong></span>
             </span>
           </div>
+
+          <!-- Quiet Mainstream BaZi Verification Strip (Four Pillars + Surface Counts + Collapsible Full Chart) -->
+          <div
+            id="hero-chart-meta"
+            hidden
+            data-clarity-mask="true"
+            class="mt-2.5 border-t border-white/10 pt-2 font-mono text-[9.5px] text-[#9A948B] sm:mt-3 sm:pt-2.5 sm:text-[10px]"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <span class="inline-flex flex-wrap items-center gap-x-1.5">
+                <span class="tracking-[0.08em] text-[#78736B] uppercase">Four Pillars</span>
+                <span id="hero-pillars-text" class="tracking-[0.04em] text-[#DED8CE]"></span>
+                <span id="hero-pillars-labels" class="text-[9px] text-[#78736B]">(Year · Month · Day · Hour)</span>
+              </span>
+              <button
+                id="hero-chart-details-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="hero-chart-details"
+                class="cursor-pointer font-mono text-[9.5px] tracking-[0.08em] text-[#C8C2B7] underline decoration-white/25 underline-offset-3 uppercase transition hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white"
+              >
+                Full Chart
+              </button>
+            </div>
+
+            <p id="hero-surface-caption" class="mt-1 leading-relaxed text-[#847F76]"></p>
+
+            <div
+              id="hero-chart-details"
+              hidden
+              class="mt-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[10px] leading-relaxed text-[#C8C2B7]"
+            >
+              <div id="hero-chart-details-grid" class="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4"></div>
+              <p class="mt-2 border-t border-white/10 pt-1.5 text-[9.5px] text-[#847F76]">
+                Standard clock time · Solar-term aligned · Late Zi hour (23:00–23:59) follows current day pillar (sect 2)
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -311,6 +349,9 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
 
           <p class="mt-1.5 text-center font-mono text-[9.5px] tracking-[0.04em] text-[#8E8980] sm:mt-2.5 sm:text-[10.5px]">
             Free 1290×2796 lockscreen download · No email required
+          </p>
+          <p class="mt-0.5 text-center font-mono text-[9px] tracking-[0.04em] text-[#6E6961] sm:text-[9.5px]">
+            Standard clock time · Solar-term aligned
           </p>
 
           <p id="hero-form-error" role="alert" hidden class="mt-1.5 text-center font-mono text-xs text-[#F2A08D]"></p>
@@ -606,7 +647,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     getWallpaperArchetype,
     getWallpaperArchetypeBySlug,
   } from '@/data/wallpaperArchetypes';
-  import { getArchetypeBySlug } from '@/utils/archetypes';
+  import { getArchetypeBySlug, getArchetypeByStem } from '@/utils/archetypes';
   import { trackEvent } from '@/lib/analytics';
   import { SITE } from '@/config/site';
 
@@ -712,6 +753,13 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     const subheadline = document.getElementById('hero-subheadline');
     const balanceBar = document.getElementById('hero-balance-bar');
     const balanceLabels = document.getElementById('hero-balance-labels');
+    const chartMetaEl = document.getElementById('hero-chart-meta');
+    const pillarsTextEl = document.getElementById('hero-pillars-text');
+    const pillarsLabelsEl = document.getElementById('hero-pillars-labels');
+    const surfaceCaptionEl = document.getElementById('hero-surface-caption');
+    const chartDetailsToggle = document.getElementById('hero-chart-details-toggle') as HTMLButtonElement | null;
+    const chartDetailsEl = document.getElementById('hero-chart-details');
+    const chartDetailsGrid = document.getElementById('hero-chart-details-grid');
 
     const lockscreenClockWrap = document.getElementById('hero-lockscreen-clock-wrap');
     const lockscreenDateEl = document.getElementById('hero-lockscreen-date');
@@ -773,11 +821,26 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     let whisperOffset = 0;
     let activeBuffer: 'a' | 'b' = 'a';
     let renderToken = 0;
+    let emailRequestToken = 0;
     let toastTimer: number | null = null;
     let lastLiveShichenKey = '';
     let liveBoundaryBusy = false;
 
-    let liveState = {
+    interface HeroChartSnapshot {
+      ratios: ElementRatios;
+      chartName: string;
+      chartSlug: string;
+      readingSlug: string;
+      primary: FiveElement;
+      secondary: FiveElement;
+      lowest: FiveElement;
+      dayMasterStem?: string;
+      dayMasterPolarity?: 'Yang' | 'Yin';
+      bazi?: BaZiCalculationResult;
+      seedKey: string;
+    }
+
+    let liveState: HeroChartSnapshot = {
       ratios: { ...DEFAULT_RATIOS },
       chartName: 'Cedar Grove',
       chartSlug: 'cedar-grove',
@@ -792,6 +855,8 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       primary: FiveElement;
       secondary: FiveElement;
       lowest: FiveElement;
+      dayMasterStem?: string;
+      dayMasterPolarity?: 'Yang' | 'Yin';
       readingSlug: string;
       birthDate?: string;
       birthTime?: string;
@@ -809,6 +874,79 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       readingSlug: liveState.readingSlug,
       sharePath: '/?chart=cedar-grove',
     };
+
+    function resetEmailFormState() {
+      emailRequestToken += 1;
+      if (emailStatus) {
+        emailStatus.textContent = '';
+        emailStatus.hidden = true;
+      }
+      if (emailSubmitBtn) {
+        emailSubmitBtn.disabled = false;
+      }
+      if (emailSubmitLabel) {
+        emailSubmitLabel.textContent = 'Send My Full Reading';
+      }
+    }
+
+    function updateChartVerificationMeta(bazi?: BaZiCalculationResult) {
+      if (!chartMetaEl) return;
+      if (!bazi) {
+        chartMetaEl.hidden = true;
+        return;
+      }
+
+      const activePillars = [
+        bazi.pillars.year,
+        bazi.pillars.month,
+        bazi.pillars.day,
+        ...(bazi.pillars.hour ? [bazi.pillars.hour] : []),
+      ];
+      const pillarsStr = activePillars.map((p) => p.ganZhi).join(' · ');
+
+      if (pillarsTextEl) pillarsTextEl.textContent = pillarsStr;
+      if (pillarsLabelsEl) {
+        pillarsLabelsEl.textContent = bazi.pillars.hour
+          ? '(Year · Month · Day · Hour)'
+          : '(Year · Month · Day)';
+      }
+
+      if (surfaceCaptionEl) {
+        const sortedSurface = [...BAR_ORDER].sort(
+          (a, b) =>
+            (bazi.surfaceCounts[b] ?? 0) - (bazi.surfaceCounts[a] ?? 0) ||
+            BAR_ORDER.indexOf(a) - BAR_ORDER.indexOf(b)
+        );
+        const countsStr = sortedSurface
+          .map((el) => `${bazi.surfaceCounts[el] ?? 0} ${el}`)
+          .join(' · ');
+        surfaceCaptionEl.textContent = `Visible pillars: ${countsStr} · Weighted with hidden stems`;
+      }
+
+      if (chartDetailsGrid) {
+        chartDetailsGrid.innerHTML = activePillars
+          .map((p) => {
+            const isDay = p.label === 'Day';
+            const hiddenSummary = p.hiddenStems
+              .map((h) => `${h.stem} ${h.element} ${Math.round(h.weight * 100)}%`)
+              .join(', ');
+            return `
+              <div class="space-y-0.5">
+                <div class="text-[9px] tracking-[0.08em] uppercase ${isDay ? 'text-[#E7D8BE]' : 'text-[#847F76]'}">
+                  ${p.label}${isDay ? ' · Day Master' : ''}
+                </div>
+                <div class="text-[12px] font-medium text-[#F5F2EC]">
+                  ${p.ganZhi} <span class="text-[9.5px] font-normal text-[#9A948B]">${p.ganElement}/${p.zhiMainElement}</span>
+                </div>
+                <div class="text-[8.5px] text-[#78736B]">${hiddenSummary}</div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      chartMetaEl.hidden = false;
+    }
 
     function syncCtaHierarchy(isPersonal: boolean) {
       if (downloadBtn) {
@@ -894,9 +1032,21 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       isLive: boolean,
       chartName: string,
       primary: FiveElement,
-      secondary: FiveElement
+      secondary: FiveElement,
+      dayMasterPolarity?: 'Yang' | 'Yin',
+      dayMasterStem?: string
     ) {
-      const pairingLabel = primary === secondary ? `pure ${primary}` : `${primary} and ${secondary}`;
+      const dmPrefix = [
+        dayMasterPolarity,
+        primary,
+        dayMasterStem ? `(${dayMasterStem})` : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+      const presenceDesc =
+        primary === secondary
+          ? `in pure ${primary} concentration`
+          : `shaped by strong ${secondary}`;
       if (headlineEl) {
         const art = articleFor(chartName);
         headlineEl.innerHTML = isLive
@@ -905,8 +1055,8 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       }
       if (subheadline) {
         subheadline.textContent = isLive
-          ? `${chartName} — anchored by ${pairingLabel}. Enter your birth date below to reveal your personal elemental lockscreen.`
-          : `${chartName} — anchored by ${pairingLabel}. Download your high-resolution 1290×2796 lockscreen below.`;
+          ? `${chartName} — ${dmPrefix} Day Master, ${presenceDesc}. Enter your birth date below to reveal your personal elemental lockscreen.`
+          : `${chartName} — ${dmPrefix} Day Master, ${presenceDesc}. Download your high-resolution 1290×2796 lockscreen below.`;
       }
     }
 
@@ -954,18 +1104,24 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         birthTime: hm,
         unknownTime: false,
       });
-      const ranked = rankElements(liveResult.percentages);
-      const liveArch = getWallpaperArchetype(ranked.primary, ranked.secondary);
+      const liveArch = getWallpaperArchetype(
+        liveResult.primaryElement,
+        liveResult.secondaryElement
+      );
+      const dmArch = getArchetypeByStem(liveResult.dayMaster.stem);
       const shichenKey = getLocalShichenKey(now);
 
       liveState = {
         ratios: { ...liveResult.percentages },
         chartName: liveArch.name,
         chartSlug: liveArch.slug,
-        readingSlug: liveArch.readingSlug,
-        primary: ranked.primary,
-        secondary: ranked.secondary,
-        lowest: ranked.lowest,
+        readingSlug: dmArch.slug,
+        primary: liveResult.primaryElement,
+        secondary: liveResult.secondaryElement,
+        lowest: liveResult.missingElement,
+        dayMasterStem: liveResult.dayMaster.stem,
+        dayMasterPolarity: liveResult.dayMaster.polarity,
+        bazi: liveResult,
         seedKey: `live-${shichenKey}`,
       };
       lastLiveShichenKey = shichenKey;
@@ -1031,6 +1187,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
 
       setBirthFormCollapsed(false);
       syncCtaHierarchy(false);
+      resetEmailFormState();
 
       if (leadCard) {
         leadCard.classList.remove('opacity-100');
@@ -1038,8 +1195,16 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         leadCard.hidden = true;
       }
 
-      syncHeadline(true, liveState.chartName, liveState.primary, liveState.secondary);
+      syncHeadline(
+        true,
+        liveState.chartName,
+        liveState.primary,
+        liveState.secondary,
+        liveState.dayMasterPolarity,
+        liveState.dayMasterStem
+      );
       updateBalanceBar(liveState.ratios);
+      updateChartVerificationMeta(liveState.bazi);
 
       const whisper = pickElementalWhisper(
         liveState.primary,
@@ -1059,6 +1224,8 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         primary: liveState.primary,
         secondary: liveState.secondary,
         lowest: liveState.lowest,
+        dayMasterStem: liveState.dayMasterStem,
+        dayMasterPolarity: liveState.dayMasterPolarity,
         readingSlug: liveState.readingSlug,
         sharePath: `/?chart=${liveState.chartSlug}`,
       };
@@ -1077,8 +1244,14 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       whisperOffset = 0;
       heroSection!.dataset.heroState = 'result';
 
-      const ranked = rankElements(bazi.percentages);
-      const chartArch = getWallpaperArchetype(ranked.primary, ranked.secondary);
+      // v6.2.1 fix: always clear any stale email confirmation/error when generating a new blueprint
+      resetEmailFormState();
+
+      const primary = bazi.primaryElement;
+      const secondary = bazi.secondaryElement;
+      const missing = bazi.missingElement;
+      const chartArch = getWallpaperArchetype(primary, secondary);
+      const dmArch = getArchetypeByStem(bazi.dayMaster.stem);
       const seedKey = birthTime ? `${birthDate}|${birthTime}` : `${birthDate}|no-time`;
 
       if (liveDotWrap) liveDotWrap.hidden = true;
@@ -1091,12 +1264,20 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       setBirthFormCollapsed(true);
       syncCtaHierarchy(true);
 
-      syncHeadline(false, chartArch.name, ranked.primary, ranked.secondary);
+      syncHeadline(
+        false,
+        chartArch.name,
+        primary,
+        secondary,
+        bazi.dayMaster.polarity,
+        bazi.dayMaster.stem
+      );
       updateBalanceBar(bazi.percentages);
+      updateChartVerificationMeta(bazi);
 
       const whisper = pickElementalWhisper(
-        ranked.primary,
-        ranked.lowest,
+        primary,
+        missing,
         seedKey,
         whisperOffset
       ).text;
@@ -1112,10 +1293,12 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         showPaperSlip,
         whisperText: whisper,
         whisperOffset,
-        primary: ranked.primary,
-        secondary: ranked.secondary,
-        lowest: ranked.lowest,
-        readingSlug: chartArch.readingSlug,
+        primary,
+        secondary,
+        lowest: missing,
+        dayMasterStem: bazi.dayMaster.stem,
+        dayMasterPolarity: bazi.dayMaster.polarity,
+        readingSlug: dmArch.slug,
         birthDate,
         birthTime,
         sharePath: `/?${shareParams.toString()}`,
@@ -1123,12 +1306,16 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
 
       // State 3: Reveal Deferred GDPR-Safe Lead Capture Card (Post-Generation Only)
       if (leadHook) {
-        leadHook.textContent = `Your chart is anchored by ${ranked.primary} and calls for more ${ranked.lowest}. Enter your email for your full elemental reading & home material guide.`;
+        const dmLabel = `${bazi.dayMaster.polarity} ${primary} (${bazi.dayMaster.stem})`;
+        leadHook.textContent =
+          primary === secondary
+            ? `Your ${dmLabel} Day Master carries pure ${primary} resonance and calls for more ${missing}. Enter your email for your full elemental reading & home material guide.`
+            : `Your ${dmLabel} Day Master is shaped by strong ${secondary} and calls for more ${missing}. Enter your email for your full elemental reading & home material guide.`;
       }
       if (readingLink) {
         const qs = new URLSearchParams({ d: birthDate });
         if (birthTime) qs.set('t', birthTime);
-        readingLink.href = `/reading/${chartArch.readingSlug}?${qs.toString()}`;
+        readingLink.href = `/reading/${dmArch.slug}?${qs.toString()}`;
       }
       if (leadCard) {
         leadCard.hidden = false;
@@ -1180,12 +1367,18 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
             liveState.readingSlug = wpArch.readingSlug;
             liveState.primary = wpArch.primary;
             liveState.secondary = wpArch.secondary;
+            liveState.dayMasterStem = undefined;
+            liveState.dayMasterPolarity = undefined;
+            liveState.bazi = undefined;
           } else if (legacyArch) {
             liveState.chartName = legacyArch.name;
             liveState.chartSlug = legacyArch.slug;
             liveState.readingSlug = legacyArch.slug;
             liveState.primary = legacyArch.element;
             liveState.secondary = legacyArch.element;
+            liveState.dayMasterStem = legacyArch.stem;
+            liveState.dayMasterPolarity = legacyArch.polarity;
+            liveState.bazi = undefined;
           }
           await applyLiveUi(false);
         } else {
@@ -1195,6 +1388,20 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         await renderWallpaperSmooth(activeArtwork, false);
       }
     })();
+
+    chartDetailsToggle?.addEventListener('click', () => {
+      if (!chartDetailsEl) return;
+      const willOpen = chartDetailsEl.hidden;
+      chartDetailsEl.hidden = !willOpen;
+      chartDetailsToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      chartDetailsToggle.textContent = willOpen ? 'Hide Chart' : 'Full Chart';
+    });
+
+    emailInput?.addEventListener('input', () => {
+      if (emailStatus && !emailStatus.hidden) {
+        resetEmailFormState();
+      }
+    });
 
     editBirthBtn?.addEventListener('click', () => {
       trackEvent('blueprint_edited', {
@@ -1323,7 +1530,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         archetype_name: activeArtwork.chartName,
       });
       setSelectValues();
-      if (emailStatus) emailStatus.hidden = true;
+      resetEmailFormState();
       void applyLiveUi(true);
       showToast('Returned to live moment.');
     });
@@ -1465,6 +1672,8 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         primaryElement: activeArtwork.primary,
         secondaryElement: activeArtwork.secondary,
         missingElement: activeArtwork.lowest,
+        dayMasterStem: activeArtwork.dayMasterStem ?? undefined,
+        dayMasterPolarity: activeArtwork.dayMasterPolarity ?? undefined,
         elementPercentages: {
           wood: Math.round(activeArtwork.ratios.Wood || 0),
           fire: Math.round(activeArtwork.ratios.Fire || 0),
@@ -1477,7 +1686,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         companyUrl: honeypot,
       };
 
-      const prevBtnText = emailSubmitLabel?.textContent || 'Send My Full Reading';
+      const reqToken = ++emailRequestToken;
       if (emailSubmitBtn) emailSubmitBtn.disabled = true;
       if (emailSubmitLabel) emailSubmitLabel.textContent = 'Sending...';
       emailStatus.hidden = true;
@@ -1489,11 +1698,13 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(payload),
         });
+        if (reqToken !== emailRequestToken) return;
         const data = (await res.json().catch(() => ({}))) as {
           ok?: boolean;
           message?: string;
           error?: string;
         };
+        if (reqToken !== emailRequestToken) return;
         if (!res.ok || !data.ok) {
           throw new Error(data.error || 'Unable to send your reading right now. Please try again.');
         }
@@ -1508,10 +1719,11 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         emailInput.value = '';
         emailStatus.textContent =
           data.message ||
-          `Your ${activeArtwork.chartName} reading is on its way to ${email}. Check your inbox.`;
+          `Your ${activeArtwork.chartName} reading is on its way to ${email}. Check your inbox (or Promotions tab).`;
         emailStatus.className = 'font-mono text-xs text-[#A4D8B4]';
         emailStatus.hidden = false;
       } catch (err) {
+        if (reqToken !== emailRequestToken) return;
         trackEvent('reading_requested', {
           archetype_name: activeArtwork.chartName,
           primary_element: activeArtwork.primary,
@@ -1525,8 +1737,10 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         emailStatus.className = 'font-mono text-xs text-[#F2A08D]';
         emailStatus.hidden = false;
       } finally {
-        if (emailSubmitBtn) emailSubmitBtn.disabled = false;
-        if (emailSubmitLabel) emailSubmitLabel.textContent = prevBtnText;
+        if (reqToken === emailRequestToken) {
+          if (emailSubmitBtn) emailSubmitBtn.disabled = false;
+          if (emailSubmitLabel) emailSubmitLabel.textContent = 'Send My Full Reading';
+        }
       }
     });
 
@@ -1537,6 +1751,8 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         enableFortuneSlip: ENABLE_FORTUNE_SLIP,
         activeArtwork,
         lastLiveShichenKey,
+        pillarsText: pillarsTextEl?.textContent ?? '',
+        surfaceCaption: surfaceCaptionEl?.textContent ?? '',
         lockscreenDate: lockscreenDateEl?.textContent ?? '',
         lockscreenTime: lockscreenTimeEl?.textContent ?? '',
       }),

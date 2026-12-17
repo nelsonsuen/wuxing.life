@@ -278,6 +278,11 @@ export interface BaZiCalculationInput {
 export interface BaZiCalculationResult {
   input: BaZiCalculationInput;
   mode: '4-Pillar (8 Characters)' | '3-Pillar (6 Characters — Unknown Hour)';
+  /**
+   * Standard late-Zi hour convention matching lunar-javascript EightChar.setSect(2):
+   * 23:00–23:59 keeps the current calendar day's Day Pillar while advancing the Hour Stem via next day's stem.
+   */
+  lateZiSect: 2;
   pillars: {
     year: PillarInfo;
     month: PillarInfo;
@@ -292,12 +297,29 @@ export interface BaZiCalculationResult {
   };
   dayMaster: {
     stem: string;
+    pinyin: string;
+    polarity: 'Yang' | 'Yin';
     element: FiveElement;
     meta: ElementLifestylePrescription;
   };
+  /** Auditable hidden-stem weighted totals (sum = 8.0 for 4 pillars, 6.0 for 3 pillars) */
   rawScores: Record<FiveElement, number>;
+  totalWeight: number;
+  /** Plain surface character counts across the 8 visible stems & branches (or 6 if hour is omitted) */
+  surfaceCounts: Record<FiveElement, number>;
+  /** Largest-remainder integer percentages summing strictly to 100% */
   percentages: Record<FiveElement, number>;
+  /** Canonical identity (Wallpaper Row): always the Day Master (日干) element */
+  primaryElement: FiveElement;
+  /** Wallpaper Column: highest-scoring other element, or primaryElement under the Pure-Plate Rule */
+  secondaryElement: FiveElement;
+  /** True when the Day Master element alone accounts for >= 45% or leads the next element by >= 18% */
+  isPurePlate: boolean;
+  /** Lowest-scoring element (preferring 0% surface/weighted count) */
+  missingElement: FiveElement;
+  /** Highest-scoring element overall across the 5-element distribution */
   dominantElement: FiveElement;
+  /** Alias of missingElement kept for backwards compatibility */
   lackingElement: FiveElement;
   secondaryLackingElement: FiveElement;
   supportingParentElement: FiveElement;
@@ -459,52 +481,84 @@ const STEM_TO_ELEMENT: Record<string, FiveElement> = {
   癸: 'Water',
 };
 
-const BRANCH_HIDDEN_STEMS: Record<string, Array<{ stem: string; weight: number }>> = {
-  子: [{ stem: '癸', weight: 1.0 }],
+const STEM_META: Record<string, { polarity: 'Yang' | 'Yin'; pinyin: string }> = {
+  甲: { polarity: 'Yang', pinyin: 'Jia' },
+  乙: { polarity: 'Yin', pinyin: 'Yi' },
+  丙: { polarity: 'Yang', pinyin: 'Bing' },
+  丁: { polarity: 'Yin', pinyin: 'Ding' },
+  戊: { polarity: 'Yang', pinyin: 'Wu' },
+  己: { polarity: 'Yin', pinyin: 'Ji' },
+  庚: { polarity: 'Yang', pinyin: 'Geng' },
+  辛: { polarity: 'Yin', pinyin: 'Xin' },
+  壬: { polarity: 'Yang', pinyin: 'Ren' },
+  癸: { polarity: 'Yin', pinyin: 'Gui' },
+};
+
+/**
+ * Standard late-Zi hour sect setting matching lunar-javascript's default `EightChar.setSect(2)`:
+ * - Late Zi hour (23:00–23:59, 晚子时) stays on the current calendar day's Day Pillar (`日柱`),
+ *   while the Hour Stem derives from the next day's stem (`五鼠遁`).
+ * - Year & Month pillars transition strictly at exact astronomical Solar Term moments (`节气交节`).
+ * - Birth time is evaluated in standard clock time (no longitude / True Solar Time correction).
+ */
+export const BAZI_LATE_ZI_SECT = 2 as const;
+
+/** Pure-Plate diagonal thresholds (keeps all 5 X-X master plates active) */
+export const PURE_PLATE_MIN_PCT = 45;
+export const PURE_PLATE_LEAD_PCT = 18;
+
+/**
+ * Auditable Earthly Branch Hidden-Stem (`藏干`) weights (each branch sums to 1.0 = 10 tenths):
+ * - 1 hidden stem  (`子`, `卯`, `酉`): 1.0
+ * - 2 hidden stems (`午`, `亥`): 0.7 (main) / 0.3 (secondary)
+ * - 3 hidden stems (`丑`, `寅`, `辰`, `巳`, `未`, `申`, `戌`): 0.6 (main) / 0.3 (middle) / 0.1 (residual)
+ */
+const BRANCH_HIDDEN_STEMS: Record<string, Array<{ stem: string; weight: number; tenths: number }>> = {
+  子: [{ stem: '癸', weight: 1.0, tenths: 10 }],
   丑: [
-    { stem: '己', weight: 0.6 },
-    { stem: '癸', weight: 0.3 },
-    { stem: '辛', weight: 0.1 },
+    { stem: '己', weight: 0.6, tenths: 6 },
+    { stem: '癸', weight: 0.3, tenths: 3 },
+    { stem: '辛', weight: 0.1, tenths: 1 },
   ],
   寅: [
-    { stem: '甲', weight: 0.6 },
-    { stem: '丙', weight: 0.3 },
-    { stem: '戊', weight: 0.1 },
+    { stem: '甲', weight: 0.6, tenths: 6 },
+    { stem: '丙', weight: 0.3, tenths: 3 },
+    { stem: '戊', weight: 0.1, tenths: 1 },
   ],
-  卯: [{ stem: '乙', weight: 1.0 }],
+  卯: [{ stem: '乙', weight: 1.0, tenths: 10 }],
   辰: [
-    { stem: '戊', weight: 0.6 },
-    { stem: '乙', weight: 0.3 },
-    { stem: '癸', weight: 0.1 },
+    { stem: '戊', weight: 0.6, tenths: 6 },
+    { stem: '乙', weight: 0.3, tenths: 3 },
+    { stem: '癸', weight: 0.1, tenths: 1 },
   ],
   巳: [
-    { stem: '丙', weight: 0.6 },
-    { stem: '戊', weight: 0.3 },
-    { stem: '庚', weight: 0.1 },
+    { stem: '丙', weight: 0.6, tenths: 6 },
+    { stem: '戊', weight: 0.3, tenths: 3 },
+    { stem: '庚', weight: 0.1, tenths: 1 },
   ],
   午: [
-    { stem: '丁', weight: 0.7 },
-    { stem: '己', weight: 0.3 },
+    { stem: '丁', weight: 0.7, tenths: 7 },
+    { stem: '己', weight: 0.3, tenths: 3 },
   ],
   未: [
-    { stem: '己', weight: 0.6 },
-    { stem: '丁', weight: 0.3 },
-    { stem: '乙', weight: 0.1 },
+    { stem: '己', weight: 0.6, tenths: 6 },
+    { stem: '丁', weight: 0.3, tenths: 3 },
+    { stem: '乙', weight: 0.1, tenths: 1 },
   ],
   申: [
-    { stem: '庚', weight: 0.6 },
-    { stem: '壬', weight: 0.3 },
-    { stem: '戊', weight: 0.1 },
+    { stem: '庚', weight: 0.6, tenths: 6 },
+    { stem: '壬', weight: 0.3, tenths: 3 },
+    { stem: '戊', weight: 0.1, tenths: 1 },
   ],
-  酉: [{ stem: '辛', weight: 1.0 }],
+  酉: [{ stem: '辛', weight: 1.0, tenths: 10 }],
   戌: [
-    { stem: '戊', weight: 0.6 },
-    { stem: '辛', weight: 0.3 },
-    { stem: '丁', weight: 0.1 },
+    { stem: '戊', weight: 0.6, tenths: 6 },
+    { stem: '辛', weight: 0.3, tenths: 3 },
+    { stem: '丁', weight: 0.1, tenths: 1 },
   ],
   亥: [
-    { stem: '壬', weight: 0.7 },
-    { stem: '甲', weight: 0.3 },
+    { stem: '壬', weight: 0.7, tenths: 7 },
+    { stem: '甲', weight: 0.3, tenths: 3 },
   ],
 };
 
@@ -515,13 +569,6 @@ export const GENERATING_PARENT: Record<FiveElement, FiveElement> = {
   Earth: 'Fire',
   Metal: 'Earth',
   Water: 'Metal',
-};
-
-const PILLAR_MULTIPLIERS = {
-  Year: { stem: 1.0, branch: 1.0 },
-  Month: { stem: 1.2, branch: 2.0 },
-  Day: { stem: 1.2, branch: 1.5 },
-  Hour: { stem: 1.0, branch: 1.2 },
 };
 
 function buildPillarInfo(
@@ -549,9 +596,14 @@ function buildPillarInfo(
 }
 
 /**
- * Core BaZi & Five Elements calculator powered by lunar-javascript.
- * Uses exact 24 Solar Term transition timestamps for Month/Year pillar boundaries
- * and weighted hidden stems inside the 12 Earthly Branches.
+ * Core BaZi & Five Elements calculator (v6.3 mainstream standard).
+ * - Four Pillars & Solar Terms: exact astronomical 12-Jie transition moments (1,000-date parity-verified
+ *   against `lunar-javascript` with `EightChar.setSect(2)` for late Zi hour 23:00–23:59).
+ * - Standard clock time without longitude / True Solar Time correction.
+ * - Transparent hidden-stem weighting (total = 8.0 for 4 pillars, 6.0 for 3 pillars; zero opaque multipliers):
+ *   1.0 per Heavenly Stem + 1.0 per Earthly Branch split across its hidden stems (`1.0`, `0.7/0.3`, `0.6/0.3/0.1`).
+ * - Identity mapping: `primaryElement` = Day Master (`日干`); `secondaryElement` = strongest other element
+ *   (or `primaryElement` under the Pure-Plate Rule: Day Master >= 45% or >= 18% ahead of next element).
  */
 export function calculateBaZiFiveElements(
   input: BaZiCalculationInput
@@ -632,12 +684,22 @@ export function calculateBaZiFiveElements(
       )
     : null;
 
-  const rawScores: Record<FiveElement, number> = {
-    Metal: 0,
+  // Accumulate exact integer tenths (1.0 = 10 tenths) to eliminate IEEE-754 float drift
+  const scoreTenths: Record<FiveElement, number> = {
     Wood: 0,
-    Water: 0,
     Fire: 0,
     Earth: 0,
+    Metal: 0,
+    Water: 0,
+  };
+
+  // Plain surface character counts (8 chars for 4 pillars, 6 chars for 3 pillars)
+  const surfaceCounts: Record<FiveElement, number> = {
+    Wood: 0,
+    Fire: 0,
+    Earth: 0,
+    Metal: 0,
+    Water: 0,
   };
 
   const activePillars: PillarInfo[] = [yearPillar, monthPillar, dayPillar];
@@ -646,52 +708,128 @@ export function calculateBaZiFiveElements(
   }
 
   for (const pillar of activePillars) {
-    const mult = PILLAR_MULTIPLIERS[pillar.label];
-    rawScores[pillar.ganElement] += 1.0 * mult.stem;
-    for (const hs of pillar.hiddenStems) {
-      rawScores[hs.element] += hs.weight * mult.branch;
+    // Heavenly Stem: 1.0 (10 tenths) + 1 surface count
+    scoreTenths[pillar.ganElement] += 10;
+    surfaceCounts[pillar.ganElement] += 1;
+
+    // Earthly Branch surface element (main qi): 1 surface count
+    surfaceCounts[pillar.zhiMainElement] += 1;
+
+    // Earthly Branch hidden stems: sum = 1.0 (10 tenths) per branch
+    const branchEntries = BRANCH_HIDDEN_STEMS[pillar.zhi] || [];
+    for (const hs of branchEntries) {
+      const el = STEM_TO_ELEMENT[hs.stem];
+      scoreTenths[el] += hs.tenths;
     }
   }
 
-  const totalScore = Object.values(rawScores).reduce((sum, val) => sum + val, 0);
-  const elements: FiveElement[] = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
+  const totalTenths = activePillars.length * 20; // 80 (8.0) for 4 pillars, 60 (6.0) for 3 pillars
+  const totalWeight = totalTenths / 10;
 
-  const exactPercentages = elements.map((el) => ({
-    el,
-    exact: totalScore > 0 ? (rawScores[el] / totalScore) * 100 : 20,
-  }));
+  const rawScores: Record<FiveElement, number> = {
+    Wood: scoreTenths.Wood / 10,
+    Fire: scoreTenths.Fire / 10,
+    Earth: scoreTenths.Earth / 10,
+    Metal: scoreTenths.Metal / 10,
+    Water: scoreTenths.Water / 10,
+  };
 
-  const percentages: Record<FiveElement, number> = {
-    Metal: 0,
+  // Month Branch (月令) presence weight per element for deterministic tie-breaking
+  const monthBranchPresence: Record<FiveElement, number> = {
     Wood: 0,
-    Water: 0,
     Fire: 0,
     Earth: 0,
+    Metal: 0,
+    Water: 0,
+  };
+  for (const hs of BRANCH_HIDDEN_STEMS[monthPillar.zhi] || []) {
+    const el = STEM_TO_ELEMENT[hs.stem];
+    monthBranchPresence[el] += hs.tenths;
+  }
+
+  const elements: FiveElement[] = [...FIVE_ELEMENT_ORDER];
+  const cycleRank = (el: FiveElement) => FIVE_ELEMENT_ORDER.indexOf(el);
+
+  // Largest-remainder rounding so all 5 percentages always sum strictly to 100%
+  const percentages: Record<FiveElement, number> = {
+    Wood: 0,
+    Fire: 0,
+    Earth: 0,
+    Metal: 0,
+    Water: 0,
   };
 
   let floorSum = 0;
-  const remainders = exactPercentages.map((item) => {
-    const floored = Math.floor(item.exact);
-    percentages[item.el] = floored;
+  const remainders = elements.map((el) => {
+    // Exact numerator / denominator math avoids float precision wobble: (tenths * 100) / totalTenths
+    const num = scoreTenths[el] * 100;
+    const floored = totalTenths > 0 ? Math.floor(num / totalTenths) : 20;
+    const remNum = totalTenths > 0 ? num % totalTenths : 0;
+    percentages[el] = floored;
     floorSum += floored;
-    return { el: item.el, rem: item.exact - floored };
+    return { el, remNum };
   });
 
-  remainders.sort((a, b) => b.rem - a.rem);
+  remainders.sort((a, b) => {
+    if (b.remNum !== a.remNum) return b.remNum - a.remNum;
+    if (scoreTenths[b.el] !== scoreTenths[a.el]) return scoreTenths[b.el] - scoreTenths[a.el];
+    if (surfaceCounts[b.el] !== surfaceCounts[a.el]) return surfaceCounts[b.el] - surfaceCounts[a.el];
+    return cycleRank(a.el) - cycleRank(b.el);
+  });
   for (let i = 0; i < 100 - floorSum; i++) {
     percentages[remainders[i].el] += 1;
   }
 
-  const sortedByScore = [...elements].sort((a, b) => rawScores[a] - rawScores[b]);
-  const lackingElement = sortedByScore[0];
-  const secondaryLackingElement = sortedByScore[1];
-  const dominantElement = sortedByScore[sortedByScore.length - 1];
+  // Deterministic comparator (descending strength):
+  // (1) higher weighted score -> (2) higher surface 8-char count -> (3) Month Branch presence -> (4) Wood->Fire->Earth->Metal->Water
+  const compareStrongestDesc = (a: FiveElement, b: FiveElement): number => {
+    if (scoreTenths[b] !== scoreTenths[a]) return scoreTenths[b] - scoreTenths[a];
+    if (surfaceCounts[b] !== surfaceCounts[a]) return surfaceCounts[b] - surfaceCounts[a];
+    if (monthBranchPresence[b] !== monthBranchPresence[a]) {
+      return monthBranchPresence[b] - monthBranchPresence[a];
+    }
+    return cycleRank(a) - cycleRank(b);
+  };
+
+  // Deterministic comparator (ascending for missing/lacking):
+  // (1) lower weighted score -> (2) lower surface count (prefers 0% surface/weighted) -> (3) lower Month Branch presence -> (4) cycle order
+  const compareWeakestAsc = (a: FiveElement, b: FiveElement): number => {
+    if (scoreTenths[a] !== scoreTenths[b]) return scoreTenths[a] - scoreTenths[b];
+    if (surfaceCounts[a] !== surfaceCounts[b]) return surfaceCounts[a] - surfaceCounts[b];
+    if (monthBranchPresence[a] !== monthBranchPresence[b]) {
+      return monthBranchPresence[a] - monthBranchPresence[b];
+    }
+    return cycleRank(a) - cycleRank(b);
+  };
+
+  const sortedDesc = [...elements].sort(compareStrongestDesc);
+  const sortedAsc = [...elements].sort(compareWeakestAsc);
+
+  const dominantElement = sortedDesc[0];
+  const missingElement = sortedAsc[0];
+  const secondaryLackingElement = sortedAsc[1];
+
+  // Core Identity Mapping: Day Master + Strongest Other Element (with Pure-Plate Rule)
+  const primaryElement = dayPillar.ganElement;
+  const otherElementsSorted = elements
+    .filter((el) => el !== primaryElement)
+    .sort(compareStrongestDesc);
+  const strongestOther = otherElementsSorted[0];
+
+  const primaryPct = percentages[primaryElement];
+  const nextPct = percentages[strongestOther];
+  const isPurePlate =
+    primaryPct >= PURE_PLATE_MIN_PCT || primaryPct - nextPct >= PURE_PLATE_LEAD_PCT;
+  const secondaryElement: FiveElement = isPurePlate ? primaryElement : strongestOther;
+
+  const dayStemMeta = STEM_META[dayPillar.gan] ?? { polarity: 'Yang' as const, pinyin: '' };
 
   return {
     input,
     mode: hasKnownTime
       ? '4-Pillar (8 Characters)'
       : '3-Pillar (6 Characters — Unknown Hour)',
+    lateZiSect: BAZI_LATE_ZI_SECT,
     pillars: {
       year: yearPillar,
       month: monthPillar,
@@ -706,15 +844,23 @@ export function calculateBaZiFiveElements(
     },
     dayMaster: {
       stem: dayPillar.gan,
+      pinyin: dayStemMeta.pinyin,
+      polarity: dayStemMeta.polarity,
       element: dayPillar.ganElement,
       meta: FIVE_ELEMENT_META[dayPillar.ganElement],
     },
     rawScores,
+    totalWeight,
+    surfaceCounts,
     percentages,
+    primaryElement,
+    secondaryElement,
+    isPurePlate,
+    missingElement,
     dominantElement,
-    lackingElement,
+    lackingElement: missingElement,
     secondaryLackingElement,
-    supportingParentElement: GENERATING_PARENT[lackingElement],
-    prescription: FIVE_ELEMENT_META[lackingElement],
+    supportingParentElement: GENERATING_PARENT[missingElement],
+    prescription: FIVE_ELEMENT_META[missingElement],
   };
 }

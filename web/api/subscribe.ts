@@ -12,6 +12,7 @@ import type { FiveElement } from '../src/utils/baziCalculator.js';
  */
 
 const VALID_ELEMENTS = new Set<FiveElement>(['Wood', 'Fire', 'Earth', 'Metal', 'Water']);
+const VALID_STEMS = new Set(['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸']);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^\d{2}:\d{2}$/;
@@ -95,7 +96,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
     return res.status(200).json({
       ok: true,
       status: 'sent',
-      message: 'Your reading is on its way. Check your inbox.',
+      message: 'Your reading is on its way. Check your inbox (or Promotions tab).',
     });
   }
 
@@ -141,6 +142,14 @@ export default async function handler(req: VercelReq, res: VercelRes) {
   const primaryElement = parseElement(body.primaryElement ?? body.dominantElement);
   const secondaryElement = parseElement(body.secondaryElement);
   const missingElement = parseElement(body.missingElement ?? body.lowestElement);
+  const dayMasterStem =
+    typeof body.dayMasterStem === 'string' && VALID_STEMS.has(body.dayMasterStem.trim())
+      ? body.dayMasterStem.trim()
+      : undefined;
+  const dayMasterPolarity =
+    body.dayMasterPolarity === 'Yang' || body.dayMasterPolarity === 'Yin'
+      ? body.dayMasterPolarity
+      : undefined;
 
   let elementPercentages:
     | { wood: number; fire: number; earth: number; metal: number; water: number }
@@ -173,6 +182,8 @@ export default async function handler(req: VercelReq, res: VercelRes) {
       primaryElement,
       secondaryElement,
       missingElement,
+      dayMasterStem,
+      dayMasterPolarity,
       elementPercentages,
       visitorTimezone,
     });

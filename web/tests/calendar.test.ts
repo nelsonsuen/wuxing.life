@@ -1,7 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Solar } from 'lunar-javascript';
-import { calculateBaZiFiveElements, getNextSolarTerm } from '../src/utils/baziCalculator.ts';
+import {
+  BAZI_LATE_ZI_SECT,
+  calculateBaZiFiveElements,
+  getNextSolarTerm,
+} from '../src/utils/baziCalculator.ts';
+import { getWallpaperArchetype } from '../src/data/wallpaperArchetypes.ts';
+import { buildElementalReadingEmail } from '../src/lib/readingEmailTemplate.ts';
 import { computeArtifactSpec, hashSeedKey } from '../src/scripts/generativeArtifact.ts';
 
 test('Known Chart 1: 1990-02-03 10:00 (pre-Lichun) -> 己巳 / 丁丑 / 己亥 / 己巳', () => {
@@ -80,7 +86,188 @@ test('Known Chart 5: Omitted birth time computes 6-character (3-pillar) reading 
   assert.equal(res.pillars.hour, null);
   assert.equal(res.dayMaster.stem, '庚');
   assert.equal(res.dayMaster.element, 'Metal');
+  assert.equal(res.totalWeight, 6.0);
+  assert.equal(Object.values(res.surfaceCounts).reduce((a, b) => a + b, 0), 6);
+  assert.equal(res.primaryElement, 'Metal');
   assert.equal(Object.values(res.percentages).reduce((a, b) => a + b, 0), 100);
+});
+
+test('v6.3 Verification Case A: Jan 23, 1991 4:00 PM -> 庚午 · 己丑 · 癸巳 · 庚申 (Morning Dew)', () => {
+  const res = calculateBaZiFiveElements({
+    birthDate: '1991-01-23',
+    birthTime: '16:00',
+    unknownTime: false,
+  });
+
+  // 1. Exact Four Pillars & Lunar-JS parity (sect=2)
+  assert.equal(res.lateZiSect, BAZI_LATE_ZI_SECT);
+  assert.equal(res.pillars.year.ganZhi, '庚午');
+  assert.equal(res.pillars.month.ganZhi, '己丑');
+  assert.equal(res.pillars.day.ganZhi, '癸巳');
+  assert.equal(res.pillars.hour?.ganZhi, '庚申');
+
+  // 2. Day Master
+  assert.equal(res.dayMaster.stem, '癸');
+  assert.equal(res.dayMaster.polarity, 'Yin');
+  assert.equal(res.dayMaster.element, 'Water');
+
+  // 3. Auditable 8.0 hidden-stem weights & exact largest-remainder percentages
+  assert.equal(res.totalWeight, 8.0);
+  assert.deepEqual(res.rawScores, {
+    Metal: 2.8,
+    Earth: 2.3,
+    Water: 1.6,
+    Fire: 1.3,
+    Wood: 0,
+  });
+  assert.deepEqual(res.percentages, {
+    Metal: 35,
+    Earth: 29,
+    Water: 20,
+    Fire: 16,
+    Wood: 0,
+  });
+  assert.equal(Object.values(res.percentages).reduce((a, b) => a + b, 0), 100);
+
+  // 4. Plain surface 8-character count
+  assert.deepEqual(res.surfaceCounts, {
+    Metal: 3,
+    Fire: 2,
+    Earth: 2,
+    Water: 1,
+    Wood: 0,
+  });
+
+  // 5. Day-Master Core Identity Mapping -> water-metal (Morning Dew)
+  assert.equal(res.primaryElement, 'Water');
+  assert.equal(res.secondaryElement, 'Metal');
+  assert.equal(res.isPurePlate, false);
+  assert.equal(res.missingElement, 'Wood');
+  assert.equal(res.lackingElement, 'Wood');
+
+  const arch = getWallpaperArchetype(res.primaryElement, res.secondaryElement);
+  assert.equal(arch.key, 'water-metal');
+  assert.equal(arch.name, 'Morning Dew');
+  assert.equal(arch.slug, 'morning-dew');
+});
+
+test('v6.3 Verification Case B: Jan 23, 1991 5:00 PM -> 庚午 · 己丑 · 癸巳 · 辛酉 (Morning Dew)', () => {
+  const res = calculateBaZiFiveElements({
+    birthDate: '1991-01-23',
+    birthTime: '17:00',
+    unknownTime: false,
+  });
+
+  assert.equal(res.pillars.year.ganZhi, '庚午');
+  assert.equal(res.pillars.month.ganZhi, '己丑');
+  assert.equal(res.pillars.day.ganZhi, '癸巳');
+  assert.equal(res.pillars.hour?.ganZhi, '辛酉');
+
+  assert.equal(res.dayMaster.stem, '癸');
+  assert.equal(res.dayMaster.polarity, 'Yin');
+  assert.equal(res.dayMaster.element, 'Water');
+
+  assert.equal(res.totalWeight, 8.0);
+  assert.deepEqual(res.rawScores, {
+    Metal: 3.2,
+    Earth: 2.2,
+    Water: 1.3,
+    Fire: 1.3,
+    Wood: 0,
+  });
+  assert.deepEqual(res.percentages, {
+    Metal: 40,
+    Earth: 28,
+    Water: 16,
+    Fire: 16,
+    Wood: 0,
+  });
+  assert.equal(Object.values(res.percentages).reduce((a, b) => a + b, 0), 100);
+
+  assert.equal(res.primaryElement, 'Water');
+  assert.equal(res.secondaryElement, 'Metal');
+  assert.equal(res.missingElement, 'Wood');
+
+  const arch = getWallpaperArchetype(res.primaryElement, res.secondaryElement);
+  assert.equal(arch.key, 'water-metal');
+  assert.equal(arch.name, 'Morning Dew');
+});
+
+test('v6.3 Pure-Plate Rule & All 5 Day-Master Elements: diagonal X-X plates remain active (>= 45%)', () => {
+  const pureCases: Array<{
+    date: string;
+    time: string;
+    expectedElement: 'Wood' | 'Fire' | 'Earth' | 'Metal' | 'Water';
+    expectedKey: string;
+    expectedName: string;
+  }> = [
+    { date: '1980-04-01', time: '22:00', expectedElement: 'Wood', expectedKey: 'wood-wood', expectedName: 'Deep Canopy' },
+    { date: '1980-01-25', time: '14:00', expectedElement: 'Fire', expectedKey: 'fire-fire', expectedName: 'Cinnabar Noon' },
+    { date: '1980-01-07', time: '10:00', expectedElement: 'Earth', expectedKey: 'earth-earth', expectedName: 'Sunlit Ridge' },
+    { date: '1980-02-07', time: '10:00', expectedElement: 'Metal', expectedKey: 'metal-metal', expectedName: 'Forged Brass' },
+    { date: '1980-01-01', time: '00:00', expectedElement: 'Water', expectedKey: 'water-water', expectedName: 'Midnight Indigo' },
+  ];
+
+  for (const tc of pureCases) {
+    const res = calculateBaZiFiveElements({
+      birthDate: tc.date,
+      birthTime: tc.time,
+      unknownTime: false,
+    });
+    assert.equal(res.dayMaster.element, tc.expectedElement);
+    assert.equal(res.primaryElement, tc.expectedElement);
+    assert.equal(res.secondaryElement, tc.expectedElement);
+    assert.equal(res.isPurePlate, true);
+    assert.ok(res.percentages[tc.expectedElement] >= 45);
+    assert.equal(Object.values(res.percentages).reduce((a, b) => a + b, 0), 100);
+    assert.equal(Object.values(res.surfaceCounts).reduce((a, b) => a + b, 0), 8);
+
+    const arch = getWallpaperArchetype(res.primaryElement, res.secondaryElement);
+    assert.equal(arch.key, tc.expectedKey);
+    assert.equal(arch.name, tc.expectedName);
+  }
+});
+
+test('v6.3 Late Zi Hour (23:30) follows standard sect=2 (matches lunar-javascript default)', () => {
+  const res = calculateBaZiFiveElements({
+    birthDate: '1991-01-23',
+    birthTime: '23:30',
+    unknownTime: false,
+  });
+  const ref = Solar.fromYmdHms(1991, 1, 23, 23, 30, 0).getLunar().getEightChar();
+  ref.setSect(2);
+
+  assert.equal(res.lateZiSect, 2);
+  assert.equal(res.pillars.day.ganZhi, '癸巳');
+  assert.equal(res.pillars.day.ganZhi, `${ref.getDayGan()}${ref.getDayZhi()}`);
+  assert.equal(res.pillars.hour?.ganZhi, '甲子');
+  assert.equal(res.pillars.hour?.ganZhi, `${ref.getTimeGan()}${ref.getTimeZhi()}`);
+});
+
+test('v6.3 Email 0 template distinguishes Day Master from strongest presence', () => {
+  const email = buildElementalReadingEmail({
+    email: 'reader@example.com',
+    archetypeName: 'Morning Dew',
+    chartSlug: 'morning-dew',
+    wallpaperSlug: 'water-metal',
+    primaryElement: 'Water',
+    secondaryElement: 'Metal',
+    missingElement: 'Wood',
+    dayMasterStem: '癸',
+    dayMasterPolarity: 'Yin',
+    elementPercentages: { wood: 0, fire: 16, earth: 29, metal: 35, water: 20 },
+    birthDate: '1991-01-23',
+    birthTime: '16:00',
+    siteUrl: 'https://wuxing.life',
+  });
+
+  assert.equal(email.subject, 'Your Morning Dew Elemental Reading');
+  assert.ok(email.htmlContent.includes('Day Master:'));
+  assert.ok(email.htmlContent.includes('Yin Water (癸)'));
+  assert.ok(email.htmlContent.includes('strongest presence'));
+  assert.ok(email.htmlContent.includes('Metal'));
+  assert.ok(email.textContent.includes('Day Master: Yin Water (癸)'));
+  assert.ok(email.textContent.includes('strongest presence'));
 });
 
 test('Deterministic Generative Artifact: identical birthday always yields bit-identical geometry', () => {

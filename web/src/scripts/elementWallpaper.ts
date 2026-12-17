@@ -20,6 +20,12 @@ export interface ElementWallpaperOptions {
   ratios: ElementRatios;
   chartName: string;
   chartSlug: string;
+  /** Explicit Day-Master primary element (Wallpaper Row; preferred over ratio-only fallback) */
+  primary?: FiveElement;
+  /** Explicit secondary element (Wallpaper Column; preferred over ratio-only fallback) */
+  secondary?: FiveElement;
+  /** Explicit lowest/missing element */
+  lowest?: FiveElement;
   /** Kept optional for backwards-compatibility */
   theme?: WallpaperTheme;
   /** Toggle for the tactile Elemental Fortune Slip overlay (gated by ENABLE_FORTUNE_SLIP) */
@@ -72,17 +78,23 @@ export function rankElements(ratios: ElementRatios): {
 }
 
 /**
- * Resolves the exact 1:1 master plate path across all 25 Dominant × Secondary pairings
- * (with graceful fallback to wood-earth.webp).
+ * Resolves the exact 1:1 master plate path across all 25 Primary (Day Master) × Secondary pairings
+ * (with graceful fallback to ratio-only ranking when explicit Day-Master elements are omitted).
  */
-export function resolveMasterPlatePath(ratios: ElementRatios): {
+export function resolveMasterPlatePath(
+  ratios: ElementRatios,
+  explicit?: { primary?: FiveElement; secondary?: FiveElement; lowest?: FiveElement }
+): {
   plateKey: PlatePairKey;
   plateUrl: string;
   primary: FiveElement;
   secondary: FiveElement;
   lowest: FiveElement;
 } {
-  const { primary, secondary, lowest } = rankElements(ratios);
+  const ranked = rankElements(ratios);
+  const primary = explicit?.primary ?? ranked.primary;
+  const secondary = explicit?.secondary ?? ranked.secondary;
+  const lowest = explicit?.lowest ?? ranked.lowest;
   const archetype = getWallpaperArchetype(primary, secondary);
   const plateKey = (AVAILABLE_MASTER_PLATES.has(archetype.key)
     ? archetype.key
@@ -370,7 +382,14 @@ export async function renderElementWallpaperAsync(
   if (canvas.width !== W) canvas.width = W;
   if (canvas.height !== H) canvas.height = H;
 
-  const { plateKey, plateUrl, primary, secondary, lowest } = resolveMasterPlatePath(options.ratios);
+  const { plateKey, plateUrl, primary, secondary, lowest } = resolveMasterPlatePath(
+    options.ratios,
+    {
+      primary: options.primary,
+      secondary: options.secondary,
+      lowest: options.lowest,
+    }
+  );
   const canonicalArchetype = getWallpaperArchetype(primary, secondary);
   const showSlip = ENABLE_FORTUNE_SLIP && options.showPaperSlip !== false;
 

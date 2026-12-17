@@ -31,9 +31,17 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
           How wuxing.life calculates your chart
         </h2>
         <p class="mt-3 text-sm leading-relaxed text-[#575A60]">
-          [Reserved editorial section: Gregorian birth date &amp; optional birth time conversion to
-          Four Pillars (or 3-Pillar fallback when hour is omitted), exact 12 Jie solar-term
-          astronomical ecliptic longitude boundaries, and weighted hidden earthly stem aggregation.]
+          Gregorian birth date and optional birth time are converted to Four Pillars (or a 3-pillar
+          fallback when birth time is omitted) using exact 12 Jie solar-term astronomical ecliptic
+          longitude transitions. Elemental proportions use a transparent, auditable 8.0-point
+          hidden-stem formula with no black-box seasonal multiplier: each Heavenly Stem contributes
+          <code>1.0</code>, and each Earthly Branch contributes <code>1.0</code> split across its
+          hidden stems (<code>1.0</code> for single-stem branches; <code>0.7 / 0.3</code> for
+          two-stem branches; <code>0.6 / 0.3 / 0.1</code> for three-stem branches), rounded via
+          largest remainder to <code>100%</code>. Your primary identity is anchored to your Day
+          Master (<code>日主</code>) paired with the strongest other element (or a pure diagonal
+          archetype when the Day Master alone accounts for <code>&ge; 45%</code> or leads by
+          <code>&ge; 18%</code>).
         </p>
       </section>
 
@@ -62,18 +70,20 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         </h2>
         <ul class="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#575A60]">
           <li>
-            <strong class="font-medium text-[#24262B]">Civil local time (no true solar time):</strong>
-            [Reserved note explaining why longitude-based equation-of-time correction is intentionally
-            omitted in this lightweight web model.]
+            <strong class="font-medium text-[#24262B]">Standard clock time (no true solar time):</strong>
+            Birth time is evaluated in standard clock time without longitude / equation-of-time
+            correction, matching the default setting of mainstream web BaZi calculators.
           </li>
           <li>
             <strong class="font-medium text-[#24262B]">No favorable/unfavorable god inference (喜用神):</strong>
-            [Reserved note explaining that charts display raw elemental ratios rather than claiming
-            prescriptive "lucky" or "unlucky" elements.]
+            Charts display auditable visible-pillar counts and hidden-stem ratios rather than
+            claiming prescriptive "lucky" or "unlucky" elements.
           </li>
           <li>
             <strong class="font-medium text-[#24262B]">Late Zi hour (23:00–23:59) convention:</strong>
-            [Reserved note documenting standard `sect=2` day-pillar alignment.]
+            Uses the mainstream modern default matching <code>lunar-javascript</code>
+            <code>EightChar.setSect(2)</code>: late Zi hour retains the current calendar day's Day
+            Pillar while advancing the Hour Stem via the next day's stem.
           </li>
         </ul>
       </section>

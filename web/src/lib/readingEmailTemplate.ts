@@ -8,6 +8,8 @@ export interface ReadingEmailData {
   primaryElement: FiveElement;
   secondaryElement: FiveElement;
   missingElement: FiveElement;
+  dayMasterStem?: string;
+  dayMasterPolarity?: 'Yang' | 'Yin';
   elementPercentages: {
     wood: number;
     fire: number;
@@ -144,10 +146,18 @@ export function buildElementalReadingEmail(data: ReadingEmailData): {
   const wallpaperUrl = `${baseUrl}/wallpapers/${encodeURIComponent(data.wallpaperSlug)}.webp`;
   const privacyUrl = `${baseUrl}/privacy`;
 
-  const pairingLabel =
-    data.primaryElement === data.secondaryElement
-      ? `pure ${data.primaryElement}`
-      : `${data.primaryElement} and ${data.secondaryElement}`;
+  const dayMasterLabel = [
+    data.dayMasterPolarity,
+    data.primaryElement,
+    data.dayMasterStem ? `(${data.dayMasterStem})` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const isPureChart = data.primaryElement === data.secondaryElement;
+  const presenceClause = isPureChart
+    ? `pure ${data.primaryElement} presence`
+    : `shaped by strong ${data.secondaryElement} presence`;
 
   const primaryNote = PRIMARY_RHYTHM_NOTES[data.primaryElement] ?? PRIMARY_RHYTHM_NOTES.Earth;
   const prescriptions =
@@ -215,7 +225,7 @@ export function buildElementalReadingEmail(data: ReadingEmailData): {
                   Your ${escapeHtml(data.archetypeName)} Elemental Reading
                 </h1>
                 <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#6A655E;">
-                  Anchored by <strong style="color:#2C2C2C;font-weight:600;">${escapeHtml(pairingLabel)}</strong>${data.birthDate ? ` &middot; Born ${escapeHtml(data.birthDate)}` : ''}.
+                  Day Master: <strong style="color:#2C2C2C;font-weight:600;">${escapeHtml(dayMasterLabel)}</strong> &middot; ${escapeHtml(presenceClause)}${data.birthDate ? ` &middot; Born ${escapeHtml(data.birthDate)}` : ''}.
                 </p>
               </td>
             </tr>
@@ -224,7 +234,7 @@ export function buildElementalReadingEmail(data: ReadingEmailData): {
             <tr>
               <td style="padding:28px 36px;border-bottom:1px solid #EAE3D7;">
                 <p style="margin:0 0 14px 0;font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:10.5px;letter-spacing:0.18em;text-transform:uppercase;color:#7C766D;">
-                  Five-Element Composition
+                  Five-Element Composition &middot; Weighted With Hidden Stems
                 </p>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                   ${breakdownRowsHtml}
@@ -232,12 +242,19 @@ export function buildElementalReadingEmail(data: ReadingEmailData): {
               </td>
             </tr>
 
-            <!-- Primary Element Rhythm -->
+            <!-- Day Master Core Rhythm -->
             <tr>
               <td style="padding:28px 36px;border-bottom:1px solid #EAE3D7;">
                 <p style="margin:0 0 10px 0;font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:10.5px;letter-spacing:0.18em;text-transform:uppercase;color:#B76E79;">
-                  Your Primary Rhythm · ${escapeHtml(data.primaryElement)}
+                  Your Day Master &middot; ${escapeHtml(dayMasterLabel)}
                 </p>
+                ${
+                  isPureChart
+                    ? ''
+                    : `<p style="margin:0 0 12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13.5px;line-height:1.6;color:#6A655E;">
+                  While <strong style="color:#2C2C2C;font-weight:600;">${escapeHtml(data.secondaryElement)}</strong> is the strongest presence across your elemental proportions, your core identity is anchored by your <strong style="color:#2C2C2C;font-weight:600;">${escapeHtml(dayMasterLabel)}</strong> Day Master:
+                </p>`
+                }
                 <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.72;color:#3A3733;">
                   ${escapeHtml(primaryNote)}
                 </p>
@@ -297,12 +314,17 @@ export function buildElementalReadingEmail(data: ReadingEmailData): {
 
   const textContent = [
     `WUXING LIFE — ${subject}`,
-    `Anchored by ${pairingLabel}${data.birthDate ? ` (Born ${data.birthDate})` : ''}`,
+    `Day Master: ${dayMasterLabel} · ${presenceClause}${data.birthDate ? ` (Born ${data.birthDate})` : ''}`,
     '',
-    `FIVE-ELEMENT COMPOSITION`,
+    `FIVE-ELEMENT COMPOSITION (WEIGHTED WITH HIDDEN STEMS)`,
     formatElementBreakdown(data.elementPercentages),
     '',
-    `YOUR PRIMARY RHYTHM (${data.primaryElement})`,
+    `YOUR DAY MASTER (${dayMasterLabel})`,
+    ...(isPureChart
+      ? []
+      : [
+          `While ${data.secondaryElement} is the strongest presence across your elemental proportions, your core identity is anchored by your ${dayMasterLabel} Day Master.`,
+        ]),
     primaryNote,
     '',
     `QUIET COUNTERWEIGHT — INVITING MORE ${data.missingElement.toUpperCase()}`,

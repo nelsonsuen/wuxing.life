@@ -15,6 +15,8 @@ export interface BrevoChartPayload {
   primaryElement?: FiveElement;
   secondaryElement?: FiveElement;
   missingElement?: FiveElement;
+  dayMasterStem?: string;
+  dayMasterPolarity?: 'Yang' | 'Yin';
   elementPercentages?: {
     wood: number;
     fire: number;
@@ -146,6 +148,8 @@ export async function upsertBrevoContactAndSendReading(
     primaryElement: payload.primaryElement!,
     secondaryElement: payload.secondaryElement!,
     missingElement: payload.missingElement!,
+    dayMasterStem: payload.dayMasterStem,
+    dayMasterPolarity: payload.dayMasterPolarity,
     elementPercentages: payload.elementPercentages!,
     birthDate: payload.birthDate,
     birthTime: payload.birthTime,
@@ -197,6 +201,6 @@ export async function upsertBrevoContactAndSendReading(
     emailSent: true,
     emailHttpStatus: emailRes.status,
     messageId: emailJson.messageId,
-    message: `Your ${emailData.archetypeName} reading is on its way to ${payload.email}. Check your inbox.`,
+    message: `Your ${emailData.archetypeName} reading is on its way to ${payload.email}. Check your inbox (or Promotions tab).`,
   };
 }

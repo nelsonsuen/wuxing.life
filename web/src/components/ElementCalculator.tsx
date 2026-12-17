@@ -99,8 +99,8 @@ export default function ElementCalculator({ articles }: ElementCalculatorProps) 
               Discover Your Elemental Pattern
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-[#676A70]">
-              Calculated locally in your browser via exact 24 Solar Term boundaries and weighted
-              hidden earthly stems. Receive your phase distribution and grounded spatial shifts.
+              Calculated locally in your browser via exact 24 Solar Term boundaries and transparent
+              hidden-stem weights (total 8.0 across four pillars). Standard clock time · Solar-term aligned.
             </p>
           </div>
           {result && (
@@ -294,32 +294,47 @@ export default function ElementCalculator({ articles }: ElementCalculatorProps) 
               </div>
 
               {/* Four Pillars Transparency Strip */}
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border border-[#DCD6C9] bg-[#F6F3EC] px-4 py-3 font-mono text-[11px] text-[#676A70]">
-                <div className="flex flex-wrap items-center gap-4">
-                  {[result.pillars.year, result.pillars.month, result.pillars.day, result.pillars.hour].map(
-                    (pillar, idx) => {
-                      const fallbackLabels = ['Year', 'Month', 'Day', 'Hour'];
-                      if (!pillar) {
+              <div className="mt-5 space-y-2 border border-[#DCD6C9] bg-[#F6F3EC] px-4 py-3 font-mono text-[11px] text-[#676A70]">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-4">
+                    {[result.pillars.year, result.pillars.month, result.pillars.day, result.pillars.hour].map(
+                      (pillar, idx) => {
+                        const fallbackLabels = ['Year', 'Month', 'Day', 'Hour'];
+                        if (!pillar) {
+                          return (
+                            <span key={fallbackLabels[idx]} className="text-[#8C8E94]">
+                              Hour: <strong className="font-medium">Omitted</strong>
+                            </span>
+                          );
+                        }
                         return (
-                          <span key={fallbackLabels[idx]} className="text-[#8C8E94]">
-                            Hour: <strong className="font-medium">Omitted</strong>
+                          <span key={pillar.label}>
+                            {pillar.label}:{' '}
+                            <strong className="font-semibold text-[#24262B]">{pillar.ganZhi}</strong>{' '}
+                            ({pillar.ganElement}/{pillar.zhiMainElement})
                           </span>
                         );
                       }
-                      return (
-                        <span key={pillar.label}>
-                          {pillar.label}:{' '}
-                          <strong className="font-semibold text-[#24262B]">{pillar.ganZhi}</strong>{' '}
-                          ({pillar.ganElement}/{pillar.zhiMainElement})
-                        </span>
-                      );
-                    }
-                  )}
+                    )}
+                  </div>
+                  <span className="text-[10px] text-[#8C8E94] uppercase">
+                    Solar Term: {result.solarTermContext.prevJieName} →{' '}
+                    {result.solarTermContext.nextJieName}
+                  </span>
                 </div>
-                <span className="text-[10px] text-[#8C8E94] uppercase">
-                  Solar Term: {result.solarTermContext.prevJieName} →{' '}
-                  {result.solarTermContext.nextJieName}
-                </span>
+                {result.surfaceCounts && (
+                  <p className="border-t border-[#E4DDD0] pt-2 text-[10px] text-[#7A7D84]">
+                    Visible pillars:{' '}
+                    {([...FIVE_ELEMENT_ORDER]
+                      .sort((a, b) => (result.surfaceCounts[b] || 0) - (result.surfaceCounts[a] || 0))
+                      .map((el) => `${result.surfaceCounts[el] ?? 0} ${el}`)
+                      .join(' · '))}{' '}
+                    · Weighted with hidden stems (total {result.totalWeight ?? (result.pillars.hour ? 8 : 6)}.0)
+                  </p>
+                )}
+                <p className="text-[10px] text-[#8C8E94]">
+                  Standard clock time · Solar-term aligned · Late Zi hour (23:00–23:59) follows current day pillar (sect 2)
+                </p>
               </div>
             </div>
 
