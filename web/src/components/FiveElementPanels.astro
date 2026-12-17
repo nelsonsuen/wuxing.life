@@ -152,15 +152,12 @@ const PANELS: ElementPanel[] = [
               </span>
             </div>
 
-            <!-- Bottom 3-Item Content: Name (EN · 汉字 · Pinyin), One Line, Optional Field Notes Link -->
+            <!-- Bottom Content: English + Pinyin (single Hanzi shown once in top-right badge) -->
             <div class="relative z-10 px-5 pb-6">
               <h3 id={`panel-title-${panel.key}`} class="font-serif text-2xl font-normal tracking-tight text-[#FAF8F4] md:whitespace-nowrap">
                 {panel.key}{' '}
-                <span class="font-normal text-[#EAE4D9]/90" aria-hidden="true">
-                  · {panel.zh}
-                </span>{' '}
                 <span class="font-mono text-xs font-normal tracking-[0.06em] text-[#D8D1C4]">
-                  {panel.pinyin}
+                  · {panel.pinyin}
                 </span>
               </h3>
 

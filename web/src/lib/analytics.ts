@@ -50,6 +50,12 @@ export interface FunnelEventMap {
     archetype_name: string;
     destination: string;
   };
+  newsletter_subscribed: {
+    source_form: string;
+  };
+  waitlist_joined: {
+    source_form: string;
+  };
 }
 
 export type FunnelEventName = keyof FunnelEventMap;

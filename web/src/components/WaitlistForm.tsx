@@ -44,9 +44,14 @@ export default function WaitlistForm({
     setStatus('submitting');
     setStatusMsg('');
 
+    const sourceForm =
+      source.includes('objects') || source.startsWith('calculator-')
+        ? 'objects_waitlist'
+        : 'solar_letter';
     const payload = {
       email: trimmed,
       elementTag,
+      sourceForm,
       source,
       consentGiven: true,
       consentTimestamp: new Date().toISOString(),
@@ -103,9 +108,9 @@ export default function WaitlistForm({
           <span>{statusMsg}</span>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className={`mt-4 space-y-3 ${compact ? '' : 'max-w-xl'}`} noValidate>
-          <div className="sr-only" aria-hidden="true">
-            <label htmlFor={`wl-company-${source}`}>Leave this field empty</label>
+        <form onSubmit={handleSubmit} data-clarity-mask="true" className={`mt-4 space-y-3 ${compact ? '' : 'max-w-xl'}`} noValidate>
+          <div className="sr-only" aria-hidden="true" data-nosnippet="">
+            <label htmlFor={`wl-company-${source}`}>Website</label>
             <input
               id={`wl-company-${source}`}
               type="text"
@@ -125,6 +130,7 @@ export default function WaitlistForm({
               id={`wl-email-${source}`}
               type="email"
               required
+              data-clarity-mask="true"
               placeholder="you@domain.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}

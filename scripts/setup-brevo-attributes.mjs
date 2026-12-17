@@ -27,6 +27,8 @@ const REQUIRED_ATTRIBUTES = [
   'BIRTH_DATE',
   'TIMEZONE',
   'ELEMENT_BREAKDOWN',
+  'SOURCE_FORM',
+  'INTEREST_OBJECTS',
 ];
 
 function loadEnvFile(filePath) {
@@ -101,7 +103,12 @@ for (const attr of REQUIRED_ATTRIBUTES) {
 
     const errText = await res.text().catch(() => '');
     const lower = errText.toLowerCase();
-    if (res.status === 400 && (lower.includes('already exist') || lower.includes('duplicate'))) {
+    if (
+      res.status === 400 &&
+      (lower.includes('already exist') ||
+        lower.includes('duplicate') ||
+        lower.includes('must be unique'))
+    ) {
       existingCount++;
       console.log(`  [EXISTS]   ${attr} (text)`);
       continue;

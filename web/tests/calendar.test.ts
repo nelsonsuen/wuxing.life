@@ -8,6 +8,14 @@ import {
 } from '../src/utils/baziCalculator.ts';
 import { getWallpaperArchetype } from '../src/data/wallpaperArchetypes.ts';
 import { buildElementalReadingEmail } from '../src/lib/readingEmailTemplate.ts';
+import {
+  buildBrevoContactAttributes,
+  shouldSendTransactionalReading,
+} from '../src/lib/brevoSegmentation.ts';
+import {
+  isValidGregorianDate,
+  validateBirthYear,
+} from '../src/utils/birthFormValidation.ts';
 import { computeArtifactSpec, hashSeedKey } from '../src/scripts/generativeArtifact.ts';
 
 test('Known Chart 1: 1990-02-03 10:00 (pre-Lichun) -> 己巳 / 丁丑 / 己亥 / 己巳', () => {
@@ -268,6 +276,93 @@ test('v6.3 Email 0 template distinguishes Day Master from strongest presence', (
   assert.ok(email.htmlContent.includes('Metal'));
   assert.ok(email.textContent.includes('Day Master: Yin Water (癸)'));
   assert.ok(email.textContent.includes('strongest presence'));
+});
+
+test('v6.3.1 Birth Year Validation: accepts 4-digit 1900..current year, rejects 99 / 2099 / abcd', () => {
+  assert.deepEqual(validateBirthYear('1991', 2026), { valid: true, year: 1991 });
+  assert.deepEqual(validateBirthYear('1900', 2026), { valid: true, year: 1900 });
+  assert.deepEqual(validateBirthYear('2026', 2026), { valid: true, year: 2026 });
+
+  for (const bad of ['', '99', '2099', '1899', 'abcd', '199a', '12345']) {
+    const res = validateBirthYear(bad, 2026);
+    assert.equal(res.valid, false, `Expected "${bad}" to be rejected`);
+    assert.ok(res.error && res.error.length > 0);
+  }
+
+  assert.equal(isValidGregorianDate(1991, 1, 23), true);
+  assert.equal(isValidGregorianDate(1991, 2, 29), false);
+  assert.equal(isValidGregorianDate(2000, 2, 29), true);
+});
+
+test('v6.3.1 Brevo SOURCE_FORM segmentation: solar_letter & objects_waitlist never trigger Email 0 or wipe chart attributes', () => {
+  // 1) solar_letter sign-up (even if stale/empty chart fields were passed)
+  const solarPayload = {
+    email: 'repeat@example.com',
+    sourceForm: 'solar_letter' as const,
+    visitorTimezone: 'America/New_York',
+    archetypeName: 'Morning Dew',
+    primaryElement: 'Water' as const,
+  };
+  const solarAttrs = buildBrevoContactAttributes(solarPayload);
+  assert.deepEqual(solarAttrs, {
+    SOURCE_FORM: 'solar_letter',
+    TIMEZONE: 'America/New_York',
+  });
+  assert.equal('ARCHETYPE' in solarAttrs, false);
+  assert.equal('PRIMARY_ELEMENT' in solarAttrs, false);
+  assert.equal(shouldSendTransactionalReading(solarPayload), false);
+
+  // 2) objects_waitlist sign-up with interest checkboxes
+  const objectsPayload = {
+    email: 'repeat@example.com',
+    sourceForm: 'objects_waitlist' as const,
+    interestObjects: ['beaded bracelets', 'e-ink talisman'],
+    visitorTimezone: 'Europe/London',
+  };
+  const objectsAttrs = buildBrevoContactAttributes(objectsPayload);
+  assert.deepEqual(objectsAttrs, {
+    SOURCE_FORM: 'objects_waitlist',
+    TIMEZONE: 'Europe/London',
+    INTEREST_OBJECTS: 'beaded bracelets, e-ink talisman',
+  });
+  assert.equal('ARCHETYPE' in objectsAttrs, false);
+  assert.equal('PRIMARY_ELEMENT' in objectsAttrs, false);
+  assert.equal(shouldSendTransactionalReading(objectsPayload), false);
+
+  // 3) hero_reading full chart submission writes all 8 chart attributes + SOURCE_FORM (never uncreated Day Master stem/polarity) and triggers Email 0
+  const heroPayload = {
+    email: 'reader@example.com',
+    sourceForm: 'hero_reading' as const,
+    birthDate: '1991-01-23',
+    birthTime: '16:00',
+    archetypeName: 'Morning Dew',
+    chartSlug: 'morning-dew',
+    wallpaperSlug: 'water-metal',
+    primaryElement: 'Water' as const,
+    secondaryElement: 'Metal' as const,
+    missingElement: 'Wood' as const,
+    dayMasterStem: '癸',
+    dayMasterPolarity: 'Yin' as const,
+    elementPercentages: { wood: 0, fire: 16, earth: 29, metal: 35, water: 20 },
+    visitorTimezone: 'America/Los_Angeles',
+  };
+  const heroAttrs = buildBrevoContactAttributes(heroPayload);
+  assert.deepEqual(Object.keys(heroAttrs).sort(), [
+    'ARCHETYPE',
+    'BIRTH_DATE',
+    'ELEMENT_BREAKDOWN',
+    'MISSING_ELEMENT',
+    'PRIMARY_ELEMENT',
+    'SECONDARY_ELEMENT',
+    'SOURCE_FORM',
+    'TIMEZONE',
+    'WALLPAPER_SLUG',
+  ]);
+  assert.equal(heroAttrs.SOURCE_FORM, 'hero_reading');
+  assert.equal(heroAttrs.PRIMARY_ELEMENT, 'Water');
+  assert.equal(heroAttrs.SECONDARY_ELEMENT, 'Metal');
+  assert.equal(heroAttrs.MISSING_ELEMENT, 'Wood');
+  assert.equal(shouldSendTransactionalReading(heroPayload), true);
 });
 
 test('Deterministic Generative Artifact: identical birthday always yields bit-identical geometry', () => {

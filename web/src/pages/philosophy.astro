@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import StudioNote from '@/components/StudioNote.astro';
 import WaitlistForm from '@/components/WaitlistForm';
 import { FIVE_ELEMENT_META, FIVE_ELEMENT_ORDER } from '@/utils/baziCalculator';
 
@@ -31,6 +32,8 @@ const publishedPosts = await getCollection('journal', ({ data }) => data.draft !
       clarity. We treat the Five Elements as a contemporary design and mindfulness language—connecting
       light, material, color, and ritual to how you actually live and work.
     </p>
+
+    <StudioNote variant="card" />
 
     <!-- Three Principles -->
     <div class="mt-12 grid gap-px border border-[#DCD6C9] bg-[#DCD6C9] md:grid-cols-3">

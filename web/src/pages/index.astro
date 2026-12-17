@@ -9,6 +9,7 @@ import JournalFeaturedSection, {
   type FeaturedJournalPost,
 } from '@/components/JournalFeaturedSection.astro';
 import SolarTermLetter from '@/components/SolarTermLetter.astro';
+import StudioNote from '@/components/StudioNote.astro';
 import { SITE } from '@/config/site';
 import type { FiveElement } from '@/utils/baziCalculator';
 
@@ -135,9 +136,14 @@ for (const el of ['Wood', 'Fire', 'Earth', 'Metal', 'Water'] as FiveElement[]) {
     )
   }
 
-  <!-- B6: Solar Term Letter & B7: Objects Slim Banner -->
+  <!-- B6: Solar Term Letter & B7: Standalone Objects Waitlist -->
   <div data-reveal>
     <SolarTermLetter showJournalOpeningNote={featuredPosts.length === 0} />
+  </div>
+
+  <!-- B8: Concise Studio Note -->
+  <div data-reveal>
+    <StudioNote variant="section" />
   </div>
 </BaseLayout>
 

@@ -15,6 +15,10 @@ import {
   type BaZiCalculationResult,
   type FiveElement,
 } from '@/utils/baziCalculator';
+import {
+  isValidGregorianDate,
+  validateBirthYear,
+} from '@/utils/birthFormValidation';
 import { getCuratedObjectsByElement } from '@/data/curatedObjects';
 import { FEATURES } from '@/config/features';
 import WaitlistForm from '@/components/WaitlistForm';
@@ -34,10 +38,53 @@ interface ElementCalculatorProps {
 
 const STORAGE_KEY = 'wuxing_element_profile_v1';
 
+const MONTHS_EN = [
+  { val: '01', label: 'Jan' },
+  { val: '02', label: 'Feb' },
+  { val: '03', label: 'Mar' },
+  { val: '04', label: 'Apr' },
+  { val: '05', label: 'May' },
+  { val: '06', label: 'Jun' },
+  { val: '07', label: 'Jul' },
+  { val: '08', label: 'Aug' },
+  { val: '09', label: 'Sep' },
+  { val: '10', label: 'Oct' },
+  { val: '11', label: 'Nov' },
+  { val: '12', label: 'Dec' },
+];
+
+const HOURS_EN = [
+  { val: '00:00', label: '12:00 AM' },
+  { val: '01:00', label: '1:00 AM' },
+  { val: '02:00', label: '2:00 AM' },
+  { val: '03:00', label: '3:00 AM' },
+  { val: '04:00', label: '4:00 AM' },
+  { val: '05:00', label: '5:00 AM' },
+  { val: '06:00', label: '6:00 AM' },
+  { val: '07:00', label: '7:00 AM' },
+  { val: '08:00', label: '8:00 AM' },
+  { val: '09:00', label: '9:00 AM' },
+  { val: '10:00', label: '10:00 AM' },
+  { val: '11:00', label: '11:00 AM' },
+  { val: '12:00', label: '12:00 PM' },
+  { val: '13:00', label: '1:00 PM' },
+  { val: '14:00', label: '2:00 PM' },
+  { val: '15:00', label: '3:00 PM' },
+  { val: '16:00', label: '4:00 PM' },
+  { val: '17:00', label: '5:00 PM' },
+  { val: '18:00', label: '6:00 PM' },
+  { val: '19:00', label: '7:00 PM' },
+  { val: '20:00', label: '8:00 PM' },
+  { val: '21:00', label: '9:00 PM' },
+  { val: '22:00', label: '10:00 PM' },
+  { val: '23:00', label: '11:00 PM' },
+];
+
 export default function ElementCalculator({ articles }: ElementCalculatorProps) {
-  const [birthDate, setBirthDate] = useState('1996-08-18');
-  const [birthTime, setBirthTime] = useState('09:30');
-  const [unknownTime, setUnknownTime] = useState(false);
+  const [birthMonth, setBirthMonth] = useState('');
+  const [birthDay, setBirthDay] = useState('');
+  const [birthYear, setBirthYear] = useState('');
+  const [birthTime, setBirthTime] = useState('');
   const [result, setResult] = useState<BaZiCalculationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,10 +93,14 @@ export default function ElementCalculator({ articles }: ElementCalculatorProps) 
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as BaZiCalculationResult;
-        if (parsed?.input?.birthDate) {
-          setBirthDate(parsed.input.birthDate);
-          if (parsed.input.birthTime) setBirthTime(parsed.input.birthTime);
-          setUnknownTime(Boolean(parsed.input.unknownTime));
+        if (parsed?.input?.birthDate && /^\d{4}-\d{2}-\d{2}$/.test(parsed.input.birthDate)) {
+          const [y, m, d] = parsed.input.birthDate.split('-');
+          setBirthYear(y ?? '');
+          setBirthMonth(m ?? '');
+          setBirthDay(d ?? '');
+          if (parsed.input.birthTime && !parsed.input.unknownTime) {
+            setBirthTime(`${parsed.input.birthTime.slice(0, 2)}:00`);
+          }
           setResult(parsed);
         }
       }
@@ -61,11 +112,32 @@ export default function ElementCalculator({ articles }: ElementCalculatorProps) 
   function handleCalculate(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+
+    if (!birthMonth || !birthDay) {
+      setError('Please choose your birth month, day, and 4-digit year.');
+      return;
+    }
+    const yearCheck = validateBirthYear(birthYear, new Date().getFullYear());
+    if (!yearCheck.valid || !yearCheck.year) {
+      setError(yearCheck.error || 'Enter a valid 4-digit birth year.');
+      return;
+    }
+    const year = yearCheck.year;
+    const month = Number(birthMonth);
+    const day = Number(birthDay);
+    if (!isValidGregorianDate(year, month, day)) {
+      setError('That calendar date does not exist — please adjust the day.');
+      return;
+    }
+
+    const birthDate = `${String(year)}-${birthMonth}-${birthDay}`;
+    const hasTime = Boolean(birthTime.trim());
+
     try {
       const calculated = calculateBaZiFiveElements({
         birthDate,
-        birthTime: unknownTime ? undefined : birthTime,
-        unknownTime,
+        birthTime: hasTime ? birthTime : undefined,
+        unknownTime: !hasTime,
       });
       setResult(calculated);
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(calculated));
@@ -76,6 +148,11 @@ export default function ElementCalculator({ articles }: ElementCalculatorProps) 
 
   function handleReset() {
     setResult(null);
+    setBirthMonth('');
+    setBirthDay('');
+    setBirthYear('');
+    setBirthTime('');
+    setError(null);
     window.localStorage.removeItem(STORAGE_KEY);
   }
 
@@ -100,7 +177,7 @@ export default function ElementCalculator({ articles }: ElementCalculatorProps) 
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-[#676A70]">
               Calculated locally in your browser via exact 24 Solar Term boundaries and transparent
-              hidden-stem weights (total 8.0 across four pillars). Standard clock time · Solar-term aligned.
+              hidden-stem weights (total 8.0 across four pillars).
             </p>
           </div>
           {result && (
@@ -115,64 +192,130 @@ export default function ElementCalculator({ articles }: ElementCalculatorProps) 
           )}
         </div>
 
-        <form onSubmit={handleCalculate} className="mt-6 grid gap-5 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-5">
+        <form onSubmit={handleCalculate} data-clarity-mask="true" className="mt-6 grid gap-4 md:grid-cols-12 md:items-start" noValidate>
+          <div className="md:col-span-3">
             <label
-              htmlFor="wuxing-birth-date"
+              htmlFor="wuxing-birth-month"
               className="block font-mono text-[10px] font-medium tracking-[0.14em] text-[#676A70] uppercase"
             >
-              Birth Date (Gregorian)
+              Month
+            </label>
+            <select
+              id="wuxing-birth-month"
+              value={birthMonth}
+              onChange={(e) => setBirthMonth(e.target.value)}
+              data-clarity-mask="true"
+              className="mt-2 h-[46px] w-full border border-[#CFC8B9] bg-[#F6F3EC] px-3 text-sm text-[#24262B] focus:border-[#24262B] focus:bg-white focus:outline-none"
+            >
+              <option value="">Month</option>
+              {MONTHS_EN.map((m) => (
+                <option key={m.val} value={m.val}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-2">
+            <label
+              htmlFor="wuxing-birth-day"
+              className="block font-mono text-[10px] font-medium tracking-[0.14em] text-[#676A70] uppercase"
+            >
+              Day
+            </label>
+            <select
+              id="wuxing-birth-day"
+              value={birthDay}
+              onChange={(e) => setBirthDay(e.target.value)}
+              data-clarity-mask="true"
+              className="mt-2 h-[46px] w-full border border-[#CFC8B9] bg-[#F6F3EC] px-3 text-sm text-[#24262B] focus:border-[#24262B] focus:bg-white focus:outline-none"
+            >
+              <option value="">Day</option>
+              {Array.from({ length: 31 }, (_, i) => {
+                const d = String(i + 1).padStart(2, '0');
+                return (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+
+          <div className="md:col-span-2">
+            <label
+              htmlFor="wuxing-birth-year"
+              className="block font-mono text-[10px] font-medium tracking-[0.14em] text-[#676A70] uppercase"
+            >
+              Year
             </label>
             <input
-              id="wuxing-birth-date"
-              type="date"
-              required
-              min="1900-01-01"
-              max="2099-12-31"
-              value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
-              className="mt-2 w-full border border-[#CFC8B9] bg-[#F6F3EC] px-4 py-3 text-sm text-[#24262B] focus:border-[#24262B] focus:bg-white focus:outline-none"
+              id="wuxing-birth-year"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]{4}"
+              maxLength={4}
+              placeholder="YYYY"
+              autoComplete="bday-year"
+              data-clarity-mask="true"
+              value={birthYear}
+              onChange={(e) => setBirthYear(e.target.value)}
+              className="mt-2 h-[46px] w-full border border-[#CFC8B9] bg-[#F6F3EC] px-3 font-mono text-sm text-[#24262B] placeholder:text-[#989A9F] focus:border-[#24262B] focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="md:col-span-4">
-            <div className="flex items-center justify-between">
-              <label
-                htmlFor="wuxing-birth-time"
-                className="block font-mono text-[10px] font-medium tracking-[0.14em] text-[#676A70] uppercase"
-              >
-                Birth Time (Optional)
-              </label>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[#676A70]">
-                <input
-                  type="checkbox"
-                  checked={unknownTime}
-                  onChange={(e) => setUnknownTime(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-[#B84233]"
-                />
-                Unknown time
-              </label>
-            </div>
-            <input
+          <div className="md:col-span-2">
+            <label
+              htmlFor="wuxing-birth-time"
+              className="block font-mono text-[10px] font-medium tracking-[0.14em] text-[#676A70] uppercase"
+            >
+              Time (Opt.)
+            </label>
+            <select
               id="wuxing-birth-time"
-              type="time"
-              disabled={unknownTime}
               value={birthTime}
               onChange={(e) => setBirthTime(e.target.value)}
-              className="mt-2 w-full border border-[#CFC8B9] bg-[#F6F3EC] px-4 py-3 text-sm text-[#24262B] focus:border-[#24262B] focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-45"
-            />
+              data-clarity-mask="true"
+              aria-describedby="calc-time-helper"
+              className="mt-2 h-[46px] w-full border border-[#CFC8B9] bg-[#F6F3EC] px-2.5 text-sm text-[#24262B] focus:border-[#24262B] focus:bg-white focus:outline-none"
+            >
+              <option value="">Optional</option>
+              {HOURS_EN.map((h) => (
+                <option key={h.val} value={h.val}>
+                  {h.label}
+                </option>
+              ))}
+            </select>
+            <p id="calc-time-helper" className="mt-1 font-mono text-[9.5px] text-[#8C8E94]">
+              Optional — leave blank if unsure
+            </p>
           </div>
 
-          <div className="md:col-span-3">
+          <div className="md:col-span-3 md:pt-[22px]">
             <button
               type="submit"
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 border border-[#B84233] bg-[#B84233] px-5 py-3 font-mono text-[11px] font-medium tracking-[0.14em] text-[#FAF8F3] uppercase transition hover:bg-[#963225]"
+              className="inline-flex h-[46px] w-full cursor-pointer items-center justify-center gap-2 border border-[#B84233] bg-[#B84233] px-5 font-mono text-[11px] font-medium tracking-[0.14em] text-[#FAF8F3] uppercase transition hover:bg-[#963225]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Calculate Chart
             </button>
           </div>
         </form>
+
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-[#7A7D84]">
+          <span>Standard clock time · Solar-term aligned</span>
+          <details className="relative inline-block">
+            <summary
+              aria-label="Late night birth time rule (23:00–23:59)"
+              className="inline-flex h-4 w-4 cursor-pointer list-none items-center justify-center rounded-full border border-[#CFC8B9] text-[9px] text-[#575A60] transition hover:border-[#24262B] hover:text-[#24262B] focus:outline-2 focus:outline-offset-2 focus:outline-[#24262B] [&::-webkit-details-marker]:hidden"
+            >
+              ?
+            </summary>
+            <div className="absolute left-0 bottom-6 z-20 w-72 border border-[#DCD6C9] bg-[#FAF8F3] p-3 font-sans text-xs leading-relaxed text-[#4C4F56] shadow-lg">
+              Late night rule (23:00–23:59): counted under the next day&apos;s Day Pillar following mainstream BaZi convention. Birth time is evaluated in standard clock time without longitude adjustment.
+            </div>
+          </details>
+        </div>
 
         {error && <p className="mt-3 font-mono text-xs text-[#B84233]">{error}</p>}
 
@@ -332,9 +475,6 @@ export default function ElementCalculator({ articles }: ElementCalculatorProps) 
                     · Weighted with hidden stems (total {result.totalWeight ?? (result.pillars.hour ? 8 : 6)}.0)
                   </p>
                 )}
-                <p className="text-[10px] text-[#8C8E94]">
-                  Standard clock time · Solar-term aligned · Late Zi hour (23:00–23:59) follows current day pillar (sect 2)
-                </p>
               </div>
             </div>
 

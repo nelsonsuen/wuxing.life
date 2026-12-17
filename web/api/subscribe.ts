@@ -1,4 +1,7 @@
-import { upsertBrevoContactAndSendReading } from '../src/lib/brevo.js';
+import {
+  upsertBrevoContactAndSendReading,
+  type SourceForm,
+} from '../src/lib/brevo.js';
 import type { FiveElement } from '../src/utils/baziCalculator.js';
 
 /**
@@ -13,6 +16,7 @@ import type { FiveElement } from '../src/utils/baziCalculator.js';
 
 const VALID_ELEMENTS = new Set<FiveElement>(['Wood', 'Fire', 'Earth', 'Metal', 'Water']);
 const VALID_STEMS = new Set(['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸']);
+const VALID_SOURCE_FORMS = new Set<SourceForm>(['hero_reading', 'solar_letter', 'objects_waitlist']);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^\d{2}:\d{2}$/;
@@ -55,6 +59,43 @@ function parseElement(val: unknown): FiveElement | undefined {
   const trimmed = val.trim();
   const normalized = (trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase()) as FiveElement;
   return VALID_ELEMENTS.has(normalized) ? normalized : undefined;
+}
+
+function parseSourceForm(rawSourceForm: unknown, rawLegacySource: unknown): SourceForm | undefined {
+  if (typeof rawSourceForm === 'string') {
+    const clean = rawSourceForm.trim().toLowerCase() as SourceForm;
+    if (VALID_SOURCE_FORMS.has(clean)) return clean;
+  }
+  if (typeof rawLegacySource === 'string') {
+    const legacy = rawLegacySource.trim().toLowerCase();
+    if (legacy === 'hero-reading' || legacy === 'hero_reading') return 'hero_reading';
+    if (legacy.includes('objects') || legacy.includes('waitlist')) return 'objects_waitlist';
+    if (legacy.includes('solar') || legacy.includes('letter') || legacy.includes('philosophy')) {
+      return 'solar_letter';
+    }
+  }
+  return undefined;
+}
+
+function parseInterestObjects(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const seen = new Set<string>();
+  const cleaned: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const normalized = item
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9\s&-]/g, '')
+      .replace(/\s+/g, ' ')
+      .slice(0, 48);
+    if (normalized && !seen.has(normalized)) {
+      seen.add(normalized);
+      cleaned.push(normalized);
+    }
+    if (cleaned.length >= 8) break;
+  }
+  return cleaned.length > 0 ? cleaned : undefined;
 }
 
 function clampPct(val: unknown): number {
@@ -165,15 +206,20 @@ export default async function handler(req: VercelReq, res: VercelRes) {
     };
   }
 
+  const sourceForm = parseSourceForm(body.sourceForm, body.source);
+  const interestObjects = parseInterestObjects(body.interestObjects);
+
   const visitorTimezone =
     typeof body.visitorTimezone === 'string' && body.visitorTimezone.trim()
       ? body.visitorTimezone.trim().slice(0, 64)
       : undefined;
 
-  // 5. Execute Brevo v3 contact upsert + instant Email 0 transactional reading
+  // 5. Execute Brevo v3 contact upsert + conditional Email 0 transactional reading
   try {
     const result = await upsertBrevoContactAndSendReading({
       email,
+      sourceForm,
+      interestObjects,
       birthDate,
       birthTime,
       archetypeName,

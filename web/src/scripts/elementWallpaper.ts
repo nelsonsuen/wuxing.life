@@ -45,7 +45,7 @@ export const WALLPAPER_EXPORT_H = 2796;
 const ELEMENTS_ORDER: FiveElement[] = ['Metal', 'Wood', 'Water', 'Fire', 'Earth'];
 
 /**
- * All 25 curated native 1290×2796 Zao Wou-Ki master plates in /public/wallpapers/.
+ * All 25 curated native 1290×2796 abstract oil-and-ink master plates in /public/wallpapers/.
  */
 export const AVAILABLE_MASTER_PLATES = new Set<string>(
   WALLPAPER_ARCHETYPE_LIST.map((entry) => entry.key)
@@ -364,7 +364,7 @@ function drawElementalFortuneSlip(
 }
 
 /**
- * Renders the v6.0 native 1290×2796 Zao Wou-Ki master plate onto a Canvas2D target.
+ * Renders the native 1290×2796 abstract oil-and-ink master plate onto a Canvas2D target.
  * - Zero device chrome, zero clock, zero percentages, zero artificial color gradients.
  * - Fortune Slip is strictly gated by ENABLE_FORTUNE_SLIP (currently false).
  */

@@ -1,0 +1,71 @@
+---
+interface Props {
+  /** 'section' renders as a full-width bordered editorial band (homepage); 'card' renders inline (/philosophy) */
+  variant?: 'section' | 'card';
+}
+
+const { variant = 'section' } = Astro.props;
+---
+
+{
+  variant === 'section' ? (
+    <section
+      id="studio-note"
+      aria-labelledby="studio-note-heading"
+      class="border-t border-[#E4DDD0] bg-[#F9F7F4] py-14 md:py-16"
+    >
+      <div class="mx-auto max-w-3xl px-5 md:px-8">
+        <div class="border-l-2 border-[#B76E79] pl-5 sm:pl-6">
+          <p
+            id="studio-note-heading"
+            class="font-mono text-[10.5px] font-medium tracking-[0.2em] text-[#B76E79] uppercase"
+          >
+            Studio Note
+          </p>
+          <p class="mt-3 text-sm leading-[1.78] text-[#2C2C2C] sm:text-[15px]">
+            WUXING LIFE is an independent design studio translating traditional Five-Element (Wu
+            Xing) philosophy into contemporary materials, color, and space—without fortune-telling
+            tropes. Every chart is calculated from exact Solar Terms using open calendar standards,
+            paired with our curated 25-plate abstract oil-and-ink series. Notes and questions land
+            directly in a real inbox:{' '}
+            <a
+              href="mailto:hello@wuxing.life"
+              class="font-medium text-[#2C2C2C] underline decoration-[#B76E79]/65 underline-offset-4 transition hover:text-[#B76E79]"
+            >
+              hello@wuxing.life
+            </a>
+            .
+          </p>
+        </div>
+      </div>
+    </section>
+  ) : (
+    <aside
+      aria-labelledby="philosophy-studio-note-heading"
+      class="mt-8 border border-[#E4DDD0] bg-[#F9F7F4] p-6 sm:p-7"
+    >
+      <div class="border-l-2 border-[#B76E79] pl-4 sm:pl-5">
+        <p
+          id="philosophy-studio-note-heading"
+          class="font-mono text-[10.5px] font-medium tracking-[0.2em] text-[#B76E79] uppercase"
+        >
+          Studio Note
+        </p>
+        <p class="mt-2.5 text-sm leading-[1.76] text-[#2C2C2C] sm:text-[15px]">
+          WUXING LIFE is an independent design studio translating traditional Five-Element (Wu
+          Xing) philosophy into contemporary materials, color, and space—without fortune-telling
+          tropes. Every chart is calculated from exact Solar Terms using open calendar standards,
+          paired with our curated 25-plate abstract oil-and-ink series. Notes and questions land
+          directly in a real inbox:{' '}
+          <a
+            href="mailto:hello@wuxing.life"
+            class="font-medium text-[#2C2C2C] underline decoration-[#B76E79]/65 underline-offset-4 transition hover:text-[#B76E79]"
+          >
+            hello@wuxing.life
+          </a>
+          .
+        </p>
+      </div>
+    </aside>
+  )
+}

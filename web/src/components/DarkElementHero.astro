@@ -1,10 +1,10 @@
 ---
-// Wuxing.life Hero v6.0 — 25 Final Zao Wou-Ki Master Plates + Live Real-Time iPhone Lockscreen Preview
+// Wuxing.life Hero v6.3.1 — 25 Native 1290×2796 Abstract Oil-and-Ink Master Plates + Live iPhone Lockscreen Preview
 // - All 25 native 1290×2796 WebP master plates wired 1:1 via wallpaperArchetypes.ts
 // - Fortune Slip cleanly feature-flagged OFF (ENABLE_FORTUNE_SLIP = false) until age-tiered whisper library ships
 // - Realistic HTML/CSS-only iPhone Lockscreen overlay (Dynamic Island, live en-US visitor date/time,
 //   frosted bottom flashlight/camera controls & Home Indicator) — strictly NEVER baked into exported PNGs
-// - 100% English UI, custom locale-free Month/Day/Year/Time selectors, GDPR-safe deferred lead capture
+// - 100% English UI, custom locale-free Month/Day/4-digit Year/Time controls, GDPR-safe deferred lead capture
 import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
 ---
 
@@ -63,14 +63,21 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
           id="hero-headline"
           class="hero-h1 mt-2.5 font-serif text-[1.66rem] font-normal leading-[1.09] tracking-[-0.02em] text-[#F9F7F4] sm:mt-4 sm:text-[2.75rem] lg:max-w-[19ch] lg:text-[3.15rem]"
         >
-          A child born at this exact second carries a <span id="hero-chart-name" class="text-[#E7D8BE]">Cedar Grove</span> chart.
+          Your five-element chart, distilled into a lockscreen.
         </h1>
 
         <p
-          id="hero-subheadline"
-          class="mt-1.5 max-w-[520px] text-[12.5px] leading-[1.42] text-[#B9B3A8] sm:mt-3 sm:text-[15.5px] sm:leading-[1.6]"
+          id="hero-live-line"
+          class="mt-1.5 max-w-[520px] font-mono text-[10.5px] leading-[1.45] tracking-[0.02em] text-[#C8C2B7] sm:mt-2.5 sm:text-[11.5px]"
         >
-          Cedar Grove — anchored by Wood and Earth. Enter your birth date below to reveal your personal elemental lockscreen.
+          A child born at this exact second carries a <span id="hero-chart-name" class="text-[#E7D8BE]">Cedar Grove</span> chart.
+        </p>
+
+        <p
+          id="hero-subheadline"
+          class="mt-1.5 max-w-[520px] text-[12.5px] leading-[1.42] text-[#B9B3A8] sm:mt-2.5 sm:text-[15px] sm:leading-[1.58]"
+        >
+          Cedar Grove — Wood Day Master, shaped by strong Earth. Enter your birth date below to reveal your personal elemental lockscreen.
         </p>
 
         <!-- Clean English 5-Element Horizontal Balance Bar (fits cleanly on 1 row on 390px mobile) -->
@@ -146,9 +153,6 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
               class="mt-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[10px] leading-relaxed text-[#C8C2B7]"
             >
               <div id="hero-chart-details-grid" class="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4"></div>
-              <p class="mt-2 border-t border-white/10 pt-1.5 text-[9.5px] text-[#847F76]">
-                Standard clock time · Solar-term aligned · Late Zi hour (23:00–23:59) follows current day pillar (sect 2)
-              </p>
             </div>
           </div>
         </div>
@@ -251,7 +255,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
               </div>
             </div>
 
-            <!-- Year -->
+            <!-- Year (4-digit validated numeric input, never pre-filled) -->
             <div class="col-span-5 sm:col-span-3">
               <label
                 for="hero-birth-year"
@@ -259,23 +263,20 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
               >
                 Year
               </label>
-              <div class="relative mt-1">
-                <select
+              <div class="mt-1">
+                <input
                   id="hero-birth-year"
                   name="birthYear"
+                  type="text"
+                  inputmode="numeric"
+                  pattern="[0-9]{4}"
+                  maxlength="4"
+                  placeholder="YYYY"
+                  autocomplete="bday-year"
                   aria-label="Birth year"
                   data-clarity-mask="true"
-                  class="hero-select h-9.5 w-full appearance-none rounded-lg border border-white/18 bg-[#141414] pr-6 pl-2.5 font-mono text-[12px] text-[#F9F7F4] transition focus:border-white/70 focus:outline-none sm:h-11 sm:pr-7 sm:pl-3 sm:text-[13px] [color-scheme:dark]"
-                >
-                  <option value="">Year</option>
-                  {Array.from({ length: 127 }, (_, i) => {
-                    const yr = String(2026 - i);
-                    return <option value={yr}>{yr}</option>;
-                  })}
-                </select>
-                <svg class="pointer-events-none absolute top-1/2 right-2 h-3 w-3 -translate-y-1/2 text-[#8E8980]" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                  <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
+                  class="h-9.5 w-full rounded-lg border border-white/18 bg-[#141414] px-2.5 font-mono text-[12px] text-[#F9F7F4] placeholder:text-[#6E6961] transition focus:border-white/70 focus:outline-none sm:h-11 sm:px-3 sm:text-[13px]"
+                />
               </div>
             </div>
 
@@ -292,6 +293,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
                   id="hero-birth-time"
                   name="birthTime"
                   aria-label="Birth time optional"
+                  aria-describedby="hero-time-helper"
                   data-clarity-mask="true"
                   class="hero-select h-9 w-full appearance-none rounded-lg border border-white/18 bg-[#141414] pr-6 pl-2.5 font-mono text-[11.5px] text-[#F9F7F4] transition focus:border-white/70 focus:outline-none sm:h-11 sm:pr-7 sm:pl-2.5 sm:text-[12.5px] [color-scheme:dark]"
                 >
@@ -325,6 +327,9 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
                   <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </div>
+              <p id="hero-time-helper" class="mt-1 font-mono text-[9px] text-[#78736B] sm:text-[9.5px]">
+                Optional — leave blank if unsure
+              </p>
             </div>
           </div>
 
@@ -350,12 +355,29 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
           <p class="mt-1.5 text-center font-mono text-[9.5px] tracking-[0.04em] text-[#8E8980] sm:mt-2.5 sm:text-[10.5px]">
             Free 1290×2796 lockscreen download · No email required
           </p>
-          <p class="mt-0.5 text-center font-mono text-[9px] tracking-[0.04em] text-[#6E6961] sm:text-[9.5px]">
-            Standard clock time · Solar-term aligned
-          </p>
 
           <p id="hero-form-error" role="alert" hidden class="mt-1.5 text-center font-mono text-xs text-[#F2A08D]"></p>
         </form>
+
+        <!-- Single Deduplicated Clock-Time Footnote + Keyboard-Accessible Late-Night Rule Tooltip -->
+        <div class="mt-2 flex flex-wrap items-center justify-center gap-1.5 font-mono text-[9.5px] tracking-[0.04em] text-[#7A756D] sm:justify-start sm:text-[10px]">
+          <span>Standard clock time · Solar-term aligned</span>
+          <details id="hero-late-night-details" class="relative inline-block">
+            <summary
+              id="hero-late-night-toggle"
+              aria-label="Late night birth time rule (23:00–23:59)"
+              class="inline-flex h-4 w-4 cursor-pointer list-none items-center justify-center rounded-full border border-white/25 text-[9px] text-[#C8C2B7] transition hover:border-white/60 hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white [&::-webkit-details-marker]:hidden"
+            >
+              ?
+            </summary>
+            <div
+              role="note"
+              class="absolute right-0 bottom-6 z-30 w-64 rounded-lg border border-white/18 bg-[#181715] p-3 text-left font-sans text-[11.5px] leading-relaxed text-[#DCD6CB] shadow-[0_12px_32px_rgba(0,0,0,0.65)] sm:right-auto sm:left-0 sm:w-72"
+            >
+              Late night rule (23:00–23:59): counted under the next day's Day Pillar following mainstream BaZi convention. Birth time is evaluated in standard clock time without longitude adjustment.
+            </div>
+          </details>
+        </div>
       </div>
 
       <!-- BLOCK 3 (order-3 mobile — IMMEDIATELY ABOVE EMAIL IN STATE 2!, right col desktop): Live iPhone Lockscreen Preview -->
@@ -374,7 +396,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
               <img
                 id="hero-wallpaper-poster"
                 src="/wallpapers/wood-earth.webp"
-                alt="Museum-grade Zao Wou-Ki elemental lockscreen wallpaper preview"
+                alt="Abstract oil-and-ink lockscreen artwork in warm earth and wood tones"
                 width="320"
                 height="693"
                 fetchpriority="high"
@@ -388,7 +410,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
                 width="430"
                 height="932"
                 role="img"
-                aria-label="Elemental lockscreen wallpaper preview"
+                aria-label="Abstract oil-and-ink lockscreen artwork in warm earth and wood tones"
                 class="absolute inset-0 z-10 h-full w-full object-cover opacity-0 transition-opacity duration-500"
               ></canvas>
               <canvas
@@ -545,8 +567,8 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         <p id="hero-lead-hook" class="text-[13.5px] leading-relaxed text-[#E5DFD5]"></p>
 
         <form id="hero-email-form" data-clarity-mask="true" class="mt-3.5 space-y-2.5" novalidate>
-          <div class="sr-only" aria-hidden="true">
-            <label for="hero-email-company">Leave this field empty</label>
+          <div class="sr-only" aria-hidden="true" data-nosnippet>
+            <label for="hero-email-company">Website</label>
             <input
               id="hero-email-company"
               type="text"
@@ -648,6 +670,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     getWallpaperArchetypeBySlug,
   } from '@/data/wallpaperArchetypes';
   import { getArchetypeBySlug, getArchetypeByStem } from '@/utils/archetypes';
+  import { validateBirthYear, isValidGregorianDate } from '@/utils/birthFormValidation';
   import { trackEvent } from '@/lib/analytics';
   import { SITE } from '@/config/site';
 
@@ -727,15 +750,6 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     return `Born ${datePart} · ${h12}:${min} ${suffix}`;
   }
 
-  function isValidCalendarDate(year: number, month: number, day: number): boolean {
-    const probe = new Date(year, month - 1, day);
-    return (
-      probe.getFullYear() === year &&
-      probe.getMonth() === month - 1 &&
-      probe.getDate() === day
-    );
-  }
-
   function isIosDevice(): boolean {
     if (typeof navigator === 'undefined') return false;
     return (
@@ -750,7 +764,9 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     const liveDotWrap = document.getElementById('hero-live-dot-wrap');
     const resetLiveBtn = document.getElementById('hero-reset-live-btn') as HTMLButtonElement | null;
     const headlineEl = document.getElementById('hero-headline');
+    const liveLineEl = document.getElementById('hero-live-line');
     const subheadline = document.getElementById('hero-subheadline');
+    const lateNightDetails = document.getElementById('hero-late-night-details') as HTMLDetailsElement | null;
     const balanceBar = document.getElementById('hero-balance-bar');
     const balanceLabels = document.getElementById('hero-balance-labels');
     const chartMetaEl = document.getElementById('hero-chart-meta');
@@ -773,7 +789,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     const birthForm = document.getElementById('hero-birthday-form') as HTMLFormElement | null;
     const monthSelect = document.getElementById('hero-birth-month') as HTMLSelectElement | null;
     const daySelect = document.getElementById('hero-birth-day') as HTMLSelectElement | null;
-    const yearSelect = document.getElementById('hero-birth-year') as HTMLSelectElement | null;
+    const yearInput = document.getElementById('hero-birth-year') as HTMLInputElement | null;
     const timeSelect = document.getElementById('hero-birth-time') as HTMLSelectElement | null;
     const formError = document.getElementById('hero-form-error');
     const revealBtn = document.getElementById('hero-reveal-btn') as HTMLButtonElement | null;
@@ -808,7 +824,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       !birthForm ||
       !monthSelect ||
       !daySelect ||
-      !yearSelect ||
+      !yearInput ||
       !timeSelect
     ) {
       return;
@@ -969,11 +985,11 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     function setSelectValues(ymd?: string, hm?: string) {
       if (ymd && /^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
         const [y, m, d] = ymd.split('-');
-        yearSelect!.value = y ?? '';
+        yearInput!.value = y ?? '';
         monthSelect!.value = m ?? '';
         daySelect!.value = d ?? '';
       } else {
-        yearSelect!.value = '';
+        yearInput!.value = '';
         monthSelect!.value = '';
         daySelect!.value = '';
       }
@@ -1047,17 +1063,28 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         primary === secondary
           ? `in pure ${primary} concentration`
           : `shaped by strong ${secondary}`;
+      const art = articleFor(chartName);
+
       if (headlineEl) {
-        const art = articleFor(chartName);
         headlineEl.innerHTML = isLive
-          ? `A child born at this exact second carries ${art} <span class="text-[#E7D8BE]">${chartName}</span> chart.`
+          ? 'Your five-element chart, distilled into a lockscreen.'
           : `Your birth moment carries ${art} <span class="text-[#E7D8BE]">${chartName}</span> chart.`;
+      }
+      if (liveLineEl) {
+        liveLineEl.hidden = !isLive;
+        if (isLive) {
+          liveLineEl.innerHTML = `A child born at this exact second carries ${art} <span class="text-[#E7D8BE]">${chartName}</span> chart.`;
+        }
       }
       if (subheadline) {
         subheadline.textContent = isLive
           ? `${chartName} — ${dmPrefix} Day Master, ${presenceDesc}. Enter your birth date below to reveal your personal elemental lockscreen.`
           : `${chartName} — ${dmPrefix} Day Master, ${presenceDesc}. Download your high-resolution 1290×2796 lockscreen below.`;
       }
+
+      const artworkAlt = `Abstract oil-and-ink lockscreen artwork in ${primary} and ${secondary} tones — ${chartName}`;
+      if (poster) poster.alt = artworkAlt;
+      if (canvasA) canvasA.setAttribute('aria-label', artworkAlt);
     }
 
     async function renderWallpaperSmooth(opts: ElementWallpaperOptions, showBusy = false) {
@@ -1131,7 +1158,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     // plus automatic Live Moment BaZi refresh when crossing midnight (23:59 -> 00:00) or a 2-hour Shichen boundary.
     function syncTickingClock(now: Date = new Date()) {
       if (mode === 'live' && badgeText) {
-        badgeText.textContent = `LIVE · ${MONTHS_UPPER[now.getMonth()]} ${p2(now.getDate())} · ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
+        badgeText.textContent = `LIVE · ${MONTHS_UPPER[now.getMonth()]} ${p2(now.getDate())} · ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())} · Right now: ${liveState.chartName}`;
       }
       if (lockscreenDateEl) {
         lockscreenDateEl.textContent = EN_US_LOCKSCREEN_DATE.format(now);
@@ -1450,25 +1477,47 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       showToast(`Line ${next.index + 1} of ${next.total}`);
     });
 
+    // Close late-night tooltip popover on Escape or outside click
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lateNightDetails?.open) {
+        lateNightDetails.open = false;
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (lateNightDetails?.open && !lateNightDetails.contains(e.target as Node)) {
+        lateNightDetails.open = false;
+      }
+    });
+
     birthForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const yStr = yearSelect.value.trim();
+      const yStr = yearInput.value.trim();
       const mStr = monthSelect.value.trim();
       const dStr = daySelect.value.trim();
 
-      if (!mStr || !dStr || !yStr) {
+      if (!mStr || !dStr) {
         if (formError) {
-          formError.textContent = 'Please choose your birth month, day, and year.';
+          formError.textContent = 'Please choose your birth month, day, and 4-digit year.';
           formError.hidden = false;
         }
-        (!mStr ? monthSelect : !dStr ? daySelect : yearSelect).focus();
+        (!mStr ? monthSelect : daySelect).focus();
         return;
       }
 
-      const year = Number(yStr);
+      const yearCheck = validateBirthYear(yStr, new Date().getFullYear());
+      if (!yearCheck.valid || !yearCheck.year) {
+        if (formError) {
+          formError.textContent = yearCheck.error || 'Enter a valid 4-digit birth year.';
+          formError.hidden = false;
+        }
+        yearInput.focus();
+        return;
+      }
+
+      const year = yearCheck.year;
       const month = Number(mStr);
       const day = Number(dStr);
-      if (!isValidCalendarDate(year, month, day)) {
+      if (!isValidGregorianDate(year, month, day)) {
         if (formError) {
           formError.textContent = 'That calendar date does not exist — please adjust the day.';
           formError.hidden = false;
@@ -1477,13 +1526,13 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         return;
       }
 
-      const rawDate = `${yStr}-${mStr}-${dStr}`;
+      const rawDate = `${String(year)}-${mStr}-${dStr}`;
       if (rawDate < '1900-01-01' || rawDate > todayYmd) {
         if (formError) {
           formError.textContent = 'Choose a date between Jan 1, 1900 and today.';
           formError.hidden = false;
         }
-        yearSelect.focus();
+        yearInput.focus();
         return;
       }
 
@@ -1682,6 +1731,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
           water: Math.round(activeArtwork.ratios.Water || 0),
         },
         visitorTimezone,
+        sourceForm: 'hero_reading' as const,
         source: 'hero-reading',
         companyUrl: honeypot,
       };

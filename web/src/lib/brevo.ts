@@ -1,31 +1,22 @@
-import type { FiveElement } from '../utils/baziCalculator.js';
 import {
   buildElementalReadingEmail,
-  formatElementBreakdown,
   type ReadingEmailData,
 } from './readingEmailTemplate.js';
+import {
+  buildBrevoContactAttributes,
+  resolveSourceForm,
+  shouldSendTransactionalReading,
+  type BrevoSegmentationPayload,
+  type SourceForm,
+} from './brevoSegmentation.js';
 
-export interface BrevoChartPayload {
-  email: string;
-  birthDate?: string;
-  birthTime?: string;
-  archetypeName?: string;
-  chartSlug?: string;
-  wallpaperSlug?: string;
-  primaryElement?: FiveElement;
-  secondaryElement?: FiveElement;
-  missingElement?: FiveElement;
-  dayMasterStem?: string;
-  dayMasterPolarity?: 'Yang' | 'Yin';
-  elementPercentages?: {
-    wood: number;
-    fire: number;
-    earth: number;
-    metal: number;
-    water: number;
-  };
-  visitorTimezone?: string;
-}
+export type { SourceForm };
+export type BrevoChartPayload = BrevoSegmentationPayload;
+export {
+  buildBrevoContactAttributes,
+  resolveSourceForm,
+  shouldSendTransactionalReading,
+};
 
 export interface BrevoPipelineResult {
   ok: boolean;
@@ -83,18 +74,8 @@ export async function upsertBrevoContactAndSendReading(
     Accept: 'application/json',
   };
 
-  // Build 8 structured custom contact attributes (omit empty strings cleanly)
-  const attributes: Record<string, string> = {};
-  if (payload.archetypeName) attributes.ARCHETYPE = payload.archetypeName;
-  if (payload.primaryElement) attributes.PRIMARY_ELEMENT = payload.primaryElement;
-  if (payload.secondaryElement) attributes.SECONDARY_ELEMENT = payload.secondaryElement;
-  if (payload.missingElement) attributes.MISSING_ELEMENT = payload.missingElement;
-  if (payload.wallpaperSlug) attributes.WALLPAPER_SLUG = payload.wallpaperSlug;
-  if (payload.birthDate) attributes.BIRTH_DATE = payload.birthDate;
-  if (payload.visitorTimezone) attributes.TIMEZONE = payload.visitorTimezone;
-  if (payload.elementPercentages) {
-    attributes.ELEMENT_BREAKDOWN = formatElementBreakdown(payload.elementPercentages);
-  }
+  const sourceForm = resolveSourceForm(payload);
+  const attributes = buildBrevoContactAttributes(payload);
 
   // Step 1: Upsert contact into Brevo list
   const upsertRes = await fetch('https://api.brevo.com/v3/contacts', {
@@ -118,23 +99,19 @@ export async function upsertBrevoContactAndSendReading(
     };
   }
 
-  // Step 2: Send Instant Email 0 transactional reading when chart details are supplied
-  const hasFullChart = Boolean(
-    payload.archetypeName &&
-      payload.primaryElement &&
-      payload.secondaryElement &&
-      payload.missingElement &&
-      payload.elementPercentages
-  );
-
-  if (!hasFullChart) {
+  // Step 2: Send Instant Email 0 transactional reading ONLY for `hero_reading` submissions
+  if (!shouldSendTransactionalReading(payload)) {
+    const confirmMessage =
+      sourceForm === 'objects_waitlist'
+        ? `You're on the 2027 Objects waitlist with ${payload.email}. We'll write before the first drop.`
+        : `You're subscribed to the Solar Term Letter with ${payload.email}. Watch for the next seasonal note.`;
     return {
       ok: true,
       status: 'subscribed',
       contactUpserted: true,
       contactHttpStatus: upsertRes.status,
       emailSent: false,
-      message: `You're subscribed with ${payload.email}. Watch for the next seasonal note.`,
+      message: confirmMessage,
     };
   }
 

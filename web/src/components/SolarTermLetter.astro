@@ -46,20 +46,13 @@ const ssrHeading = `${ssrTerm.en} (${ssrTerm.zh}) is coming.`;
 
     <div
       data-solar-letter-root
-      data-source="solar-term-letter"
       data-endpoint={SITE.waitlistEndpoint || '/api/subscribe'}
       class="mx-auto mt-8 max-w-md text-left"
     >
-      <p
-        data-source-note
-        hidden
-        class="mb-2.5 text-center font-mono text-[10.5px] tracking-[0.1em] text-[#575A60] uppercase"
-      ></p>
-
-      <form data-letter-form novalidate class="space-y-3">
-        <!-- Honeypot field (hidden visually & from assistive tech; silently traps automated bots) -->
-        <div class="sr-only" aria-hidden="true">
-          <label for="solar-letter-company">Leave this field empty</label>
+      <form data-letter-form data-clarity-mask="true" novalidate class="space-y-3">
+        <!-- Honeypot field (hidden visually, from assistive tech & search snippets) -->
+        <div class="sr-only" aria-hidden="true" data-nosnippet>
+          <label for="solar-letter-company">Website</label>
           <input
             id="solar-letter-company"
             data-letter-honeypot
@@ -77,6 +70,7 @@ const ssrHeading = `${ssrTerm.en} (${ssrTerm.zh}) is coming.`;
             data-letter-email
             type="email"
             autocomplete="email"
+            data-clarity-mask="true"
             placeholder="you@domain.com"
             required
             class="h-11 w-full flex-1 border border-[#CFC8B9] bg-[#FAF8F3] px-4 text-sm text-[#1F2125] placeholder:text-[#76787E] focus:border-[#24262B] focus:bg-white focus:outline-2 focus:outline-offset-2 focus:outline-[#24262B]"
@@ -124,24 +118,130 @@ const ssrHeading = `${ssrTerm.en} (${ssrTerm.zh}) is coming.`;
   </div>
 </section>
 
-<!-- B7: Objects Slim Banner (zero price, zero product image, scrolls cleanly to B6 with objects-waitlist source) -->
+<!-- B7: Standalone Objects Waitlist (Decoupled from #solar-letter with optional object-interest checkboxes) -->
 <section
   id="objects-banner"
-  aria-label="Objects waitlist announcement"
-  class="border-t border-[#E4DDD0] bg-[#FAF8F3] py-5"
+  aria-labelledby="objects-waitlist-heading"
+  class="border-t border-[#E4DDD0] bg-[#FAF8F3] py-16 md:py-20"
+  style="content-visibility: auto; contain-intrinsic-size: auto 360px;"
 >
-  <div class="mx-auto max-w-6xl px-5 text-center md:px-8">
-    <a
-      href="#solar-letter"
-      data-objects-waitlist-trigger
-      class="inline-flex flex-wrap items-center justify-center gap-x-2 font-mono text-[11px] tracking-[0.14em] text-[#24262B] uppercase transition hover:text-[#9E392B] focus:outline-2 focus:outline-offset-4 focus:outline-[#24262B]"
+  <div class="mx-auto max-w-2xl px-5 text-center md:px-8">
+    <p class="font-mono text-[10.5px] tracking-[0.18em] text-[#B76E79] uppercase">
+      Objects · First drop in 2027
+    </p>
+    <h2
+      id="objects-waitlist-heading"
+      class="mt-2.5 font-serif text-2xl font-normal leading-tight text-[#2C2C2C] sm:text-3xl"
+      style="text-wrap: balance;"
     >
-      <span>Objects · First drop in 2027 · Join the waitlist →</span>
-    </a>
+      Minimalist everyday objects, shaped by the Five Elements.
+    </h2>
+    <p class="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#575A60]">
+      Small-batch tactile editions launching in 2027. Join the objects waitlist for early studio previews.
+    </p>
+
+    <div
+      id="objects-waitlist-root"
+      data-objects-waitlist-root
+      data-endpoint={SITE.waitlistEndpoint || '/api/subscribe'}
+      class="mx-auto mt-7 max-w-md text-left"
+    >
+      <form data-objects-form data-clarity-mask="true" novalidate class="space-y-3.5">
+        <div class="sr-only" aria-hidden="true" data-nosnippet>
+          <label for="objects-waitlist-company">Website</label>
+          <input
+            id="objects-waitlist-company"
+            data-objects-honeypot
+            type="text"
+            name="companyUrl"
+            tabindex="-1"
+            autocomplete="off"
+          />
+        </div>
+
+        <fieldset>
+          <legend class="mb-2 font-mono text-[10px] tracking-[0.12em] text-[#676A70] uppercase">
+            Interested in <span class="text-[#8C8E94]">(optional)</span>
+          </legend>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {[
+              { value: 'beaded bracelets', label: 'Beaded bracelets' },
+              { value: 'phone lanyards', label: 'Phone lanyards' },
+              { value: 'home objects & vessels', label: 'Home objects & vessels' },
+              { value: 'e-ink talisman', label: 'E-ink talisman' },
+            ].map((item) => (
+              <label class="flex cursor-pointer items-center gap-2 border border-[#E0D9CC] bg-[#F9F7F4] px-3 py-2 text-xs text-[#2C2C2C] transition hover:border-[#2C2C2C]">
+                <input
+                  type="checkbox"
+                  name="interestObjects"
+                  value={item.value}
+                  data-objects-interest
+                  class="h-3.5 w-3.5 shrink-0 cursor-pointer accent-[#2C2C2C]"
+                />
+                <span>{item.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div class="flex flex-col gap-2.5 sm:flex-row">
+          <label for="objects-waitlist-email" class="sr-only">Email address</label>
+          <input
+            id="objects-waitlist-email"
+            data-objects-email
+            type="email"
+            autocomplete="email"
+            data-clarity-mask="true"
+            placeholder="you@domain.com"
+            required
+            class="h-11 w-full flex-1 border border-[#CFC8B9] bg-white px-4 text-sm text-[#1F2125] placeholder:text-[#76787E] focus:border-[#24262B] focus:outline-2 focus:outline-offset-2 focus:outline-[#24262B]"
+          />
+          <button
+            type="submit"
+            data-objects-btn
+            class="h-11 shrink-0 cursor-pointer border border-[#2C2C2C] bg-[#2C2C2C] px-5 font-mono text-[11px] font-medium tracking-[0.13em] text-[#F9F7F4] uppercase transition hover:border-[#B76E79] hover:bg-[#B76E79] focus:outline-2 focus:outline-offset-2 focus:outline-[#2C2C2C] disabled:opacity-60"
+          >
+            Join waitlist
+          </button>
+        </div>
+
+        <label class="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#575A60]">
+          <input
+            id="objects-waitlist-consent"
+            data-objects-consent
+            type="checkbox"
+            required
+            class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#2C2C2C]"
+          />
+          <span>
+            Notify me when the 2027 objects drop opens. Unsubscribe anytime ·{' '}
+            <a href="/privacy" class="underline underline-offset-2 hover:text-[#24262B]">
+              Privacy
+            </a>
+            .
+          </span>
+        </label>
+
+        <p data-objects-error role="alert" hidden class="font-mono text-xs text-[#9E392B]"></p>
+      </form>
+
+      <div
+        data-objects-success
+        role="status"
+        aria-live="polite"
+        hidden
+        class="flex items-center gap-3 border border-[#3D6B4F]/40 bg-[#EDF3EE] px-4 py-3.5 text-sm text-[#264733]"
+      >
+        <span aria-hidden="true">✓</span>
+        <span data-objects-success-text></span>
+      </div>
+    </div>
   </div>
 </section>
 
 <script>
+  import { trackEvent } from '@/lib/analytics';
+
   const CONSENT_TEXT_VERSION = '2026-12-v1';
 
   // Compute visitor-local solar term day count after idle so zero startup TBT & zero CLS
@@ -165,83 +265,72 @@ const ssrHeading = `${ssrTerm.en} (${ssrTerm.zh}) is coming.`;
     }
   }
 
-  const root = document.querySelector<HTMLElement>('[data-solar-letter-root]');
-  const form = root?.querySelector<HTMLFormElement>('[data-letter-form]');
-  const emailInput = root?.querySelector<HTMLInputElement>('[data-letter-email]');
-  const consentInput = root?.querySelector<HTMLInputElement>('[data-letter-consent]');
-  const honeypotInput = root?.querySelector<HTMLInputElement>('[data-letter-honeypot]');
-  const submitBtn = root?.querySelector<HTMLButtonElement>('[data-letter-btn]');
-  const errorEl = root?.querySelector<HTMLElement>('[data-letter-error]');
-  const successEl = root?.querySelector<HTMLElement>('[data-letter-success]');
-  const successText = root?.querySelector<HTMLElement>('[data-letter-success-text]');
-  const sourceNote = root?.querySelector<HTMLElement>('[data-source-note]');
-
-  function showError(msg: string) {
-    if (!errorEl) return;
-    errorEl.textContent = msg;
-    errorEl.hidden = false;
+  function getVisitorTimezone(): string {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    } catch {
+      return 'UTC';
+    }
   }
 
-  function clearError() {
-    if (!errorEl) return;
-    errorEl.textContent = '';
-    errorEl.hidden = true;
-  }
+  // 1) Solar Term Letter form (`sourceForm: 'solar_letter'`)
+  const letterRoot = document.querySelector<HTMLElement>('[data-solar-letter-root]');
+  const letterForm = letterRoot?.querySelector<HTMLFormElement>('[data-letter-form]');
+  const letterEmail = letterRoot?.querySelector<HTMLInputElement>('[data-letter-email]');
+  const letterConsent = letterRoot?.querySelector<HTMLInputElement>('[data-letter-consent]');
+  const letterHoneypot = letterRoot?.querySelector<HTMLInputElement>('[data-letter-honeypot]');
+  const letterBtn = letterRoot?.querySelector<HTMLButtonElement>('[data-letter-btn]');
+  const letterError = letterRoot?.querySelector<HTMLElement>('[data-letter-error]');
+  const letterSuccess = letterRoot?.querySelector<HTMLElement>('[data-letter-success]');
+  const letterSuccessText = letterRoot?.querySelector<HTMLElement>('[data-letter-success-text]');
 
-  // B7 slim banner trigger -> smoothly scroll to B6 & tag source as objects-waitlist
-  document.querySelectorAll<HTMLElement>('[data-objects-waitlist-trigger]').forEach((trigger) => {
-    trigger.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (root) {
-        root.dataset.source = 'objects-waitlist';
-      }
-      if (sourceNote) {
-        sourceNote.textContent = 'Objects 2027 waitlist · Seasonal notes included';
-        sourceNote.hidden = false;
-      }
-      const section = document.getElementById('solar-letter');
-      section?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      window.setTimeout(() => emailInput?.focus(), 380);
-    });
-  });
+  const showLetterError = (msg: string) => {
+    if (!letterError) return;
+    letterError.textContent = msg;
+    letterError.hidden = false;
+  };
+  const clearLetterError = () => {
+    if (!letterError) return;
+    letterError.textContent = '';
+    letterError.hidden = true;
+  };
 
-  emailInput?.addEventListener('input', clearError);
-  consentInput?.addEventListener('change', clearError);
+  letterEmail?.addEventListener('input', clearLetterError);
+  letterConsent?.addEventListener('change', clearLetterError);
 
-  form?.addEventListener('submit', async (e) => {
+  letterForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!root || !emailInput || !consentInput || !submitBtn) return;
+    if (!letterRoot || !letterEmail || !letterConsent || !letterBtn) return;
 
-    const email = emailInput.value.trim();
+    const email = letterEmail.value.trim();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      showError('Please enter a valid email address.');
-      emailInput.focus();
+      showLetterError('Please enter a valid email address.');
+      letterEmail.focus();
+      return;
+    }
+    if (!letterConsent.checked) {
+      showLetterError('Please check the consent box before joining.');
+      letterConsent.focus();
       return;
     }
 
-    if (!consentInput.checked) {
-      showError('Please check the consent box before joining.');
-      consentInput.focus();
-      return;
-    }
+    clearLetterError();
+    letterBtn.disabled = true;
+    const prevLabel = letterBtn.textContent || 'Join the letter';
+    letterBtn.textContent = 'Saving...';
 
-    clearError();
-    submitBtn.disabled = true;
-    const prevLabel = submitBtn.textContent || 'Join the letter';
-    submitBtn.textContent = 'Saving...';
-
-    const source = root.dataset.source || 'solar-term-letter';
     const payload = {
       email,
-      source,
+      sourceForm: 'solar_letter' as const,
+      visitorTimezone: getVisitorTimezone(),
       consentGiven: true,
       consentTimestamp: new Date().toISOString(),
       consentTextVersion: CONSENT_TEXT_VERSION,
-      companyUrl: honeypotInput?.value || '',
+      companyUrl: letterHoneypot?.value || '',
     };
 
     try {
-      const endpoint = root.dataset.endpoint || '/api/subscribe';
+      const endpoint = letterRoot.dataset.endpoint || '/api/subscribe';
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -256,25 +345,118 @@ const ssrHeading = `${ssrTerm.en} (${ssrTerm.zh}) is coming.`;
         throw new Error(data.error || 'Unable to save right now. Please try again shortly.');
       }
 
-      form.hidden = true;
-      if (successText) {
-        successText.textContent =
-          data.message ||
-          (source === 'objects-waitlist'
-            ? 'Check your inbox to confirm your spot on the 2027 Objects waitlist.'
-            : 'Check your inbox to confirm your Solar Term Letter subscription.');
+      trackEvent('newsletter_subscribed', { source_form: 'solar_letter' });
+
+      letterForm.hidden = true;
+      if (letterSuccessText) {
+        letterSuccessText.textContent =
+          data.message || `You're subscribed to the Solar Term Letter with ${email}. Watch for the next seasonal note.`;
       }
-      if (successEl) {
-        successEl.hidden = false;
-      }
+      if (letterSuccess) letterSuccess.hidden = false;
     } catch (err) {
-      showError(
+      showLetterError(
         err instanceof Error && err.message
           ? err.message
           : 'Unable to save right now. Please try again shortly.'
       );
-      submitBtn.disabled = false;
-      submitBtn.textContent = prevLabel;
+      letterBtn.disabled = false;
+      letterBtn.textContent = prevLabel;
+    }
+  });
+
+  // 2) Standalone Objects Waitlist form (`sourceForm: 'objects_waitlist'`)
+  const objectsRoot = document.querySelector<HTMLElement>('[data-objects-waitlist-root]');
+  const objectsForm = objectsRoot?.querySelector<HTMLFormElement>('[data-objects-form]');
+  const objectsEmail = objectsRoot?.querySelector<HTMLInputElement>('[data-objects-email]');
+  const objectsConsent = objectsRoot?.querySelector<HTMLInputElement>('[data-objects-consent]');
+  const objectsHoneypot = objectsRoot?.querySelector<HTMLInputElement>('[data-objects-honeypot]');
+  const objectsBtn = objectsRoot?.querySelector<HTMLButtonElement>('[data-objects-btn]');
+  const objectsError = objectsRoot?.querySelector<HTMLElement>('[data-objects-error]');
+  const objectsSuccess = objectsRoot?.querySelector<HTMLElement>('[data-objects-success]');
+  const objectsSuccessText = objectsRoot?.querySelector<HTMLElement>('[data-objects-success-text]');
+
+  const showObjectsError = (msg: string) => {
+    if (!objectsError) return;
+    objectsError.textContent = msg;
+    objectsError.hidden = false;
+  };
+  const clearObjectsError = () => {
+    if (!objectsError) return;
+    objectsError.textContent = '';
+    objectsError.hidden = true;
+  };
+
+  objectsEmail?.addEventListener('input', clearObjectsError);
+  objectsConsent?.addEventListener('change', clearObjectsError);
+
+  objectsForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!objectsRoot || !objectsEmail || !objectsConsent || !objectsBtn) return;
+
+    const email = objectsEmail.value.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showObjectsError('Please enter a valid email address.');
+      objectsEmail.focus();
+      return;
+    }
+    if (!objectsConsent.checked) {
+      showObjectsError('Please check the consent box before joining.');
+      objectsConsent.focus();
+      return;
+    }
+
+    const interestObjects = Array.from(
+      objectsForm.querySelectorAll<HTMLInputElement>('[data-objects-interest]:checked')
+    ).map((el) => el.value);
+
+    clearObjectsError();
+    objectsBtn.disabled = true;
+    const prevLabel = objectsBtn.textContent || 'Join waitlist';
+    objectsBtn.textContent = 'Saving...';
+
+    const payload = {
+      email,
+      sourceForm: 'objects_waitlist' as const,
+      interestObjects,
+      visitorTimezone: getVisitorTimezone(),
+      consentGiven: true,
+      consentTimestamp: new Date().toISOString(),
+      consentTextVersion: CONSENT_TEXT_VERSION,
+      companyUrl: objectsHoneypot?.value || '',
+    };
+
+    try {
+      const endpoint = objectsRoot.dataset.endpoint || '/api/subscribe';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Unable to save right now. Please try again shortly.');
+      }
+
+      trackEvent('waitlist_joined', { source_form: 'objects_waitlist' });
+
+      objectsForm.hidden = true;
+      if (objectsSuccessText) {
+        objectsSuccessText.textContent =
+          data.message || `You're on the 2027 Objects waitlist with ${email}. We'll write before the first drop.`;
+      }
+      if (objectsSuccess) objectsSuccess.hidden = false;
+    } catch (err) {
+      showObjectsError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to save right now. Please try again shortly.'
+      );
+      objectsBtn.disabled = false;
+      objectsBtn.textContent = prevLabel;
     }
   });
 </script>
