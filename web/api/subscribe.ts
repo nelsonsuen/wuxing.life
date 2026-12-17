@@ -1,33 +1,24 @@
-import {
-  subscribe,
-  CONSENT_TEXT_VERSION,
-  type SubscriptionSource,
-} from '../src/lib/emailProvider.js';
+import { upsertBrevoContactAndSendReading } from '../src/lib/brevo.js';
+import type { FiveElement } from '../src/utils/baziCalculator.js';
 
 /**
- * Vercel Serverless Function: POST /api/subscribe
+ * Vercel Serverless Function: POST /api/subscribe (v6.1 Brevo v3 REST Pipeline)
  *
  * Defenses built in:
- *   1. Honeypot field (`companyUrl`) — silently discards bot submissions without revealing rejection.
- *   2. Per-IP sliding-window rate limiting (5 requests / 10 minutes / IP) returning 429 + Retry-After.
- *   3. Strict consent gate (`consentGiven === true`, `consentTimestamp`, `consentTextVersion`).
- *   4. Pluggable server-side email adapter (API keys live strictly in Vercel env vars / .env.local).
+ *   1. Honeypot field (`companyUrl`) — silently discards bot submissions with 200 OK.
+ *   2. Per-IP sliding-window rate limiting (6 requests / 10 minutes / IP) returning 429 + Retry-After.
+ *   3. Strict input validation & sanitization (email, optional birthDate/time, 5-element breakdown, timezone).
+ *   4. Missing-env guardrail — returns clean 503 JSON if BREVO_API_KEY / BREVO_LIST_ID are unset.
  */
 
-const ALLOWED_SOURCES = new Set<SubscriptionSource>([
-  'solar-term-letter',
-  'objects-waitlist',
-  'hero-reading',
-  'philosophy-page',
-  'calculator-page',
-]);
-
+const VALID_ELEMENTS = new Set<FiveElement>(['Wood', 'Fire', 'Earth', 'Metal', 'Water']);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^\d{2}:\d{2}$/;
+const SLUG_RE = /^[a-z0-9-]{1,64}$/;
 
-// Sliding-window in-memory IP limiter (protects warm function instances at zero cost;
-// complement with Vercel WAF Rate Limit rule in dashboard when traffic scales)
 const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX_REQUESTS = 5;
+const RATE_MAX_REQUESTS = 6;
 const ipHits = new Map<string, number[]>();
 
 function isRateLimited(ip: string): { limited: boolean; retryAfterSec: number } {
@@ -41,7 +32,6 @@ function isRateLimited(ip: string): { limited: boolean; retryAfterSec: number } 
   }
   prev.push(now);
   ipHits.set(ip, prev);
-  // Prevent unbounded growth on long-lived warm lambdas
   if (ipHits.size > 2000) {
     for (const [key, list] of ipHits) {
       if (!list.some((ts) => now - ts < RATE_WINDOW_MS)) ipHits.delete(key);
@@ -57,6 +47,19 @@ function getClientIp(req: { headers?: Record<string, string | string[] | undefin
   const realIp = req.headers?.['x-real-ip'];
   if (typeof realIp === 'string' && realIp.trim()) return realIp.trim();
   return 'unknown';
+}
+
+function parseElement(val: unknown): FiveElement | undefined {
+  if (typeof val !== 'string') return undefined;
+  const trimmed = val.trim();
+  const normalized = (trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase()) as FiveElement;
+  return VALID_ELEMENTS.has(normalized) ? normalized : undefined;
+}
+
+function clampPct(val: unknown): number {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(100, Math.round(n)));
 }
 
 interface VercelReq {
@@ -79,7 +82,6 @@ export default async function handler(req: VercelReq, res: VercelRes) {
     return res.status(405).json({ ok: false, error: 'Method not allowed.' });
   }
 
-  // 1. Parse JSON body safely
   let body: Record<string, unknown> = {};
   try {
     body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body ?? {});
@@ -87,17 +89,17 @@ export default async function handler(req: VercelReq, res: VercelRes) {
     return res.status(400).json({ ok: false, error: 'Invalid JSON payload.' });
   }
 
-  // 2. Honeypot trap (bots often fill hidden company/website inputs) -> silent 200 discard
+  // 1. Hidden honeypot check -> silent 200 discard for bots
   const honeypot = typeof body.companyUrl === 'string' ? body.companyUrl.trim() : '';
   if (honeypot.length > 0) {
     return res.status(200).json({
       ok: true,
-      status: 'pending_confirmation',
-      message: 'Please check your inbox to confirm your subscription.',
+      status: 'sent',
+      message: 'Your reading is on its way. Check your inbox.',
     });
   }
 
-  // 3. Per-IP rate limit
+  // 2. Per-IP sliding-window rate limit
   const ip = getClientIp(req);
   const { limited, retryAfterSec } = isRateLimited(ip);
   if (limited) {
@@ -108,42 +110,77 @@ export default async function handler(req: VercelReq, res: VercelRes) {
     });
   }
 
-  // 4. Validate email, source, and explicit consent
+  // 3. Validate email
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
     return res.status(400).json({ ok: false, error: 'Please enter a valid email address.' });
   }
 
-  if (body.consentGiven !== true) {
-    return res.status(400).json({
-      ok: false,
-      error: 'Explicit email consent is required before subscribing.',
-    });
+  // 4. Parse optional structured chart payload
+  const birthDate =
+    typeof body.birthDate === 'string' && DATE_RE.test(body.birthDate.trim())
+      ? body.birthDate.trim()
+      : undefined;
+  const birthTime =
+    typeof body.birthTime === 'string' && TIME_RE.test(body.birthTime.trim())
+      ? body.birthTime.trim()
+      : undefined;
+  const archetypeName =
+    typeof body.archetypeName === 'string' && body.archetypeName.trim()
+      ? body.archetypeName.trim().slice(0, 64)
+      : undefined;
+  const chartSlug =
+    typeof body.chartSlug === 'string' && SLUG_RE.test(body.chartSlug.trim().toLowerCase())
+      ? body.chartSlug.trim().toLowerCase()
+      : undefined;
+  const wallpaperSlug =
+    typeof body.wallpaperSlug === 'string' && SLUG_RE.test(body.wallpaperSlug.trim().toLowerCase())
+      ? body.wallpaperSlug.trim().toLowerCase()
+      : undefined;
+
+  const primaryElement = parseElement(body.primaryElement ?? body.dominantElement);
+  const secondaryElement = parseElement(body.secondaryElement);
+  const missingElement = parseElement(body.missingElement ?? body.lowestElement);
+
+  let elementPercentages:
+    | { wood: number; fire: number; earth: number; metal: number; water: number }
+    | undefined;
+  if (body.elementPercentages && typeof body.elementPercentages === 'object') {
+    const ep = body.elementPercentages as Record<string, unknown>;
+    elementPercentages = {
+      wood: clampPct(ep.wood ?? ep.Wood),
+      fire: clampPct(ep.fire ?? ep.Fire),
+      earth: clampPct(ep.earth ?? ep.Earth),
+      metal: clampPct(ep.metal ?? ep.Metal),
+      water: clampPct(ep.water ?? ep.Water),
+    };
   }
 
-  const rawSource = typeof body.source === 'string' ? body.source : 'solar-term-letter';
-  const source: SubscriptionSource = ALLOWED_SOURCES.has(rawSource as SubscriptionSource)
-    ? (rawSource as SubscriptionSource)
-    : 'solar-term-letter';
+  const visitorTimezone =
+    typeof body.visitorTimezone === 'string' && body.visitorTimezone.trim()
+      ? body.visitorTimezone.trim().slice(0, 64)
+      : undefined;
 
-  const consentTimestamp =
-    typeof body.consentTimestamp === 'string' && !Number.isNaN(Date.parse(body.consentTimestamp))
-      ? new Date(body.consentTimestamp).toISOString()
-      : new Date().toISOString();
-
-  const consentTextVersion =
-    typeof body.consentTextVersion === 'string' && body.consentTextVersion.trim()
-      ? body.consentTextVersion.trim().slice(0, 32)
-      : CONSENT_TEXT_VERSION;
-
-  // 5. Dispatch through pluggable email provider adapter
+  // 5. Execute Brevo v3 contact upsert + instant Email 0 transactional reading
   try {
-    const result = await subscribe(email, source, consentTimestamp, consentTextVersion);
+    const result = await upsertBrevoContactAndSendReading({
+      email,
+      birthDate,
+      birthTime,
+      archetypeName,
+      chartSlug,
+      wallpaperSlug,
+      primaryElement,
+      secondaryElement,
+      missingElement,
+      elementPercentages,
+      visitorTimezone,
+    });
+
     if (!result.ok) {
       const code = result.status === 'misconfigured' ? 503 : 502;
       return res.status(code).json({
         ok: false,
-        provider: result.provider,
         status: result.status,
         error: result.message,
       });
@@ -151,17 +188,19 @@ export default async function handler(req: VercelReq, res: VercelRes) {
 
     return res.status(200).json({
       ok: true,
-      provider: result.provider,
+      provider: 'brevo',
       status: result.status,
-      source,
-      consentTimestamp,
-      consentTextVersion,
+      contactUpserted: result.contactUpserted,
+      contactHttpStatus: result.contactHttpStatus,
+      emailSent: result.emailSent,
+      emailHttpStatus: result.emailHttpStatus,
+      messageId: result.messageId,
       message: result.message,
     });
   } catch {
     return res.status(502).json({
       ok: false,
-      error: 'Unable to reach email service right now. Please try again shortly.',
+      error: 'Unable to reach our email service right now. Please try again shortly.',
     });
   }
 }

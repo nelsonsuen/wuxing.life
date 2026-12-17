@@ -129,7 +129,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         >
           <div class="flex min-w-0 items-center gap-2 font-mono text-[11px] tracking-[0.05em] text-[#EAE5DC] sm:text-[11.5px]">
             <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#E7D8BE]" aria-hidden="true"></span>
-            <span id="hero-birth-summary-text" class="truncate tabular-nums">Born Apr 12, 1992 · 9:00 AM</span>
+            <span id="hero-birth-summary-text" data-clarity-mask="true" class="truncate tabular-nums">Born Apr 12, 1992 · 9:00 AM</span>
           </div>
 
           <button
@@ -144,6 +144,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         <!-- Expanded 100% English Birth Input Card (zero native OS date/time locale leakage!) -->
         <form
           id="hero-birthday-form"
+          data-clarity-mask="true"
           class="rounded-xl border border-white/12 bg-white/[0.03] p-3 backdrop-blur-sm sm:p-5"
           novalidate
         >
@@ -161,6 +162,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
                   id="hero-birth-month"
                   name="birthMonth"
                   aria-label="Birth month"
+                  data-clarity-mask="true"
                   class="hero-select h-9.5 w-full appearance-none rounded-lg border border-white/18 bg-[#141414] pr-6 pl-2.5 font-mono text-[12px] text-[#F9F7F4] transition focus:border-white/70 focus:outline-none sm:h-11 sm:pr-7 sm:pl-3 sm:text-[13px] [color-scheme:dark]"
                 >
                   <option value="">Month</option>
@@ -196,6 +198,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
                   id="hero-birth-day"
                   name="birthDay"
                   aria-label="Birth day"
+                  data-clarity-mask="true"
                   class="hero-select h-9.5 w-full appearance-none rounded-lg border border-white/18 bg-[#141414] pr-5 pl-2 font-mono text-[12px] text-[#F9F7F4] transition focus:border-white/70 focus:outline-none sm:h-11 sm:pr-6 sm:pl-2.5 sm:text-[13px] [color-scheme:dark]"
                 >
                   <option value="">Day</option>
@@ -223,6 +226,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
                   id="hero-birth-year"
                   name="birthYear"
                   aria-label="Birth year"
+                  data-clarity-mask="true"
                   class="hero-select h-9.5 w-full appearance-none rounded-lg border border-white/18 bg-[#141414] pr-6 pl-2.5 font-mono text-[12px] text-[#F9F7F4] transition focus:border-white/70 focus:outline-none sm:h-11 sm:pr-7 sm:pl-3 sm:text-[13px] [color-scheme:dark]"
                 >
                   <option value="">Year</option>
@@ -250,6 +254,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
                   id="hero-birth-time"
                   name="birthTime"
                   aria-label="Birth time optional"
+                  data-clarity-mask="true"
                   class="hero-select h-9 w-full appearance-none rounded-lg border border-white/18 bg-[#141414] pr-6 pl-2.5 font-mono text-[11.5px] text-[#F9F7F4] transition focus:border-white/70 focus:outline-none sm:h-11 sm:pr-7 sm:pl-2.5 sm:text-[12.5px] [color-scheme:dark]"
                 >
                   <option value="">Optional</option>
@@ -498,7 +503,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       >
         <p id="hero-lead-hook" class="text-[13.5px] leading-relaxed text-[#E5DFD5]"></p>
 
-        <form id="hero-email-form" class="mt-3.5 space-y-2.5" novalidate>
+        <form id="hero-email-form" data-clarity-mask="true" class="mt-3.5 space-y-2.5" novalidate>
           <div class="sr-only" aria-hidden="true">
             <label for="hero-email-company">Leave this field empty</label>
             <input
@@ -516,15 +521,17 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
               id="hero-email-input"
               type="email"
               required
+              data-clarity-mask="true"
               placeholder="you@domain.com"
               class="h-10 min-w-0 flex-1 rounded-lg border border-white/18 bg-[#0D0D0D] px-3.5 text-[13.5px] text-[#F9F7F4] placeholder:text-[#7D786F] focus:border-white/60 focus:outline-none"
             />
             <!-- Muted warm-ivory editorial button so it never competes with primary Download Lockscreen -->
             <button
+              id="hero-email-submit-btn"
               type="submit"
-              class="h-10 shrink-0 cursor-pointer rounded-lg border border-[#E7D8BE]/45 bg-[#E7D8BE]/12 px-4 font-mono text-[11px] font-medium tracking-[0.09em] text-[#F5EDE0] uppercase transition hover:border-[#E7D8BE]/80 hover:bg-[#E7D8BE]/22 focus:outline-2 focus:outline-offset-2 focus:outline-white"
+              class="h-10 shrink-0 cursor-pointer rounded-lg border border-[#E7D8BE]/45 bg-[#E7D8BE]/12 px-4 font-mono text-[11px] font-medium tracking-[0.09em] text-[#F5EDE0] uppercase transition hover:border-[#E7D8BE]/80 hover:bg-[#E7D8BE]/22 focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-wait disabled:opacity-60"
             >
-              Send My Full Reading
+              <span id="hero-email-submit-label">Send My Full Reading</span>
             </button>
           </div>
 
@@ -600,7 +607,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     getWallpaperArchetypeBySlug,
   } from '@/data/wallpaperArchetypes';
   import { getArchetypeBySlug } from '@/utils/archetypes';
-  import { trackEvent } from '@/utils/analytics';
+  import { trackEvent } from '@/lib/analytics';
   import { SITE } from '@/config/site';
 
   const BAR_ORDER: FiveElement[] = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
@@ -648,6 +655,17 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
   function formatLockscreenClock(d: Date): string {
     const h12 = d.getHours() % 12 || 12;
     return `${h12}:${p2(d.getMinutes())}`;
+  }
+
+  /**
+   * Local Shichen + calendar date boundary key.
+   * Changes at EVERY 2-hour Shichen boundary (23:00, 01:00, 03:00, ..., 21:00)
+   * AND at local midnight (23:59 -> 00:00) so Live Moment refreshes automatically.
+   */
+  function getLocalShichenKey(d: Date): string {
+    const ymd = formatLocalYmd(d);
+    const shichenIdx = Math.floor(((d.getHours() + 1) % 24) / 2);
+    return `${ymd}|s${shichenIdx}`;
   }
 
   function articleFor(name: string): string {
@@ -718,6 +736,8 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     const leadHook = document.getElementById('hero-lead-hook');
     const emailForm = document.getElementById('hero-email-form') as HTMLFormElement | null;
     const emailInput = document.getElementById('hero-email-input') as HTMLInputElement | null;
+    const emailSubmitBtn = document.getElementById('hero-email-submit-btn') as HTMLButtonElement | null;
+    const emailSubmitLabel = document.getElementById('hero-email-submit-label');
     const emailStatus = document.getElementById('hero-email-status');
     const readingLink = document.getElementById('hero-reading-link') as HTMLAnchorElement | null;
 
@@ -754,6 +774,8 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     let activeBuffer: 'a' | 'b' = 'a';
     let renderToken = 0;
     let toastTimer: number | null = null;
+    let lastLiveShichenKey = '';
+    let liveBoundaryBusy = false;
 
     let liveState = {
       ratios: { ...DEFAULT_RATIOS },
@@ -923,9 +945,35 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       }
     }
 
-    // Live ticking clock for BOTH the status pill AND the client-side en-US iPhone Lockscreen overlay
-    function syncTickingClock() {
-      const now = new Date();
+    async function computeLiveSnapshotForDate(now: Date) {
+      const { calculateBaZiFiveElements } = await loadBazi();
+      const ymd = formatLocalYmd(now);
+      const hm = formatLocalHm(now);
+      const liveResult = calculateBaZiFiveElements({
+        birthDate: ymd,
+        birthTime: hm,
+        unknownTime: false,
+      });
+      const ranked = rankElements(liveResult.percentages);
+      const liveArch = getWallpaperArchetype(ranked.primary, ranked.secondary);
+      const shichenKey = getLocalShichenKey(now);
+
+      liveState = {
+        ratios: { ...liveResult.percentages },
+        chartName: liveArch.name,
+        chartSlug: liveArch.slug,
+        readingSlug: liveArch.readingSlug,
+        primary: ranked.primary,
+        secondary: ranked.secondary,
+        lowest: ranked.lowest,
+        seedKey: `live-${shichenKey}`,
+      };
+      lastLiveShichenKey = shichenKey;
+    }
+
+    // Live ticking clock for BOTH the status pill AND the client-side en-US iPhone Lockscreen overlay,
+    // plus automatic Live Moment BaZi refresh when crossing midnight (23:59 -> 00:00) or a 2-hour Shichen boundary.
+    function syncTickingClock(now: Date = new Date()) {
       if (mode === 'live' && badgeText) {
         badgeText.textContent = `LIVE · ${MONTHS_UPPER[now.getMonth()]} ${p2(now.getDate())} · ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
       }
@@ -939,11 +987,42 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         lockscreenClockWrap.classList.remove('opacity-0');
         lockscreenClockWrap.classList.add('opacity-100');
       }
+
+      // Detect midnight or 2-hour Shichen rollover in visitor local timezone
+      const currentKey = getLocalShichenKey(now);
+      if (lastLiveShichenKey && currentKey !== lastLiveShichenKey && !liveBoundaryBusy) {
+        liveBoundaryBusy = true;
+        void computeLiveSnapshotForDate(now)
+          .then(async () => {
+            if (mode === 'live') {
+              await applyLiveUi(false, now);
+            }
+          })
+          .catch(() => {
+            // Retain existing live state if transient error occurs
+          })
+          .finally(() => {
+            liveBoundaryBusy = false;
+          });
+      }
+    }
+
+    // Cleanly tear down any prior interval (prevents timer leaks on soft navigations / HMR)
+    const winRef = window as unknown as Record<string, unknown>;
+    if (typeof winRef.__WUXING_HERO_CLOCK_ID__ === 'number') {
+      window.clearInterval(winRef.__WUXING_HERO_CLOCK_ID__);
     }
     syncTickingClock();
-    window.setInterval(syncTickingClock, 1000);
+    const clockIntervalId = window.setInterval(() => syncTickingClock(), 1000);
+    winRef.__WUXING_HERO_CLOCK_ID__ = clockIntervalId;
+    const cleanupClock = () => {
+      window.clearInterval(clockIntervalId);
+      if (toastTimer) window.clearTimeout(toastTimer);
+    };
+    window.addEventListener('pagehide', cleanupClock, { once: true });
+    document.addEventListener('astro:before-swap', cleanupClock, { once: true });
 
-    async function applyLiveUi(showBusy = false) {
+    async function applyLiveUi(showBusy = false, referenceNow: Date = new Date()) {
       mode = 'live';
       whisperOffset = 0;
       heroSection!.dataset.heroState = 'live';
@@ -984,7 +1063,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         sharePath: `/?chart=${liveState.chartSlug}`,
       };
 
-      syncTickingClock();
+      syncTickingClock(referenceNow);
       await renderWallpaperSmooth(activeArtwork, showBusy);
     }
 
@@ -1078,27 +1157,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     void (async () => {
       try {
         const { calculateBaZiFiveElements } = await loadBazi();
-        const now = new Date();
-        const ymd = formatLocalYmd(now);
-        const hm = formatLocalHm(now);
-        const liveResult = calculateBaZiFiveElements({
-          birthDate: ymd,
-          birthTime: hm,
-          unknownTime: false,
-        });
-        const ranked = rankElements(liveResult.percentages);
-        const liveArch = getWallpaperArchetype(ranked.primary, ranked.secondary);
-
-        liveState = {
-          ratios: { ...liveResult.percentages },
-          chartName: liveArch.name,
-          chartSlug: liveArch.slug,
-          readingSlug: liveArch.readingSlug,
-          primary: ranked.primary,
-          secondary: ranked.secondary,
-          lowest: ranked.lowest,
-          seedKey: `live-${ymd}-${hm.slice(0, 2)}`,
-        };
+        await computeLiveSnapshotForDate(new Date());
 
         const sharedDate = urlParams.get('d');
         const sharedTime = urlParams.get('t') || undefined;
@@ -1138,8 +1197,18 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     })();
 
     editBirthBtn?.addEventListener('click', () => {
+      trackEvent('blueprint_edited', {
+        archetype_name: activeArtwork.chartName,
+      });
       setBirthFormCollapsed(false);
       monthSelect.focus();
+    });
+
+    readingLink?.addEventListener('click', () => {
+      trackEvent('archetype_guide_clicked', {
+        archetype_name: activeArtwork.chartName,
+        destination: `/reading/${activeArtwork.readingSlug}`,
+      });
     });
 
     cancelEditBtn?.addEventListener('click', () => {
@@ -1225,13 +1294,18 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
           unknownTime: !rawTime,
         });
 
-        trackEvent('birthday_submit', {
-          has_time: Boolean(rawTime),
-          dominant: bazi.dominantElement,
-          day_master: bazi.dayMaster.element,
+        await applyPersonalUi(bazi, rawDate, rawTime, true);
+
+        const wpSlug = `${activeArtwork.primary.toLowerCase()}-${activeArtwork.secondary.toLowerCase()}`;
+        trackEvent('blueprint_generated', {
+          archetype_name: activeArtwork.chartName,
+          wallpaper_slug: wpSlug,
+          primary_element: activeArtwork.primary,
+          secondary_element: activeArtwork.secondary,
+          missing_element: activeArtwork.lowest,
+          has_birth_time: Boolean(rawTime),
         });
 
-        await applyPersonalUi(bazi, rawDate, rawTime, true);
         showToast(`${activeArtwork.chartName} lockscreen ready.`);
       } catch {
         if (formError) {
@@ -1245,6 +1319,9 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     });
 
     resetLiveBtn?.addEventListener('click', () => {
+      trackEvent('reset_to_live', {
+        archetype_name: activeArtwork.chartName,
+      });
       setSelectValues();
       if (emailStatus) emailStatus.hidden = true;
       void applyLiveUi(true);
@@ -1258,6 +1335,8 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       if (downloadLabel) downloadLabel.textContent = 'Exporting...';
       setGenerating(true, 'Exporting 1290×2796...');
 
+      const wpSlug = `${activeArtwork.primary.toLowerCase()}-${activeArtwork.secondary.toLowerCase()}`;
+
       try {
         if (isIosDevice() && typeof navigator.share === 'function') {
           try {
@@ -1270,12 +1349,10 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
                   files: [file],
                   title: `${activeArtwork.chartName} Lockscreen — wuxing.life`,
                 });
-                trackEvent('wallpaper_download', {
-                  archetype: activeArtwork.chartSlug,
-                  dominant: activeArtwork.primary,
-                  paper_slip: false,
-                  method: 'ios_share_sheet',
+                trackEvent('wallpaper_downloaded', {
                   mode,
+                  archetype_name: activeArtwork.chartName,
+                  wallpaper_slug: wpSlug,
                 });
                 showToast('Tap "Save Image" to set as your lockscreen.');
                 return;
@@ -1287,12 +1364,10 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         }
 
         const { filename } = await downloadElementWallpaper(activeArtwork);
-        trackEvent('wallpaper_download', {
-          archetype: activeArtwork.chartSlug,
-          dominant: activeArtwork.primary,
-          paper_slip: false,
-          method: 'direct_download',
+        trackEvent('wallpaper_downloaded', {
           mode,
+          archetype_name: activeArtwork.chartName,
+          wallpaper_slug: wpSlug,
         });
         showToast(`Saved ${filename}`);
       } finally {
@@ -1316,11 +1391,21 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
             const file = new File([blob], filename, { type: 'image/png' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
               await navigator.share({ title: shareTitle, text: shareText, url: shareUrl, files: [file] });
+              trackEvent('totem_shared', {
+                mode,
+                archetype_name: activeArtwork.chartName,
+                share_method: 'native_share',
+              });
               showToast('Shared totem lockscreen.');
               return;
             }
           }
           await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+          trackEvent('totem_shared', {
+            mode,
+            archetype_name: activeArtwork.chartName,
+            share_method: 'native_share',
+          });
           showToast('Shared totem link.');
           return;
         }
@@ -1331,12 +1416,22 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       try {
         if (navigator.clipboard) {
           await navigator.clipboard.writeText(shareUrl);
+          trackEvent('totem_shared', {
+            mode,
+            archetype_name: activeArtwork.chartName,
+            share_method: 'copy_link',
+          });
           showToast('Shareable chart link copied.');
           return;
         }
       } catch {
         // Fallback below
       }
+      trackEvent('totem_shared', {
+        mode,
+        archetype_name: activeArtwork.chartName,
+        share_method: 'copy_link',
+      });
       showToast(`Share link: ${shareUrl}`);
     });
 
@@ -1354,18 +1449,38 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       }
 
       const honeypot = (document.getElementById('hero-email-company') as HTMLInputElement | null)?.value || '';
+      const wallpaperSlug = `${activeArtwork.primary.toLowerCase()}-${activeArtwork.secondary.toLowerCase()}`;
+      const visitorTimezone =
+        typeof Intl !== 'undefined'
+          ? Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+          : 'UTC';
+
       const payload = {
         email,
-        source: 'hero-reading-v6',
+        birthDate: activeArtwork.birthDate ?? undefined,
+        birthTime: activeArtwork.birthTime ?? undefined,
+        archetypeName: activeArtwork.chartName,
         chartSlug: activeArtwork.chartSlug,
-        dominantElement: activeArtwork.primary,
-        lowestElement: activeArtwork.lowest,
-        birthDate: activeArtwork.birthDate ?? '',
-        consentGiven: true,
-        consentTimestamp: new Date().toISOString(),
-        consentTextVersion: '2026-12-v2-explicit-submit',
+        wallpaperSlug,
+        primaryElement: activeArtwork.primary,
+        secondaryElement: activeArtwork.secondary,
+        missingElement: activeArtwork.lowest,
+        elementPercentages: {
+          wood: Math.round(activeArtwork.ratios.Wood || 0),
+          fire: Math.round(activeArtwork.ratios.Fire || 0),
+          earth: Math.round(activeArtwork.ratios.Earth || 0),
+          metal: Math.round(activeArtwork.ratios.Metal || 0),
+          water: Math.round(activeArtwork.ratios.Water || 0),
+        },
+        visitorTimezone,
+        source: 'hero-reading',
         companyUrl: honeypot,
       };
+
+      const prevBtnText = emailSubmitLabel?.textContent || 'Send My Full Reading';
+      if (emailSubmitBtn) emailSubmitBtn.disabled = true;
+      if (emailSubmitLabel) emailSubmitLabel.textContent = 'Sending...';
+      emailStatus.hidden = true;
 
       try {
         const endpoint = SITE.waitlistEndpoint || '/api/subscribe';
@@ -1380,27 +1495,38 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
           error?: string;
         };
         if (!res.ok || !data.ok) {
-          throw new Error(data.error || 'Request failed');
+          throw new Error(data.error || 'Unable to send your reading right now. Please try again.');
         }
 
-        trackEvent('email_subscribe', {
-          archetype: activeArtwork.chartSlug,
-          dominant: activeArtwork.primary,
-          consent_recorded: true,
+        trackEvent('reading_requested', {
+          archetype_name: activeArtwork.chartName,
+          primary_element: activeArtwork.primary,
+          missing_element: activeArtwork.lowest,
+          status: 'success',
         });
 
         emailInput.value = '';
         emailStatus.textContent =
-          data.message || 'Check your inbox to confirm your email and receive your full reading.';
+          data.message ||
+          `Your ${activeArtwork.chartName} reading is on its way to ${email}. Check your inbox.`;
         emailStatus.className = 'font-mono text-xs text-[#A4D8B4]';
         emailStatus.hidden = false;
       } catch (err) {
+        trackEvent('reading_requested', {
+          archetype_name: activeArtwork.chartName,
+          primary_element: activeArtwork.primary,
+          missing_element: activeArtwork.lowest,
+          status: 'error',
+        });
         emailStatus.textContent =
           err instanceof Error && err.message
             ? err.message
-            : 'Unable to save right now. Please try again shortly.';
+            : 'Unable to send your reading right now. Please try again shortly.';
         emailStatus.className = 'font-mono text-xs text-[#F2A08D]';
         emailStatus.hidden = false;
+      } finally {
+        if (emailSubmitBtn) emailSubmitBtn.disabled = false;
+        if (emailSubmitLabel) emailSubmitLabel.textContent = prevBtnText;
       }
     });
 
@@ -1410,9 +1536,25 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         mode,
         enableFortuneSlip: ENABLE_FORTUNE_SLIP,
         activeArtwork,
+        lastLiveShichenKey,
         lockscreenDate: lockscreenDateEl?.textContent ?? '',
         lockscreenTime: lockscreenTimeEl?.textContent ?? '',
       }),
+      simulateClockTickAt: async (isoOrMs: string | number) => {
+        const fakeDate = new Date(isoOrMs);
+        syncTickingClock(fakeDate);
+        // Wait for any triggered Shichen/midnight boundary refresh to settle
+        for (let i = 0; i < 30 && liveBoundaryBusy; i++) {
+          await new Promise((r) => setTimeout(r, 40));
+        }
+        return {
+          badge: badgeText?.textContent ?? '',
+          lockscreenDate: lockscreenDateEl?.textContent ?? '',
+          lockscreenTime: lockscreenTimeEl?.textContent ?? '',
+          chartName: activeArtwork.chartName,
+          lastLiveShichenKey,
+        };
+      },
       exportBlob: () => exportElementWallpaperBlob(activeArtwork),
       setPairPreview: async (primary: FiveElement, secondary: FiveElement) => {
         const mockRatios: ElementRatios = {

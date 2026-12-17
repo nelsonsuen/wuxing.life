@@ -1,0 +1,108 @@
+---
+// Minimal Dark-Gallery Cookie Consent Bar (GDPR / Consent Mode v2)
+// - Styled to match #111111 matte charcoal + warm ivory archival aesthetic
+// - Ultra-slim single-row pill pinned cleanly to the bottom edge so it NEVER overlaps
+//   or obscures the Mobile 390px Hero primary CTA
+// - Only shown when PUBLIC_GA_MEASUREMENT_ID or PUBLIC_CLARITY_PROJECT_ID is configured
+//   and no choice is stored yet in localStorage
+const gaId = (import.meta.env.PUBLIC_GA_MEASUREMENT_ID || '').trim();
+const clarityId = (import.meta.env.PUBLIC_CLARITY_PROJECT_ID || '').trim();
+const hasConsentTools = Boolean(gaId || clarityId);
+---
+
+{
+  hasConsentTools && (
+    <aside
+      id="wuxing-cookie-bar"
+      role="dialog"
+      aria-label="Cookie preferences"
+      hidden
+      class="fixed inset-x-3 bottom-2.5 z-50 mx-auto flex max-w-[390px] items-center justify-between gap-2.5 rounded-full border border-white/14 bg-[#111111]/94 px-3.5 py-2 text-[#F5F2EC] shadow-[0_12px_36px_rgba(0,0,0,0.55)] backdrop-blur-md transition-opacity duration-300 sm:right-5 sm:bottom-5 sm:left-auto sm:mx-0"
+    >
+      <p class="min-w-0 truncate text-[11px] leading-none text-[#D6D0C6]">
+        We use analytics cookies.{' '}
+        <a href="/privacy" class="text-[#F5F2EC] underline underline-offset-2 hover:text-white">
+          Privacy
+        </a>
+      </p>
+
+      <div class="flex shrink-0 items-center gap-1.5">
+        <button
+          id="wuxing-cookie-decline"
+          type="button"
+          class="cursor-pointer rounded-full px-2.5 py-1 font-mono text-[10px] tracking-[0.07em] text-[#A8A298] uppercase transition hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white"
+        >
+          Decline
+        </button>
+        <button
+          id="wuxing-cookie-accept"
+          type="button"
+          class="cursor-pointer rounded-full border border-[#E7D8BE]/55 bg-[#E7D8BE]/14 px-3 py-1 font-mono text-[10px] font-medium tracking-[0.08em] text-[#F9F7F4] uppercase transition hover:border-[#E7D8BE] hover:bg-[#E7D8BE]/25 focus:outline-2 focus:outline-offset-2 focus:outline-white"
+        >
+          Accept
+        </button>
+      </div>
+    </aside>
+  )
+}
+
+<script>
+  import {
+    getStoredConsent,
+    grantAnalyticsConsent,
+    declineAnalyticsConsent,
+    loadClarityIfConsented,
+    isAnalyticsEnabled,
+  } from '@/lib/analytics';
+
+  function initCookieConsentBar() {
+    const bar = document.getElementById('wuxing-cookie-bar');
+    if (!bar) return;
+
+    if (!isAnalyticsEnabled()) {
+      bar.hidden = true;
+      return;
+    }
+
+    const stored = getStoredConsent();
+    if (stored === 'granted') {
+      bar.hidden = true;
+      loadClarityIfConsented();
+      return;
+    }
+    if (stored === 'denied') {
+      bar.hidden = true;
+      return;
+    }
+
+    // No decision stored yet -> show slim unobtrusive bottom bar
+    bar.hidden = false;
+
+    const acceptBtn = document.getElementById('wuxing-cookie-accept');
+    const declineBtn = document.getElementById('wuxing-cookie-decline');
+
+    acceptBtn?.addEventListener(
+      'click',
+      () => {
+        grantAnalyticsConsent();
+        bar.hidden = true;
+      },
+      { once: true }
+    );
+
+    declineBtn?.addEventListener(
+      'click',
+      () => {
+        declineAnalyticsConsent();
+        bar.hidden = true;
+      },
+      { once: true }
+    );
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCookieConsentBar, { once: true });
+  } else {
+    initCookieConsentBar();
+  }
+</script>

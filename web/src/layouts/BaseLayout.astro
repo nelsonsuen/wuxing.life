@@ -2,6 +2,12 @@
 import '@/styles/global.css';
 import { SITE } from '@/config/site';
 import { FEATURES } from '@/config/features';
+import CookieConsent from '@/components/CookieConsent.astro';
+
+const GA_MEASUREMENT_ID = (import.meta.env.PUBLIC_GA_MEASUREMENT_ID || '').trim();
+const CLARITY_PROJECT_ID = (import.meta.env.PUBLIC_CLARITY_PROJECT_ID || '').trim();
+const GSC_VERIFICATION = (import.meta.env.PUBLIC_GSC_VERIFICATION || '').trim();
+const ANALYTICS_DEBUG = String(import.meta.env.PUBLIC_ANALYTICS_DEBUG || '').toLowerCase() === 'true';
 
 interface Props {
   title?: string;
@@ -69,6 +75,7 @@ const navItems = [
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {shouldNoindex && <meta name="robots" content="noindex, nofollow" />}
+    {GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/brand/wuxing-v2a-icon.svg" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS`} href="/rss.xml" />
@@ -109,15 +116,68 @@ const navItems = [
       @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:600;font-display:swap;src:url('/fonts/cormorant-garamond-italic-600-latin.woff2') format('woff2');}
     </style>
 
-    <!-- Privacy-Friendly Plausible Analytics + Offline-Safe Event Queue -->
-    <script is:inline>
-      window.plausible =
-        window.plausible ||
-        function () {
-          (window.plausible.q = window.plausible.q || []).push(arguments);
-        };
-    </script>
-    <script defer data-domain="wuxing.life" src="https://plausible.io/js/script.js"></script>
+    <!-- Google Consent Mode v2 Defaults (Strict GDPR: denied until Accept; no-op on localhost unless PUBLIC_ANALYTICS_DEBUG=true) -->
+    {
+      GA_MEASUREMENT_ID && (
+        <script
+          is:inline
+          define:vars={{
+            gaId: GA_MEASUREMENT_ID,
+            analyticsDebug: ANALYTICS_DEBUG,
+            clarityId: CLARITY_PROJECT_ID,
+          }}
+        >
+          (function () {
+            var h = window.location.hostname;
+            var isLocal = h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
+            if (isLocal && !analyticsDebug) return;
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              window.dataLayer.push(arguments);
+            }
+            window.gtag = gtag;
+
+            // Default Consent Mode v2 state MUST run before loading gtag.js
+            gtag('consent', 'default', {
+              analytics_storage: 'denied',
+              ad_storage: 'denied',
+              ad_user_data: 'denied',
+              ad_personalization: 'denied',
+              wait_for_update: 500,
+            });
+
+            var stored = null;
+            try {
+              stored = window.localStorage.getItem('wuxing_consent_v1');
+            } catch (e) {}
+
+            if (stored === 'granted') {
+              gtag('consent', 'update', {
+                analytics_storage: 'granted',
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+              });
+            }
+
+            gtag('js', new Date());
+            gtag('config', gaId, { send_page_view: true, anonymize_ip: true });
+
+            if (!window.__WUXING_GA_LOADED__) {
+              window.__WUXING_GA_LOADED__ = true;
+              var s = document.createElement('script');
+              s.async = true;
+              s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaId);
+              document.head.appendChild(s);
+            }
+
+            // Note: Microsoft Clarity is NEVER loaded here unless stored === 'granted' (handled in analytics.ts)
+            void clarityId;
+          })();
+        </script>
+      )
+    }
 
     {
       allSchemas.map((schema) => (
@@ -545,5 +605,18 @@ const navItems = [
         </script>
       )
     }
+    <CookieConsent />
+
+    <script>
+      import {
+        initAnalyticsNavigation,
+        initVercelTelemetry,
+        loadClarityIfConsented,
+      } from '@/lib/analytics';
+
+      initVercelTelemetry();
+      initAnalyticsNavigation();
+      loadClarityIfConsented();
+    </script>
   </body>
 </html>
