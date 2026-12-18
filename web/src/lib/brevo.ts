@@ -7,8 +7,10 @@ import {
   resolveSourceForm,
   shouldSendTransactionalReading,
   type BrevoSegmentationPayload,
+  type ExistingBrevoContactAttributes,
   type SourceForm,
 } from './brevoSegmentation.js';
+import { buildUnsubscribeUrl } from './unsubscribeToken.js';
 
 export type { SourceForm };
 export type BrevoChartPayload = BrevoSegmentationPayload;
@@ -36,6 +38,8 @@ function getBrevoConfig() {
   const senderEmail = process.env.BREVO_SENDER_EMAIL?.trim() || 'hello@wuxing.life';
   const senderName = process.env.BREVO_SENDER_NAME?.trim() || 'WUXING LIFE';
   const siteUrl = (process.env.SITE_URL || process.env.PUBLIC_SITE_URL || 'https://wuxing.life').trim();
+  const unsubscribeSecret = process.env.UNSUBSCRIBE_SECRET?.trim() || '';
+  const businessPostalAddress = process.env.BUSINESS_POSTAL_ADDRESS?.trim() || '';
 
   return {
     apiKey,
@@ -44,7 +48,38 @@ function getBrevoConfig() {
     senderEmail,
     senderName,
     siteUrl,
+    unsubscribeSecret,
+    businessPostalAddress,
   };
+}
+
+async function fetchExistingContactAttributes(
+  email: string,
+  headers: Record<string, string>
+): Promise<{ existing: ExistingBrevoContactAttributes | null; lookupFailed: boolean }> {
+  try {
+    const res = await fetch(
+      `https://api.brevo.com/v3/contacts/${encodeURIComponent(email)}`,
+      {
+        method: 'GET',
+        headers,
+      }
+    );
+    if (res.status === 404) {
+      return { existing: null, lookupFailed: false };
+    }
+    if (!res.ok) {
+      console.warn(`[brevo] contact lookup returned HTTP ${res.status}; preserving existing fields`);
+      return { existing: null, lookupFailed: true };
+    }
+    const data = (await res.json().catch(() => ({}))) as {
+      attributes?: ExistingBrevoContactAttributes;
+    };
+    return { existing: data.attributes ?? {}, lookupFailed: false };
+  } catch {
+    console.warn('[brevo] contact lookup network error; preserving existing fields');
+    return { existing: null, lookupFailed: true };
+  }
 }
 
 /**
@@ -75,9 +110,12 @@ export async function upsertBrevoContactAndSendReading(
   };
 
   const sourceForm = resolveSourceForm(payload);
-  const attributes = buildBrevoContactAttributes(payload);
 
-  // Step 1: Upsert contact into Brevo list
+  // Step 1a: Look up existing contact so sticky flags, FIRST_SOURCE, SOURCE_FORMS, and INTEREST_OBJECTS merge non-destructively
+  const { existing, lookupFailed } = await fetchExistingContactAttributes(payload.email, headers);
+  const attributes = buildBrevoContactAttributes(payload, { existing, lookupFailed });
+
+  // Step 1b: Upsert contact into Brevo list
   const upsertRes = await fetch('https://api.brevo.com/v3/contacts', {
     method: 'POST',
     headers,
@@ -115,6 +153,8 @@ export async function upsertBrevoContactAndSendReading(
     };
   }
 
+  const unsub = buildUnsubscribeUrl(cfg.siteUrl, payload.email, cfg.unsubscribeSecret);
+
   const emailData: ReadingEmailData = {
     email: payload.email,
     archetypeName: payload.archetypeName!,
@@ -127,13 +167,25 @@ export async function upsertBrevoContactAndSendReading(
     missingElement: payload.missingElement!,
     dayMasterStem: payload.dayMasterStem,
     dayMasterPolarity: payload.dayMasterPolarity,
+    fourPillars: payload.fourPillars,
     elementPercentages: payload.elementPercentages!,
     birthDate: payload.birthDate,
     birthTime: payload.birthTime,
     siteUrl: cfg.siteUrl,
+    unsubscribeUrl: unsub.url,
+    businessPostalAddress: cfg.businessPostalAddress || undefined,
   };
 
   const { subject, htmlContent, textContent } = buildElementalReadingEmail(emailData);
+
+  const emailHeaders: Record<string, string> = unsub.isSigned
+    ? {
+        'List-Unsubscribe': `<${unsub.url}>, <mailto:hello@wuxing.life?subject=Unsubscribe>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      }
+    : {
+        'List-Unsubscribe': '<mailto:hello@wuxing.life?subject=Unsubscribe>',
+      };
 
   const emailRes = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
@@ -151,6 +203,7 @@ export async function upsertBrevoContactAndSendReading(
       subject,
       htmlContent,
       textContent,
+      headers: emailHeaders,
       tags: ['email-0-reading', `primary-${emailData.primaryElement.toLowerCase()}`],
     }),
   });

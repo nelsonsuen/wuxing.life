@@ -10,6 +10,7 @@ export interface ReadingEmailData {
   missingElement: FiveElement;
   dayMasterStem?: string;
   dayMasterPolarity?: 'Yang' | 'Yin';
+  fourPillars?: string;
   elementPercentages: {
     wood: number;
     fire: number;
@@ -20,6 +21,8 @@ export interface ReadingEmailData {
   birthDate?: string;
   birthTime?: string;
   siteUrl: string;
+  unsubscribeUrl?: string;
+  businessPostalAddress?: string;
 }
 
 const PRIMARY_RHYTHM_NOTES: Record<FiveElement, string> = {
@@ -145,6 +148,13 @@ export function buildElementalReadingEmail(data: ReadingEmailData): {
   const chartUrl = `${baseUrl}/?${qs.toString()}`;
   const wallpaperUrl = `${baseUrl}/wallpapers/${encodeURIComponent(data.wallpaperSlug)}.webp`;
   const privacyUrl = `${baseUrl}/privacy`;
+  const unsubscribeUrl =
+    data.unsubscribeUrl?.trim() || 'mailto:hello@wuxing.life?subject=Unsubscribe';
+  const postalAddress = data.businessPostalAddress?.trim() || '';
+  const fourPillars = data.fourPillars?.trim() || '';
+  const pillarCount = fourPillars ? fourPillars.split('·').length : 0;
+  const pillarLabelsText =
+    pillarCount === 3 ? 'Year · Month · Day' : 'Year · Month · Day · Hour';
 
   const dayMasterLabel = [
     data.dayMasterPolarity,
@@ -227,6 +237,13 @@ export function buildElementalReadingEmail(data: ReadingEmailData): {
                 <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#6A655E;">
                   Day Master: <strong style="color:#2C2C2C;font-weight:600;">${escapeHtml(dayMasterLabel)}</strong> &middot; ${escapeHtml(presenceClause)}${data.birthDate ? ` &middot; Born ${escapeHtml(data.birthDate)}` : ''}.
                 </p>
+                ${
+                  fourPillars
+                    ? `<p style="margin:10px 0 0 0;font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:11.5px;line-height:1.5;color:#5E5A54;">
+                  Four Pillars: <strong style="color:#2C2C2C;font-weight:600;">${escapeHtml(fourPillars)}</strong> <span style="color:#8A847A;">(${escapeHtml(pillarLabelsText)})</span>
+                </p>`
+                    : ''
+                }
               </td>
             </tr>
 
@@ -298,10 +315,12 @@ export function buildElementalReadingEmail(data: ReadingEmailData): {
                 <p style="margin:0 0 18px 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:15px;line-height:1.6;color:#3A3733;">
                   Hit reply if this resonated&mdash;every note lands directly in our inbox.
                 </p>
-                <p style="margin:0;font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:10.5px;line-height:1.7;color:#8A847A;">
+                <p style="margin:0;font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:10.5px;line-height:1.75;color:#8A847A;">
                   WUXING LIFE &middot; <a href="${escapeHtml(baseUrl)}" style="color:#8A847A;text-decoration:underline;">wuxing.life</a> &middot;
-                  <a href="${escapeHtml(privacyUrl)}" style="color:#8A847A;text-decoration:underline;">Privacy</a><br />
-                  You received this reading because you requested it on wuxing.life. Reply &ldquo;unsubscribe&rdquo; or use the unsubscribe link in any future seasonal letter to opt out anytime.
+                  <a href="${escapeHtml(privacyUrl)}" style="color:#8A847A;text-decoration:underline;">Privacy</a> &middot;
+                  <a href="${escapeHtml(unsubscribeUrl)}" style="color:#2C2C2C;text-decoration:underline;">Unsubscribe</a><br />
+                  You received this reading because you requested it on wuxing.life.
+                  ${postalAddress ? `<br />${escapeHtml(postalAddress)}` : ''}
                 </p>
               </td>
             </tr>
@@ -315,6 +334,7 @@ export function buildElementalReadingEmail(data: ReadingEmailData): {
   const textContent = [
     `WUXING LIFE — ${subject}`,
     `Day Master: ${dayMasterLabel} · ${presenceClause}${data.birthDate ? ` (Born ${data.birthDate})` : ''}`,
+    ...(fourPillars ? [`Four Pillars: ${fourPillars} (${pillarLabelsText})`] : []),
     '',
     `FIVE-ELEMENT COMPOSITION (WEIGHTED WITH HIDDEN STEMS)`,
     formatElementBreakdown(data.elementPercentages),
@@ -335,6 +355,8 @@ export function buildElementalReadingEmail(data: ReadingEmailData): {
     '',
     'Hit reply if this resonated—every note lands directly in our inbox.',
     `wuxing.life · Privacy: ${privacyUrl}`,
+    `Unsubscribe: ${unsubscribeUrl}`,
+    ...(postalAddress ? [postalAddress] : []),
   ].join('\n');
 
   return { subject, htmlContent, textContent };

@@ -2,6 +2,7 @@ import {
   upsertBrevoContactAndSendReading,
   type SourceForm,
 } from '../src/lib/brevo.js';
+import { sanitizeFourPillars } from '../src/lib/unsubscribeToken.js';
 import type { FiveElement } from '../src/utils/baziCalculator.js';
 
 /**
@@ -191,6 +192,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
     body.dayMasterPolarity === 'Yang' || body.dayMasterPolarity === 'Yin'
       ? body.dayMasterPolarity
       : undefined;
+  const fourPillars = sanitizeFourPillars(body.fourPillars);
 
   let elementPercentages:
     | { wood: number; fire: number; earth: number; metal: number; water: number }
@@ -230,6 +232,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
       missingElement,
       dayMasterStem,
       dayMasterPolarity,
+      fourPillars,
       elementPercentages,
       visitorTimezone,
     });

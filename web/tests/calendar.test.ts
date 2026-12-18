@@ -13,6 +13,12 @@ import {
   shouldSendTransactionalReading,
 } from '../src/lib/brevoSegmentation.ts';
 import {
+  buildUnsubscribeUrl,
+  sanitizeFourPillars,
+  signUnsubscribeEmail,
+  verifyUnsubscribeSignature,
+} from '../src/lib/unsubscribeToken.ts';
+import {
   isValidGregorianDate,
   validateBirthYear,
 } from '../src/utils/birthFormValidation.ts';
@@ -307,9 +313,14 @@ test('v6.3.1 Brevo SOURCE_FORM segmentation: solar_letter & objects_waitlist nev
   assert.deepEqual(solarAttrs, {
     SOURCE_FORM: 'solar_letter',
     TIMEZONE: 'America/New_York',
+    OPT_IN_SOLAR_LETTER: true,
+    FIRST_SOURCE: 'solar_letter',
+    SOURCE_FORMS: 'solar_letter',
   });
   assert.equal('ARCHETYPE' in solarAttrs, false);
   assert.equal('PRIMARY_ELEMENT' in solarAttrs, false);
+  assert.equal('DAY_MASTER' in solarAttrs, false);
+  assert.equal('FOUR_PILLARS' in solarAttrs, false);
   assert.equal(shouldSendTransactionalReading(solarPayload), false);
 
   // 2) objects_waitlist sign-up with interest checkboxes
@@ -323,13 +334,16 @@ test('v6.3.1 Brevo SOURCE_FORM segmentation: solar_letter & objects_waitlist nev
   assert.deepEqual(objectsAttrs, {
     SOURCE_FORM: 'objects_waitlist',
     TIMEZONE: 'Europe/London',
+    OPT_IN_OBJECTS_WAITLIST: true,
+    FIRST_SOURCE: 'objects_waitlist',
+    SOURCE_FORMS: 'objects_waitlist',
     INTEREST_OBJECTS: 'beaded bracelets, e-ink talisman',
   });
   assert.equal('ARCHETYPE' in objectsAttrs, false);
   assert.equal('PRIMARY_ELEMENT' in objectsAttrs, false);
   assert.equal(shouldSendTransactionalReading(objectsPayload), false);
 
-  // 3) hero_reading full chart submission writes all 8 chart attributes + SOURCE_FORM (never uncreated Day Master stem/polarity) and triggers Email 0
+  // 3) hero_reading full chart submission writes all chart attributes + DAY_MASTER + FOUR_PILLARS + sticky opt-in and triggers Email 0
   const heroPayload = {
     email: 'reader@example.com',
     sourceForm: 'hero_reading' as const,
@@ -343,26 +357,167 @@ test('v6.3.1 Brevo SOURCE_FORM segmentation: solar_letter & objects_waitlist nev
     missingElement: 'Wood' as const,
     dayMasterStem: '癸',
     dayMasterPolarity: 'Yin' as const,
+    fourPillars: '庚午 · 己丑 · 癸巳 · 庚申',
     elementPercentages: { wood: 0, fire: 16, earth: 29, metal: 35, water: 20 },
     visitorTimezone: 'America/Los_Angeles',
   };
   const heroAttrs = buildBrevoContactAttributes(heroPayload);
-  assert.deepEqual(Object.keys(heroAttrs).sort(), [
-    'ARCHETYPE',
-    'BIRTH_DATE',
-    'ELEMENT_BREAKDOWN',
-    'MISSING_ELEMENT',
-    'PRIMARY_ELEMENT',
-    'SECONDARY_ELEMENT',
-    'SOURCE_FORM',
-    'TIMEZONE',
-    'WALLPAPER_SLUG',
-  ]);
   assert.equal(heroAttrs.SOURCE_FORM, 'hero_reading');
+  assert.equal(heroAttrs.FIRST_SOURCE, 'hero_reading');
+  assert.equal(heroAttrs.SOURCE_FORMS, 'hero_reading');
+  assert.equal(heroAttrs.OPT_IN_READING, true);
+  assert.equal(heroAttrs.DAY_MASTER, '癸 · Yin Water');
+  assert.equal(heroAttrs.FOUR_PILLARS, '庚午 · 己丑 · 癸巳 · 庚申');
   assert.equal(heroAttrs.PRIMARY_ELEMENT, 'Water');
   assert.equal(heroAttrs.SECONDARY_ELEMENT, 'Metal');
   assert.equal(heroAttrs.MISSING_ELEMENT, 'Wood');
   assert.equal(shouldSendTransactionalReading(heroPayload), true);
+});
+
+test('v6.3.2 Sticky Brevo Merge: FIRST_SOURCE immutability, SOURCE_FORMS dedupe, OPT_IN_* sticky true, INTEREST_OBJECTS union', () => {
+  // Step 1: Contact first joins Objects Waitlist with beaded bracelets
+  const step1 = buildBrevoContactAttributes(
+    {
+      email: 'journey@example.com',
+      sourceForm: 'objects_waitlist',
+      interestObjects: ['beaded bracelets'],
+    },
+    { existing: null, lookupFailed: false }
+  );
+  assert.equal(step1.FIRST_SOURCE, 'objects_waitlist');
+  assert.equal(step1.SOURCE_FORMS, 'objects_waitlist');
+  assert.equal(step1.OPT_IN_OBJECTS_WAITLIST, true);
+  assert.equal(step1.INTEREST_OBJECTS, 'beaded bracelets');
+
+  // Step 2: Same contact later subscribes to Solar Term Letter
+  const step2 = buildBrevoContactAttributes(
+    {
+      email: 'journey@example.com',
+      sourceForm: 'solar_letter',
+    },
+    { existing: step1, lookupFailed: false }
+  );
+  assert.equal(step2.FIRST_SOURCE, 'objects_waitlist'); // write-once preserved!
+  assert.equal(step2.SOURCE_FORM, 'solar_letter');
+  assert.equal(step2.SOURCE_FORMS, 'objects_waitlist,solar_letter');
+  assert.equal(step2.OPT_IN_OBJECTS_WAITLIST, true); // sticky preserved!
+  assert.equal(step2.OPT_IN_SOLAR_LETTER, true);
+  assert.equal('INTEREST_OBJECTS' in step2, false); // never wipes existing interest selections
+
+  // Step 3: Same contact later requests Hero Reading
+  const step3 = buildBrevoContactAttributes(
+    {
+      email: 'journey@example.com',
+      sourceForm: 'hero_reading',
+      archetypeName: 'Morning Dew',
+      primaryElement: 'Water',
+      secondaryElement: 'Metal',
+      missingElement: 'Wood',
+      dayMasterStem: '癸',
+      dayMasterPolarity: 'Yin',
+      fourPillars: '庚午 · 己丑 · 癸巳 · 庚申',
+      elementPercentages: { wood: 0, fire: 16, earth: 29, metal: 35, water: 20 },
+    },
+    { existing: { ...step1, ...step2 }, lookupFailed: false }
+  );
+  assert.equal(step3.FIRST_SOURCE, 'objects_waitlist');
+  assert.equal(step3.SOURCE_FORMS, 'objects_waitlist,solar_letter,hero_reading');
+  assert.equal(step3.OPT_IN_OBJECTS_WAITLIST, true);
+  assert.equal(step3.OPT_IN_SOLAR_LETTER, true);
+  assert.equal(step3.OPT_IN_READING, true);
+  assert.equal(step3.DAY_MASTER, '癸 · Yin Water');
+  assert.equal(step3.FOUR_PILLARS, '庚午 · 己丑 · 癸巳 · 庚申');
+
+  // Step 4: Same contact submits Objects Waitlist again with a second interest -> union merge & deduped SOURCE_FORMS
+  const step4 = buildBrevoContactAttributes(
+    {
+      email: 'journey@example.com',
+      sourceForm: 'objects_waitlist',
+      interestObjects: ['Beaded Bracelets', 'e-ink talisman'],
+    },
+    { existing: { ...step1, ...step2, ...step3 }, lookupFailed: false }
+  );
+  assert.equal(step4.FIRST_SOURCE, 'objects_waitlist');
+  assert.equal(step4.SOURCE_FORMS, 'objects_waitlist,solar_letter,hero_reading');
+  assert.equal(step4.INTEREST_OBJECTS, 'beaded bracelets, e-ink talisman');
+  assert.equal('ARCHETYPE' in step4, false); // never wipes chart fields
+
+  // Step 5: Transient GET failure omits FIRST_SOURCE & SOURCE_FORMS to avoid wiping history
+  const transient = buildBrevoContactAttributes(
+    {
+      email: 'journey@example.com',
+      sourceForm: 'solar_letter',
+    },
+    { existing: null, lookupFailed: true }
+  );
+  assert.equal('FIRST_SOURCE' in transient, false);
+  assert.equal('SOURCE_FORMS' in transient, false);
+  assert.equal(transient.OPT_IN_SOLAR_LETTER, true);
+});
+
+test('v6.3.2 HMAC Unsubscribe Tokens, Four Pillars Sanitization & Email 0 CAN-SPAM Footer', () => {
+  const secret = 'test-hmac-secret-for-unit-tests-only';
+  const sig = signUnsubscribeEmail('Reader@Example.com ', secret);
+  assert.equal(sig.length, 64);
+  assert.equal(verifyUnsubscribeSignature('reader@example.com', sig, secret), true);
+  assert.equal(verifyUnsubscribeSignature('other@example.com', sig, secret), false);
+  assert.equal(verifyUnsubscribeSignature('reader@example.com', '0'.repeat(64), secret), false);
+  assert.equal(verifyUnsubscribeSignature('reader@example.com', 'short', secret), false);
+  assert.equal(verifyUnsubscribeSignature('reader@example.com', sig, ''), false);
+
+  const signed = buildUnsubscribeUrl('https://wuxing.life', 'Reader@Example.com', secret);
+  assert.equal(signed.isSigned, true);
+  assert.ok(signed.url.startsWith('https://wuxing.life/api/unsubscribe?email=reader%40example.com&sig='));
+
+  const fallback = buildUnsubscribeUrl('https://wuxing.life', 'Reader@Example.com', '');
+  assert.equal(fallback.isSigned, false);
+  assert.equal(fallback.url, 'mailto:hello@wuxing.life?subject=Unsubscribe');
+
+  // Four Pillars sanitization
+  assert.equal(sanitizeFourPillars('庚午 · 己丑 · 癸巳 · 庚申'), '庚午 · 己丑 · 癸巳 · 庚申');
+  assert.equal(sanitizeFourPillars('庚午·己丑·癸巳'), '庚午 · 己丑 · 癸巳');
+  assert.equal(sanitizeFourPillars('<script>alert(1)</script>'), undefined);
+  assert.equal(sanitizeFourPillars('庚午 · 己丑'), undefined);
+
+  // Email 0 renders Four Pillars, signed Unsubscribe link, and optional postal address cleanly
+  const emailWithAddr = buildElementalReadingEmail({
+    email: 'reader@example.com',
+    archetypeName: 'Morning Dew',
+    chartSlug: 'morning-dew',
+    wallpaperSlug: 'water-metal',
+    primaryElement: 'Water',
+    secondaryElement: 'Metal',
+    missingElement: 'Wood',
+    dayMasterStem: '癸',
+    dayMasterPolarity: 'Yin',
+    fourPillars: '庚午 · 己丑 · 癸巳 · 庚申',
+    elementPercentages: { wood: 0, fire: 16, earth: 29, metal: 35, water: 20 },
+    birthDate: '1991-01-23',
+    siteUrl: 'https://wuxing.life',
+    unsubscribeUrl: signed.url,
+    businessPostalAddress: 'PO Box 123, Portland, OR 97204',
+  });
+  assert.ok(emailWithAddr.htmlContent.includes('庚午 · 己丑 · 癸巳 · 庚申'));
+  assert.ok(emailWithAddr.textContent.includes('Four Pillars: 庚午 · 己丑 · 癸巳 · 庚申 (Year · Month · Day · Hour)'));
+  assert.ok(emailWithAddr.htmlContent.includes('Unsubscribe</a>'));
+  assert.ok(emailWithAddr.htmlContent.includes('PO Box 123, Portland, OR 97204'));
+  assert.ok(!emailWithAddr.htmlContent.includes('{{ unsubscribe }}'));
+
+  // Without postal address: no fake/placeholder address rendered
+  const emailNoAddr = buildElementalReadingEmail({
+    email: 'reader@example.com',
+    archetypeName: 'Morning Dew',
+    chartSlug: 'morning-dew',
+    wallpaperSlug: 'water-metal',
+    primaryElement: 'Water',
+    secondaryElement: 'Metal',
+    missingElement: 'Wood',
+    elementPercentages: { wood: 0, fire: 16, earth: 29, metal: 35, water: 20 },
+    siteUrl: 'https://wuxing.life',
+    unsubscribeUrl: fallback.url,
+  });
+  assert.ok(emailNoAddr.htmlContent.includes('mailto:hello@wuxing.life?subject=Unsubscribe'));
+  assert.ok(!emailNoAddr.htmlContent.includes('PO Box'));
 });
 
 test('Deterministic Generative Artifact: identical birthday always yields bit-identical geometry', () => {

@@ -1,6 +1,7 @@
 import { useState, type SyntheticEvent } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { SITE } from '@/config/site';
+import { trackEvent } from '@/lib/analytics';
 
 interface WaitlistFormProps {
   source: string;
@@ -73,6 +74,11 @@ export default function WaitlistForm({
       };
       if (!res.ok || !data.ok) {
         throw new Error(data.error || 'Submission failed');
+      }
+      if (sourceForm === 'objects_waitlist') {
+        trackEvent('waitlist_joined', { source_form: 'objects_waitlist' });
+      } else {
+        trackEvent('newsletter_subscribed', { source_form: 'solar_letter' });
       }
       setStatusMsg(
         data.message || 'Check your inbox to confirm your subscription (double opt-in).'

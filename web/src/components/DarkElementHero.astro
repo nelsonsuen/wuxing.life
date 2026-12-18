@@ -873,6 +873,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       lowest: FiveElement;
       dayMasterStem?: string;
       dayMasterPolarity?: 'Yang' | 'Yin';
+      fourPillars?: string;
       readingSlug: string;
       birthDate?: string;
       birthTime?: string;
@@ -1240,6 +1241,17 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         whisperOffset
       ).text;
 
+      const livePillarsStr = liveState.bazi
+        ? [
+            liveState.bazi.pillars.year,
+            liveState.bazi.pillars.month,
+            liveState.bazi.pillars.day,
+            ...(liveState.bazi.pillars.hour ? [liveState.bazi.pillars.hour] : []),
+          ]
+            .map((p) => p.ganZhi)
+            .join(' · ')
+        : undefined;
+
       activeArtwork = {
         seedKey: liveState.seedKey,
         ratios: { ...liveState.ratios },
@@ -1253,6 +1265,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         lowest: liveState.lowest,
         dayMasterStem: liveState.dayMasterStem,
         dayMasterPolarity: liveState.dayMasterPolarity,
+        fourPillars: livePillarsStr,
         readingSlug: liveState.readingSlug,
         sharePath: `/?chart=${liveState.chartSlug}`,
       };
@@ -1312,6 +1325,15 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       const shareParams = new URLSearchParams({ chart: chartArch.slug, d: birthDate });
       if (birthTime) shareParams.set('t', birthTime);
 
+      const personalPillarsStr = [
+        bazi.pillars.year,
+        bazi.pillars.month,
+        bazi.pillars.day,
+        ...(bazi.pillars.hour ? [bazi.pillars.hour] : []),
+      ]
+        .map((p) => p.ganZhi)
+        .join(' · ');
+
       activeArtwork = {
         seedKey,
         ratios: { ...bazi.percentages },
@@ -1325,6 +1347,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         lowest: missing,
         dayMasterStem: bazi.dayMaster.stem,
         dayMasterPolarity: bazi.dayMaster.polarity,
+        fourPillars: personalPillarsStr,
         readingSlug: dmArch.slug,
         birthDate,
         birthTime,
@@ -1619,12 +1642,12 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
           }
         }
 
-        const { filename } = await downloadElementWallpaper(activeArtwork);
         trackEvent('wallpaper_downloaded', {
           mode,
           archetype_name: activeArtwork.chartName,
           wallpaper_slug: wpSlug,
         });
+        const { filename } = await downloadElementWallpaper(activeArtwork);
         showToast(`Saved ${filename}`);
       } finally {
         setGenerating(false);
@@ -1723,6 +1746,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         missingElement: activeArtwork.lowest,
         dayMasterStem: activeArtwork.dayMasterStem ?? undefined,
         dayMasterPolarity: activeArtwork.dayMasterPolarity ?? undefined,
+        fourPillars: activeArtwork.fourPillars ?? undefined,
         elementPercentages: {
           wood: Math.round(activeArtwork.ratios.Wood || 0),
           fire: Math.round(activeArtwork.ratios.Fire || 0),

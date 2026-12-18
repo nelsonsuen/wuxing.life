@@ -55,6 +55,8 @@ export interface FunnelEventMap {
   };
   waitlist_joined: {
     source_form: string;
+    interest_count?: number;
+    interests?: string;
   };
 }
 
@@ -70,6 +72,7 @@ declare global {
     __WUXING_VERCEL_TELEMETRY__?: boolean;
     __WUXING_LAST_PAGE_PATH__?: string;
     __WUXING_ANALYTICS_NAV_BOUND__?: boolean;
+    __WUXING_ANALYTICS_DEBUG__?: boolean;
   }
 }
 
@@ -85,8 +88,9 @@ function getPublicEnv(): {
 } {
   const gaId = (import.meta.env.PUBLIC_GA_MEASUREMENT_ID || '').trim();
   const clarityId = (import.meta.env.PUBLIC_CLARITY_PROJECT_ID || '').trim();
-  const debug = String(import.meta.env.PUBLIC_ANALYTICS_DEBUG || '').toLowerCase() === 'true';
-  return { gaId, clarityId, debug };
+  const buildDebug = String(import.meta.env.PUBLIC_ANALYTICS_DEBUG || '').toLowerCase() === 'true';
+  const runtimeDebug = typeof window !== 'undefined' && Boolean(window.__WUXING_ANALYTICS_DEBUG__);
+  return { gaId, clarityId, debug: buildDebug || runtimeDebug };
 }
 
 export function isLocalhostHost(): boolean {
@@ -225,8 +229,11 @@ export function trackEvent<K extends FunnelEventName>(
   const safeParams = sanitizeParams(params as Record<string, string | number | boolean>);
 
   try {
-    if (gaId && typeof window.gtag === 'function') {
-      window.gtag('event', eventName, safeParams);
+    if ((gaId || debug) && typeof window.gtag === 'function') {
+      window.gtag('event', eventName, {
+        ...safeParams,
+        transport_type: 'beacon',
+      });
     }
     if (window.__WUXING_CLARITY_LOADED__ && typeof window.clarity === 'function') {
       window.clarity('event', eventName);

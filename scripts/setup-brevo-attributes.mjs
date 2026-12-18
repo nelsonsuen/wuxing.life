@@ -19,16 +19,26 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
 const REQUIRED_ATTRIBUTES = [
-  'ARCHETYPE',
-  'PRIMARY_ELEMENT',
-  'SECONDARY_ELEMENT',
-  'MISSING_ELEMENT',
-  'WALLPAPER_SLUG',
-  'BIRTH_DATE',
-  'TIMEZONE',
-  'ELEMENT_BREAKDOWN',
-  'SOURCE_FORM',
-  'INTEREST_OBJECTS',
+  // Original 8 chart & profile attributes
+  { name: 'ARCHETYPE', type: 'text' },
+  { name: 'PRIMARY_ELEMENT', type: 'text' },
+  { name: 'SECONDARY_ELEMENT', type: 'text' },
+  { name: 'MISSING_ELEMENT', type: 'text' },
+  { name: 'WALLPAPER_SLUG', type: 'text' },
+  { name: 'BIRTH_DATE', type: 'text' },
+  { name: 'TIMEZONE', type: 'text' },
+  { name: 'ELEMENT_BREAKDOWN', type: 'text' },
+  // v6.3.1 segmentation attributes
+  { name: 'SOURCE_FORM', type: 'text' },
+  { name: 'INTEREST_OBJECTS', type: 'text' },
+  // v6.3.2 chart identity + sticky multi-form segmentation attributes
+  { name: 'DAY_MASTER', type: 'text' },
+  { name: 'FOUR_PILLARS', type: 'text' },
+  { name: 'FIRST_SOURCE', type: 'text' },
+  { name: 'SOURCE_FORMS', type: 'text' },
+  { name: 'OPT_IN_READING', type: 'boolean' },
+  { name: 'OPT_IN_SOLAR_LETTER', type: 'boolean' },
+  { name: 'OPT_IN_OBJECTS_WAITLIST', type: 'boolean' },
 ];
 
 function loadEnvFile(filePath) {
@@ -83,7 +93,7 @@ let existingCount = 0;
 let failedCount = 0;
 
 for (const attr of REQUIRED_ATTRIBUTES) {
-  const url = `https://api.brevo.com/v3/contacts/attributes/normal/${encodeURIComponent(attr)}`;
+  const url = `https://api.brevo.com/v3/contacts/attributes/normal/${encodeURIComponent(attr.name)}`;
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -92,12 +102,12 @@ for (const attr of REQUIRED_ATTRIBUTES) {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify({ type: 'text' }),
+      body: JSON.stringify({ type: attr.type }),
     });
 
     if (res.status === 201 || res.status === 204 || res.ok) {
       createdCount++;
-      console.log(`  [CREATED]  ${attr} (text)`);
+      console.log(`  [CREATED]  ${attr.name} (${attr.type})`);
       continue;
     }
 
@@ -110,16 +120,16 @@ for (const attr of REQUIRED_ATTRIBUTES) {
         lower.includes('must be unique'))
     ) {
       existingCount++;
-      console.log(`  [EXISTS]   ${attr} (text)`);
+      console.log(`  [EXISTS]   ${attr.name} (${attr.type})`);
       continue;
     }
 
     failedCount++;
-    console.error(`  [FAILED]   ${attr} -> HTTP ${res.status}: ${errText.slice(0, 160)}`);
+    console.error(`  [FAILED]   ${attr.name} -> HTTP ${res.status}: ${errText.slice(0, 160)}`);
   } catch (err) {
     failedCount++;
     console.error(
-      `  [ERROR]    ${attr} -> ${err instanceof Error ? err.message : 'Network error'}`
+      `  [ERROR]    ${attr.name} -> ${err instanceof Error ? err.message : 'Network error'}`
     );
   }
 }

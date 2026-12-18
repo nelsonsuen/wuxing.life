@@ -273,190 +273,209 @@ const ssrHeading = `${ssrTerm.en} (${ssrTerm.zh}) is coming.`;
     }
   }
 
-  // 1) Solar Term Letter form (`sourceForm: 'solar_letter'`)
-  const letterRoot = document.querySelector<HTMLElement>('[data-solar-letter-root]');
-  const letterForm = letterRoot?.querySelector<HTMLFormElement>('[data-letter-form]');
-  const letterEmail = letterRoot?.querySelector<HTMLInputElement>('[data-letter-email]');
-  const letterConsent = letterRoot?.querySelector<HTMLInputElement>('[data-letter-consent]');
-  const letterHoneypot = letterRoot?.querySelector<HTMLInputElement>('[data-letter-honeypot]');
-  const letterBtn = letterRoot?.querySelector<HTMLButtonElement>('[data-letter-btn]');
-  const letterError = letterRoot?.querySelector<HTMLElement>('[data-letter-error]');
-  const letterSuccess = letterRoot?.querySelector<HTMLElement>('[data-letter-success]');
-  const letterSuccessText = letterRoot?.querySelector<HTMLElement>('[data-letter-success-text]');
+  function initSolarAndObjectsForms() {
+    // 1) Solar Term Letter form (`sourceForm: 'solar_letter'`)
+    const letterRoot = document.querySelector<HTMLElement>('[data-solar-letter-root]');
+    const letterForm = letterRoot?.querySelector<HTMLFormElement>('[data-letter-form]');
+    const letterEmail = letterRoot?.querySelector<HTMLInputElement>('[data-letter-email]');
+    const letterConsent = letterRoot?.querySelector<HTMLInputElement>('[data-letter-consent]');
+    const letterHoneypot = letterRoot?.querySelector<HTMLInputElement>('[data-letter-honeypot]');
+    const letterBtn = letterRoot?.querySelector<HTMLButtonElement>('[data-letter-btn]');
+    const letterError = letterRoot?.querySelector<HTMLElement>('[data-letter-error]');
+    const letterSuccess = letterRoot?.querySelector<HTMLElement>('[data-letter-success]');
+    const letterSuccessText = letterRoot?.querySelector<HTMLElement>('[data-letter-success-text]');
 
-  const showLetterError = (msg: string) => {
-    if (!letterError) return;
-    letterError.textContent = msg;
-    letterError.hidden = false;
-  };
-  const clearLetterError = () => {
-    if (!letterError) return;
-    letterError.textContent = '';
-    letterError.hidden = true;
-  };
-
-  letterEmail?.addEventListener('input', clearLetterError);
-  letterConsent?.addEventListener('change', clearLetterError);
-
-  letterForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!letterRoot || !letterEmail || !letterConsent || !letterBtn) return;
-
-    const email = letterEmail.value.trim();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      showLetterError('Please enter a valid email address.');
-      letterEmail.focus();
-      return;
-    }
-    if (!letterConsent.checked) {
-      showLetterError('Please check the consent box before joining.');
-      letterConsent.focus();
-      return;
-    }
-
-    clearLetterError();
-    letterBtn.disabled = true;
-    const prevLabel = letterBtn.textContent || 'Join the letter';
-    letterBtn.textContent = 'Saving...';
-
-    const payload = {
-      email,
-      sourceForm: 'solar_letter' as const,
-      visitorTimezone: getVisitorTimezone(),
-      consentGiven: true,
-      consentTimestamp: new Date().toISOString(),
-      consentTextVersion: CONSENT_TEXT_VERSION,
-      companyUrl: letterHoneypot?.value || '',
-    };
-
-    try {
-      const endpoint = letterRoot.dataset.endpoint || '/api/subscribe';
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        message?: string;
-        error?: string;
+    if (letterForm && letterForm.dataset.bound !== 'true') {
+      letterForm.dataset.bound = 'true';
+      const showLetterError = (msg: string) => {
+        if (!letterError) return;
+        letterError.textContent = msg;
+        letterError.hidden = false;
       };
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || 'Unable to save right now. Please try again shortly.');
-      }
-
-      trackEvent('newsletter_subscribed', { source_form: 'solar_letter' });
-
-      letterForm.hidden = true;
-      if (letterSuccessText) {
-        letterSuccessText.textContent =
-          data.message || `You're subscribed to the Solar Term Letter with ${email}. Watch for the next seasonal note.`;
-      }
-      if (letterSuccess) letterSuccess.hidden = false;
-    } catch (err) {
-      showLetterError(
-        err instanceof Error && err.message
-          ? err.message
-          : 'Unable to save right now. Please try again shortly.'
-      );
-      letterBtn.disabled = false;
-      letterBtn.textContent = prevLabel;
-    }
-  });
-
-  // 2) Standalone Objects Waitlist form (`sourceForm: 'objects_waitlist'`)
-  const objectsRoot = document.querySelector<HTMLElement>('[data-objects-waitlist-root]');
-  const objectsForm = objectsRoot?.querySelector<HTMLFormElement>('[data-objects-form]');
-  const objectsEmail = objectsRoot?.querySelector<HTMLInputElement>('[data-objects-email]');
-  const objectsConsent = objectsRoot?.querySelector<HTMLInputElement>('[data-objects-consent]');
-  const objectsHoneypot = objectsRoot?.querySelector<HTMLInputElement>('[data-objects-honeypot]');
-  const objectsBtn = objectsRoot?.querySelector<HTMLButtonElement>('[data-objects-btn]');
-  const objectsError = objectsRoot?.querySelector<HTMLElement>('[data-objects-error]');
-  const objectsSuccess = objectsRoot?.querySelector<HTMLElement>('[data-objects-success]');
-  const objectsSuccessText = objectsRoot?.querySelector<HTMLElement>('[data-objects-success-text]');
-
-  const showObjectsError = (msg: string) => {
-    if (!objectsError) return;
-    objectsError.textContent = msg;
-    objectsError.hidden = false;
-  };
-  const clearObjectsError = () => {
-    if (!objectsError) return;
-    objectsError.textContent = '';
-    objectsError.hidden = true;
-  };
-
-  objectsEmail?.addEventListener('input', clearObjectsError);
-  objectsConsent?.addEventListener('change', clearObjectsError);
-
-  objectsForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!objectsRoot || !objectsEmail || !objectsConsent || !objectsBtn) return;
-
-    const email = objectsEmail.value.trim();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      showObjectsError('Please enter a valid email address.');
-      objectsEmail.focus();
-      return;
-    }
-    if (!objectsConsent.checked) {
-      showObjectsError('Please check the consent box before joining.');
-      objectsConsent.focus();
-      return;
-    }
-
-    const interestObjects = Array.from(
-      objectsForm.querySelectorAll<HTMLInputElement>('[data-objects-interest]:checked')
-    ).map((el) => el.value);
-
-    clearObjectsError();
-    objectsBtn.disabled = true;
-    const prevLabel = objectsBtn.textContent || 'Join waitlist';
-    objectsBtn.textContent = 'Saving...';
-
-    const payload = {
-      email,
-      sourceForm: 'objects_waitlist' as const,
-      interestObjects,
-      visitorTimezone: getVisitorTimezone(),
-      consentGiven: true,
-      consentTimestamp: new Date().toISOString(),
-      consentTextVersion: CONSENT_TEXT_VERSION,
-      companyUrl: objectsHoneypot?.value || '',
-    };
-
-    try {
-      const endpoint = objectsRoot.dataset.endpoint || '/api/subscribe';
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        message?: string;
-        error?: string;
+      const clearLetterError = () => {
+        if (!letterError) return;
+        letterError.textContent = '';
+        letterError.hidden = true;
       };
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || 'Unable to save right now. Please try again shortly.');
-      }
 
-      trackEvent('waitlist_joined', { source_form: 'objects_waitlist' });
+      letterEmail?.addEventListener('input', clearLetterError);
+      letterConsent?.addEventListener('change', clearLetterError);
 
-      objectsForm.hidden = true;
-      if (objectsSuccessText) {
-        objectsSuccessText.textContent =
-          data.message || `You're on the 2027 Objects waitlist with ${email}. We'll write before the first drop.`;
-      }
-      if (objectsSuccess) objectsSuccess.hidden = false;
-    } catch (err) {
-      showObjectsError(
-        err instanceof Error && err.message
-          ? err.message
-          : 'Unable to save right now. Please try again shortly.'
-      );
-      objectsBtn.disabled = false;
-      objectsBtn.textContent = prevLabel;
+      letterForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!letterRoot || !letterEmail || !letterConsent || !letterBtn) return;
+
+        const email = letterEmail.value.trim();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showLetterError('Please enter a valid email address.');
+          letterEmail.focus();
+          return;
+        }
+        if (!letterConsent.checked) {
+          showLetterError('Please check the consent box before joining.');
+          letterConsent.focus();
+          return;
+        }
+
+        clearLetterError();
+        letterBtn.disabled = true;
+        const prevLabel = letterBtn.textContent || 'Join the letter';
+        letterBtn.textContent = 'Saving...';
+
+        const payload = {
+          email,
+          sourceForm: 'solar_letter' as const,
+          visitorTimezone: getVisitorTimezone(),
+          consentGiven: true,
+          consentTimestamp: new Date().toISOString(),
+          consentTextVersion: CONSENT_TEXT_VERSION,
+          companyUrl: letterHoneypot?.value || '',
+        };
+
+        try {
+          const endpoint = letterRoot.dataset.endpoint || '/api/subscribe';
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            message?: string;
+            error?: string;
+          };
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || 'Unable to save right now. Please try again shortly.');
+          }
+
+          trackEvent('newsletter_subscribed', { source_form: 'solar_letter' });
+
+          letterForm.hidden = true;
+          if (letterSuccessText) {
+            letterSuccessText.textContent =
+              data.message || `You're subscribed to the Solar Term Letter with ${email}. Watch for the next seasonal note.`;
+          }
+          if (letterSuccess) letterSuccess.hidden = false;
+        } catch (err) {
+          showLetterError(
+            err instanceof Error && err.message
+              ? err.message
+              : 'Unable to save right now. Please try again shortly.'
+          );
+          letterBtn.disabled = false;
+          letterBtn.textContent = prevLabel;
+        }
+      });
     }
-  });
+
+    // 2) Standalone Objects Waitlist form (`sourceForm: 'objects_waitlist'`)
+    const objectsRoot = document.querySelector<HTMLElement>('[data-objects-waitlist-root]');
+    const objectsForm = objectsRoot?.querySelector<HTMLFormElement>('[data-objects-form]');
+    const objectsEmail = objectsRoot?.querySelector<HTMLInputElement>('[data-objects-email]');
+    const objectsConsent = objectsRoot?.querySelector<HTMLInputElement>('[data-objects-consent]');
+    const objectsHoneypot = objectsRoot?.querySelector<HTMLInputElement>('[data-objects-honeypot]');
+    const objectsBtn = objectsRoot?.querySelector<HTMLButtonElement>('[data-objects-btn]');
+    const objectsError = objectsRoot?.querySelector<HTMLElement>('[data-objects-error]');
+    const objectsSuccess = objectsRoot?.querySelector<HTMLElement>('[data-objects-success]');
+    const objectsSuccessText = objectsRoot?.querySelector<HTMLElement>('[data-objects-success-text]');
+
+    if (objectsForm && objectsForm.dataset.bound !== 'true') {
+      objectsForm.dataset.bound = 'true';
+      const showObjectsError = (msg: string) => {
+        if (!objectsError) return;
+        objectsError.textContent = msg;
+        objectsError.hidden = false;
+      };
+      const clearObjectsError = () => {
+        if (!objectsError) return;
+        objectsError.textContent = '';
+        objectsError.hidden = true;
+      };
+
+      objectsEmail?.addEventListener('input', clearObjectsError);
+      objectsConsent?.addEventListener('change', clearObjectsError);
+
+      objectsForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!objectsRoot || !objectsEmail || !objectsConsent || !objectsBtn) return;
+
+        const email = objectsEmail.value.trim();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showObjectsError('Please enter a valid email address.');
+          objectsEmail.focus();
+          return;
+        }
+        if (!objectsConsent.checked) {
+          showObjectsError('Please check the consent box before joining.');
+          objectsConsent.focus();
+          return;
+        }
+
+        const interestObjects = Array.from(
+          objectsForm.querySelectorAll<HTMLInputElement>('[data-objects-interest]:checked')
+        ).map((el) => el.value);
+
+        clearObjectsError();
+        objectsBtn.disabled = true;
+        const prevLabel = objectsBtn.textContent || 'Join waitlist';
+        objectsBtn.textContent = 'Saving...';
+
+        const payload = {
+          email,
+          sourceForm: 'objects_waitlist' as const,
+          interestObjects,
+          visitorTimezone: getVisitorTimezone(),
+          consentGiven: true,
+          consentTimestamp: new Date().toISOString(),
+          consentTextVersion: CONSENT_TEXT_VERSION,
+          companyUrl: objectsHoneypot?.value || '',
+        };
+
+        try {
+          const endpoint = objectsRoot.dataset.endpoint || '/api/subscribe';
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            message?: string;
+            error?: string;
+          };
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || 'Unable to save right now. Please try again shortly.');
+          }
+
+          trackEvent('waitlist_joined', {
+            source_form: 'objects_waitlist',
+            interest_count: interestObjects.length,
+            ...(interestObjects.length > 0 ? { interests: interestObjects.join(',') } : {}),
+          });
+
+          objectsForm.hidden = true;
+          if (objectsSuccessText) {
+            objectsSuccessText.textContent =
+              data.message || `You're on the 2027 Objects waitlist with ${email}. We'll write before the first drop.`;
+          }
+          if (objectsSuccess) objectsSuccess.hidden = false;
+        } catch (err) {
+          showObjectsError(
+            err instanceof Error && err.message
+              ? err.message
+              : 'Unable to save right now. Please try again shortly.'
+          );
+          objectsBtn.disabled = false;
+          objectsBtn.textContent = prevLabel;
+        }
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSolarAndObjectsForms, { once: true });
+  } else {
+    initSolarAndObjectsForms();
+  }
+  document.addEventListener('astro:page-load', initSolarAndObjectsForms);
 </script>
