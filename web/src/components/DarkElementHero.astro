@@ -1322,8 +1322,8 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         whisperOffset
       ).text;
 
-      const shareParams = new URLSearchParams({ chart: chartArch.slug, d: birthDate });
-      if (birthTime) shareParams.set('t', birthTime);
+      // Strictly non-PII share link: emit archetype plate key only (zero birthDate/birthTime in URLs)
+      const shareParams = new URLSearchParams({ chart: chartArch.key });
 
       const personalPillarsStr = [
         bazi.pillars.year,
@@ -1363,9 +1363,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
             : `Your ${dmLabel} Day Master is shaped by strong ${secondary} and calls for more ${missing}. Enter your email for your full elemental reading & home material guide.`;
       }
       if (readingLink) {
-        const qs = new URLSearchParams({ d: birthDate });
-        if (birthTime) qs.set('t', birthTime);
-        readingLink.href = `/reading/${dmArch.slug}?${qs.toString()}`;
+        readingLink.href = `/reading/${dmArch.slug}`;
       }
       if (leadCard) {
         leadCard.hidden = false;
@@ -1389,26 +1387,15 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       }
     }
 
-    // Initial hydration: compute Live Moment (or load shared ?d= / ?chart= URL)
+    // Initial hydration: compute Live Moment (or load non-PII shared ?chart= archetype URL)
     const urlParams = new URLSearchParams(window.location.search);
     void (async () => {
       try {
-        const { calculateBaZiFiveElements } = await loadBazi();
         await computeLiveSnapshotForDate(new Date());
 
-        const sharedDate = urlParams.get('d');
-        const sharedTime = urlParams.get('t') || undefined;
         const sharedChart = urlParams.get('chart');
 
-        if (sharedDate && /^\d{4}-\d{2}-\d{2}$/.test(sharedDate)) {
-          setSelectValues(sharedDate, sharedTime);
-          const personalBazi = calculateBaZiFiveElements({
-            birthDate: sharedDate,
-            birthTime: sharedTime,
-            unknownTime: !sharedTime,
-          });
-          await applyPersonalUi(personalBazi, sharedDate, sharedTime, false);
-        } else if (sharedChart) {
+        if (sharedChart) {
           const wpArch = getWallpaperArchetypeBySlug(sharedChart);
           const legacyArch = !wpArch ? getArchetypeBySlug(sharedChart) : undefined;
           if (wpArch) {
@@ -1417,6 +1404,13 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
             liveState.readingSlug = wpArch.readingSlug;
             liveState.primary = wpArch.primary;
             liveState.secondary = wpArch.secondary;
+            liveState.ratios = {
+              Wood: wpArch.primary === 'Wood' ? 42 : wpArch.secondary === 'Wood' ? 28 : 10,
+              Fire: wpArch.primary === 'Fire' ? 42 : wpArch.secondary === 'Fire' ? 28 : 10,
+              Earth: wpArch.primary === 'Earth' ? 42 : wpArch.secondary === 'Earth' ? 28 : 10,
+              Metal: wpArch.primary === 'Metal' ? 42 : wpArch.secondary === 'Metal' ? 28 : 10,
+              Water: wpArch.primary === 'Water' ? 42 : wpArch.secondary === 'Water' ? 28 : 10,
+            };
             liveState.dayMasterStem = undefined;
             liveState.dayMasterPolarity = undefined;
             liveState.bazi = undefined;

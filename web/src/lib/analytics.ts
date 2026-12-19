@@ -1,5 +1,6 @@
 import { inject as injectVercelAnalytics } from '@vercel/analytics';
 import { injectSpeedInsights } from '@vercel/speed-insights';
+import { sanitizeUrlString } from '@/lib/urlSanitizer';
 
 /**
  * Unified Privacy-First Analytics Wrapper for wuxing.life (v6.2)
@@ -252,7 +253,8 @@ export function initAnalyticsNavigation(): void {
   if (window.__WUXING_ANALYTICS_NAV_BOUND__) return;
   window.__WUXING_ANALYTICS_NAV_BOUND__ = true;
 
-  const currentPath = () => `${window.location.pathname}${window.location.search}`;
+  const currentPath = () =>
+    sanitizeUrlString(`${window.location.pathname}${window.location.search}`);
   window.__WUXING_LAST_PAGE_PATH__ = currentPath();
 
   document.addEventListener('astro:page-load', () => {
@@ -262,10 +264,11 @@ export function initAnalyticsNavigation(): void {
 
     const { gaId, debug } = getPublicEnv();
     if (isLocalhostHost() && !debug) return;
-    if (gaId && typeof window.gtag === 'function') {
+    if ((gaId || debug) && typeof window.gtag === 'function') {
       window.gtag('event', 'page_view', {
         page_path: nextPath,
-        page_location: window.location.href,
+        page_location: sanitizeUrlString(window.location.href),
+        page_referrer: sanitizeUrlString(document.referrer),
         page_title: document.title,
       });
     }
@@ -273,7 +276,8 @@ export function initAnalyticsNavigation(): void {
 }
 
 /**
- * Initializes cookieless Vercel Analytics + Speed Insights once per browser session.
+ * Initializes cookieless Vercel Analytics + Speed Insights once per browser session,
+ * with `beforeSend` URL scrubbing so sensitive query params never reach Vercel telemetry.
  */
 export function initVercelTelemetry(): void {
   if (typeof window === 'undefined') return;
@@ -282,8 +286,19 @@ export function initVercelTelemetry(): void {
   window.__WUXING_VERCEL_TELEMETRY__ = true;
 
   try {
-    injectVercelAnalytics({ mode: 'production' });
-    injectSpeedInsights();
+    injectVercelAnalytics({
+      mode: 'production',
+      beforeSend: (event) => ({
+        ...event,
+        url: sanitizeUrlString(event.url),
+      }),
+    });
+    injectSpeedInsights({
+      beforeSend: (event) => ({
+        ...event,
+        url: sanitizeUrlString(event.url),
+      }),
+    });
   } catch {
     // Gracefully ignore if blocked by adblockers
   }

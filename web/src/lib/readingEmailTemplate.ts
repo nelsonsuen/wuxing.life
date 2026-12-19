@@ -142,10 +142,9 @@ export function buildElementalReadingEmail(data: ReadingEmailData): {
   textContent: string;
 } {
   const baseUrl = data.siteUrl.replace(/\/+$/, '');
-  const qs = new URLSearchParams({ chart: data.chartSlug });
-  if (data.birthDate) qs.set('d', data.birthDate);
-  if (data.birthTime) qs.set('t', data.birthTime);
-  const chartUrl = `${baseUrl}/?${qs.toString()}`;
+  const plateSlug = (data.wallpaperSlug || data.chartSlug).trim().toLowerCase();
+  // Strictly non-PII archetype plate URL: never include birthDate, birthTime, or email in outbound links
+  const chartUrl = `${baseUrl}/?chart=${encodeURIComponent(plateSlug)}`;
   const wallpaperUrl = `${baseUrl}/wallpapers/${encodeURIComponent(data.wallpaperSlug)}.webp`;
   const privacyUrl = `${baseUrl}/privacy`;
   const unsubscribeUrl =

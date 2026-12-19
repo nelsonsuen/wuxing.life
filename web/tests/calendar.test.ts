@@ -14,10 +14,13 @@ import {
 } from '../src/lib/brevoSegmentation.ts';
 import {
   buildUnsubscribeUrl,
+  createOpaqueUnsubscribeToken,
   sanitizeFourPillars,
   signUnsubscribeEmail,
+  verifyOpaqueUnsubscribeToken,
   verifyUnsubscribeSignature,
 } from '../src/lib/unsubscribeToken.ts';
+import { sanitizeUrlString } from '../src/lib/urlSanitizer.ts';
 import {
   isValidGregorianDate,
   validateBirthYear,
@@ -467,7 +470,14 @@ test('v6.3.2 HMAC Unsubscribe Tokens, Four Pillars Sanitization & Email 0 CAN-SP
 
   const signed = buildUnsubscribeUrl('https://wuxing.life', 'Reader@Example.com', secret);
   assert.equal(signed.isSigned, true);
-  assert.ok(signed.url.startsWith('https://wuxing.life/api/unsubscribe?email=reader%40example.com&sig='));
+  assert.ok(signed.url.startsWith('https://wuxing.life/api/unsubscribe?token=v2.'));
+  assert.ok(!signed.url.includes('reader'), 'Opaque unsubscribe URL must not expose plaintext email');
+  assert.ok(!signed.url.includes('@'), 'Opaque unsubscribe URL must not contain @');
+
+  const opaqueToken = createOpaqueUnsubscribeToken('Reader@Example.com', secret);
+  assert.equal(verifyOpaqueUnsubscribeToken(opaqueToken, secret), 'reader@example.com');
+  assert.equal(verifyOpaqueUnsubscribeToken(opaqueToken + 'x', secret), null);
+  assert.equal(verifyOpaqueUnsubscribeToken(opaqueToken, 'wrong-secret'), null);
 
   const fallback = buildUnsubscribeUrl('https://wuxing.life', 'Reader@Example.com', '');
   assert.equal(fallback.isSigned, false);
@@ -518,6 +528,69 @@ test('v6.3.2 HMAC Unsubscribe Tokens, Four Pillars Sanitization & Email 0 CAN-SP
   });
   assert.ok(emailNoAddr.htmlContent.includes('mailto:hello@wuxing.life?subject=Unsubscribe'));
   assert.ok(!emailNoAddr.htmlContent.includes('PO Box'));
+});
+
+test('v6.3.3 Privacy Hotfix: Email 0 URLs contain zero birthDate/birthTime/email & URL sanitizer strips PII params', () => {
+  const secret = 'test-hmac-secret-for-unit-tests-only';
+  const signed = buildUnsubscribeUrl('https://wuxing.life', 'private.user@example.com', secret);
+
+  const email = buildElementalReadingEmail({
+    email: 'private.user@example.com',
+    archetypeName: 'Morning Dew',
+    chartSlug: 'morning-dew',
+    wallpaperSlug: 'water-metal',
+    primaryElement: 'Water',
+    secondaryElement: 'Metal',
+    missingElement: 'Wood',
+    dayMasterStem: '癸',
+    dayMasterPolarity: 'Yin',
+    fourPillars: '庚午 · 己丑 · 癸巳 · 庚申',
+    elementPercentages: { wood: 0, fire: 16, earth: 29, metal: 35, water: 20 },
+    birthDate: '1991-01-23',
+    birthTime: '16:00',
+    siteUrl: 'https://wuxing.life',
+    unsubscribeUrl: signed.url,
+  });
+
+  // 1) Inspect EVERY href="..." in HTML
+  const hrefMatches = Array.from(email.htmlContent.matchAll(/href="([^"]+)"/g)).map((m) => m[1]);
+  assert.ok(hrefMatches.length >= 4);
+  for (const href of hrefMatches) {
+    assert.ok(!href.includes('1991-01-23'), `Birth date leaked into HTML href: ${href}`);
+    assert.ok(!href.includes('16:00') && !href.includes('16%3A00'), `Birth time leaked into HTML href: ${href}`);
+    assert.ok(!href.includes('private.user@example.com') && !href.includes('private.user%40'), `Email leaked into HTML href: ${href}`);
+    assert.ok(!/[?&](d|t|birthDate|birthTime|dob|email)=/i.test(href), `Sensitive param in HTML href: ${href}`);
+  }
+  assert.ok(hrefMatches.includes('https://wuxing.life/?chart=water-metal'));
+
+  // 2) Inspect EVERY https:// URL in plaintext body
+  const textUrls = Array.from(email.textContent.matchAll(/https?:\/\/\S+/g)).map((m) => m[0]);
+  assert.ok(textUrls.length >= 4);
+  for (const u of textUrls) {
+    assert.ok(!u.includes('1991-01-23'), `Birth date leaked into text URL: ${u}`);
+    assert.ok(!u.includes('16:00') && !u.includes('16%3A00'), `Birth time leaked into text URL: ${u}`);
+    assert.ok(!u.includes('private.user'), `Email leaked into text URL: ${u}`);
+  }
+  assert.ok(textUrls.includes('https://wuxing.life/?chart=water-metal'));
+
+  // 3) Visible body copy still preserves Four Pillars & Born date cleanly
+  assert.ok(email.htmlContent.includes('Born 1991-01-23'));
+  assert.ok(email.htmlContent.includes('庚午 · 己丑 · 癸巳 · 庚申'));
+
+  // 4) URL sanitizer strips all sensitive keys case-insensitively while preserving chart, archetype & utm_*
+  const dirty =
+    'https://wuxing.life/?chart=metal-water&birthDate=1991-01-23&birth_date=1991-01-23&BirthTime=16:00&dob=1991&d=1991-01-23&t=16:00&email=test@example.com&date=1991-01-23&time=16:00&utm_source=email&archetype=cut-quartz';
+  const clean = sanitizeUrlString(dirty);
+  assert.equal(
+    clean,
+    'https://wuxing.life/?chart=metal-water&utm_source=email&archetype=cut-quartz'
+  );
+
+  // Also works cleanly for relative URLs
+  assert.equal(
+    sanitizeUrlString('/?chart=water-metal&d=1991-01-23&t=16:00&utm_medium=newsletter'),
+    '/?chart=water-metal&utm_medium=newsletter'
+  );
 });
 
 test('Deterministic Generative Artifact: identical birthday always yields bit-identical geometry', () => {

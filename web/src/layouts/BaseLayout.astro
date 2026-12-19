@@ -80,6 +80,47 @@ const navItems = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Synchronous Defense-in-Depth URL PII Scrubber (runs BEFORE GA4, Clarity & Vercel telemetry) -->
+    <script is:inline>
+      (function () {
+        try {
+          var SENSITIVE = /^(birth_?date|birth_?time|dob|date|time|d|t|email|sig|token)$/i;
+          var EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+          var ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+          function scrubUrl(raw) {
+            if (!raw) return raw;
+            try {
+              var u = new URL(raw, window.location.origin);
+              var toRemove = [];
+              u.searchParams.forEach(function (v, k) {
+                if (SENSITIVE.test(k) || EMAIL_RE.test(v) || ISO_DATE_RE.test(v.trim())) {
+                  toRemove.push(k);
+                }
+              });
+              if (!toRemove.length) return raw;
+              for (var i = 0; i < toRemove.length; i++) {
+                u.searchParams.delete(toRemove[i]);
+              }
+              return u.toString();
+            } catch (e) {
+              return raw;
+            }
+          }
+          window.__WUXING_SCRUB_URL__ = scrubUrl;
+          if (window.location.search) {
+            var cleaned = scrubUrl(window.location.href);
+            if (cleaned !== window.location.href && window.history && window.history.replaceState) {
+              var parsed = new URL(cleaned);
+              window.history.replaceState(
+                window.history.state,
+                '',
+                parsed.pathname + parsed.search + parsed.hash
+              );
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {shouldNoindex && <meta name="robots" content="noindex, nofollow" />}
@@ -173,8 +214,19 @@ const navItems = [
               });
             }
 
+            var scrub =
+              typeof window.__WUXING_SCRUB_URL__ === 'function'
+                ? window.__WUXING_SCRUB_URL__
+                : function (u) {
+                    return u;
+                  };
             gtag('js', new Date());
-            gtag('config', gaId, { send_page_view: true, anonymize_ip: true });
+            gtag('config', gaId, {
+              send_page_view: true,
+              anonymize_ip: true,
+              page_location: scrub(window.location.href),
+              page_referrer: scrub(document.referrer),
+            });
 
             if (!window.__WUXING_GA_LOADED__) {
               window.__WUXING_GA_LOADED__ = true;

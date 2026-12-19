@@ -289,7 +289,7 @@ const jsonLd = {
 
 <script>
   import type { FiveElement } from '@/utils/baziCalculator';
-  import { ARCHETYPES, getArchetypeBySlug, getArchetypeByStem } from '@/utils/archetypes';
+  import { ARCHETYPES, getArchetypeBySlug } from '@/utils/archetypes';
   import {
     computeArtifactSpec,
     drawGenerativeArtifact,
@@ -321,85 +321,15 @@ const jsonLd = {
     if (!hero || !canvas) return;
 
     const initialSlug = hero.dataset.initialSlug || 'garden-clay';
-    let activeArchetype = getArchetypeBySlug(initialSlug) ?? ARCHETYPES[0];
+    const activeArchetype = getArchetypeBySlug(initialSlug) ?? ARCHETYPES[0];
 
-    const params = new URLSearchParams(window.location.search);
-    const dParam = params.get('d')?.trim() || '';
-    const tParam = params.get('t')?.trim() || '';
-
-    let ratios: ArtifactRatios = defaultRatiosForElement(activeArchetype.element);
-    let dominant: FiveElement = activeArchetype.element;
-    let lacking: FiveElement = activeArchetype.balancingElement;
-    let seedKey = `archetype|${activeArchetype.slug}`;
-    let dateLabel = `${activeArchetype.polarity} ${activeArchetype.element}`;
-    let birthDateUsed = '';
-    let birthTimeUsed = '';
-
-    if (dParam && /^\d{4}-\d{2}-\d{2}$/.test(dParam)) {
-      try {
-        const { calculateBaZiFiveElements } = await import('@/utils/baziCalculator');
-        const hasTime = Boolean(tParam && /^\d{2}:\d{2}$/.test(tParam));
-        const calc = calculateBaZiFiveElements({
-          birthDate: dParam,
-          birthTime: hasTime ? tParam : undefined,
-          unknownTime: !hasTime,
-        });
-
-        const trueArchetype = getArchetypeByStem(calc.dayMaster.stem);
-        ratios = { ...calc.percentages };
-        dominant = calc.dominantElement;
-        lacking = calc.lackingElement;
-        birthDateUsed = dParam;
-        birthTimeUsed = hasTime ? tParam : '';
-        seedKey = `${dParam}|${birthTimeUsed || 'unknown'}`;
-        dateLabel = hasTime
-          ? `${dParam} · ${tParam} · Local time`
-          : `${dParam} · Birth time not added`;
-
-        // If ?d= produces a different Day Master archetype than the route slug, trust calculation and correct!
-        if (trueArchetype.slug !== activeArchetype.slug) {
-          activeArchetype = trueArchetype;
-          const correctedQuery = new URLSearchParams({ d: dParam });
-          if (hasTime) correctedQuery.set('t', tParam);
-          const correctedPath = `/reading/${trueArchetype.slug}?${correctedQuery.toString()}`;
-          window.history.replaceState(null, '', correctedPath);
-
-          const banner = document.getElementById('reading-correction-banner');
-          if (banner) {
-            banner.textContent = `Corrected to ${trueArchetype.name} (${trueArchetype.polarity} ${trueArchetype.element}) from local calendar calculation for ${dParam}.`;
-            banner.classList.remove('hidden');
-          }
-
-          // Update visible editorial copy to match the true calculated archetype
-          document.title = `${trueArchetype.name} (${trueArchetype.polarity} ${trueArchetype.element}) — Five-Element Reading | wuxing.life`;
-          const setText = (id: string, val: string) => {
-            const el = document.getElementById(id);
-            if (el) el.textContent = val;
-          };
-          setText('reading-polarity', `${trueArchetype.polarity} ${trueArchetype.element} · Day Master Archetype`);
-          setText('reading-title', trueArchetype.name);
-          setText('reading-one-line', trueArchetype.oneLine);
-          setText('reading-body-heading', `Understanding ${trueArchetype.name}`);
-          setText('reading-nature', trueArchetype.nature);
-          setText('reading-in-balance', trueArchetype.inBalance);
-          setText('reading-out-balance', trueArchetype.outOfBalance);
-          setText('reading-space', trueArchetype.spacePrescription);
-          setText('reading-rhythm', trueArchetype.dailyRhythm);
-
-          const matWrap = document.getElementById('reading-materials');
-          if (matWrap) {
-            matWrap.innerHTML = trueArchetype.materials
-              .map(
-                (m) =>
-                  `<span class="border border-[#DCD6C9] bg-[#FAF8F3] px-3 py-1 font-mono text-[11px] text-[#24262B]">${m}</span>`
-              )
-              .join('');
-          }
-        }
-      } catch {
-        // Keep archetype default if invalid query date
-      }
-    }
+    const ratios: ArtifactRatios = defaultRatiosForElement(activeArchetype.element);
+    const dominant: FiveElement = activeArchetype.element;
+    const lacking: FiveElement = activeArchetype.balancingElement;
+    const seedKey = `archetype|${activeArchetype.slug}`;
+    const dateLabel = `${activeArchetype.polarity} ${activeArchetype.element}`;
+    const birthDateUsed = '';
+    const birthTimeUsed = '';
 
     const spec: ArtifactSpec = computeArtifactSpec(seedKey, ratios, dominant, lacking);
 
