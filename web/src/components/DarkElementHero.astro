@@ -1,10 +1,11 @@
 ---
-// Wuxing.life Hero v6.3.1 — 25 Native 1290×2796 Abstract Oil-and-Ink Master Plates + Live iPhone Lockscreen Preview
+// Wuxing.life Hero v6.5 — Editorial Gallery Minimalism (Borderless State 1, Hairline Date Row, Unified Left/Right Height)
 // - All 25 native 1290×2796 WebP master plates wired 1:1 via wallpaperArchetypes.ts
 // - Fortune Slip cleanly feature-flagged OFF (ENABLE_FORTUNE_SLIP = false) until age-tiered whisper library ships
 // - Realistic HTML/CSS-only iPhone Lockscreen overlay (Dynamic Island, live en-US visitor date/time,
 //   frosted bottom flashlight/camera controls & Home Indicator) — strictly NEVER baked into exported PNGs
-// - 100% English UI, custom locale-free Month/Day/4-digit Year/Time controls, GDPR-safe deferred lead capture
+// - 100% English UI (zero Chinese characters or BaZi pillar clutter in Hero), custom locale-free hairline controls,
+//   progressive optional birth-time disclosure, GDPR-safe deferred lead capture (full Four Pillars sent internally to /api/subscribe)
 import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
 ---
 
@@ -21,377 +22,460 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     style="
       background-color: #0D0D0D;
       background-image:
-        radial-gradient(ellipse 46% 52% at 74% 46%, rgba(249, 245, 236, 0.085) 0%, rgba(13, 13, 13, 0) 72%),
-        radial-gradient(ellipse 42% 38% at 22% 30%, rgba(201, 146, 74, 0.045) 0%, rgba(13, 13, 13, 0) 70%);
+        radial-gradient(ellipse 44% 50% at 75% 48%, rgba(249, 245, 236, 0.08) 0%, rgba(13, 13, 13, 0) 72%),
+        radial-gradient(ellipse 40% 36% at 22% 32%, rgba(201, 146, 74, 0.04) 0%, rgba(13, 13, 13, 0) 70%);
     "
   ></div>
 
-  <!-- Foreground Stage (compact on 390px mobile so vivid oil impasto & live clock peek above the fold) -->
+  <!-- Foreground Gallery Stage -->
   <div
     id="hero-stage"
-    class="relative z-10 mx-auto w-full max-w-6xl px-4 pt-[62px] pb-8 sm:px-5 md:px-8 md:pt-[86px] md:pb-12"
+    class="relative z-10 mx-auto w-full max-w-6xl px-4 pt-[68px] pb-16 sm:px-6 md:px-8 lg:my-auto lg:pt-[84px] lg:pb-10"
   >
-    <div class="grid grid-cols-1 items-start gap-y-3.5 sm:gap-y-6 lg:grid-cols-12 lg:items-center lg:gap-x-12 lg:gap-y-5">
-      <!-- BLOCK 1 (order-1 mobile, left col row 1 desktop): Status Pill, Headline, Subheadline, 5-Element Bar -->
+    <div
+      id="hero-grid"
+      class="grid grid-cols-1 items-start gap-y-0 lg:grid-cols-12 lg:items-stretch lg:gap-x-14"
+    >
+      <!-- LEFT COLUMN (transparent `contents` on <1024px for interleaved mobile State 2 ordering; stretched flex column on Desktop) -->
       <div
-        id="hero-header-block"
-        class="order-1 flex flex-col lg:col-span-7 lg:col-start-1 lg:row-start-1"
+        id="hero-left-col"
+        class="contents lg:col-span-7 lg:flex lg:flex-col lg:justify-between"
       >
-        <div class="flex min-h-[26px] flex-wrap items-center gap-3">
-          <div
-            id="hero-status-pill"
-            class="inline-flex items-center gap-2 rounded-full border border-white/14 bg-white/[0.04] px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-[#EAE5DC] uppercase sm:px-3.5 sm:py-1.5 sm:text-[10.5px]"
+        <!-- BLOCK 1 (order-1 mobile, top-flush desktop): Borderless Live Moment Line / State 2 Blueprint Eyebrow -->
+        <div
+          id="hero-eyebrow-block"
+          class="order-1 flex flex-wrap items-center gap-x-3 gap-y-1 leading-none"
+        >
+          <!-- State 1 Borderless Live Line (NO pill border, NO "LIVE", NO "Right Now") -->
+          <p
+            id="hero-live-eyebrow"
+            class="inline-flex flex-wrap items-center gap-2 text-[13px] leading-tight text-[#B5AFA5] sm:text-[14px]"
           >
-            <span id="hero-live-dot-wrap" class="relative flex h-2 w-2" aria-hidden="true">
+            <span id="hero-live-dot-wrap" class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
               <span class="hero-live-ping absolute inline-flex h-full w-full rounded-full bg-[#D96B52] opacity-80"></span>
               <span class="relative inline-flex h-2 w-2 rounded-full bg-[#D96B52]"></span>
             </span>
-            <span id="hero-badge-text" class="tabular-nums">LIVE · CALENDAR</span>
-          </div>
+            <span>
+              This moment is{' '}
+              <em
+                id="hero-live-chart-name"
+                class="hero-italic-serif text-[1.12em] font-medium text-[#E7D8BE]"
+              >Cedar Grove</em>
+              <span
+                id="hero-live-clock"
+                class="ml-1.5 font-mono text-[11.5px] tracking-[0.06em] text-[#8D8880] tabular-nums"
+              ></span>
+            </span>
+          </p>
 
-          <button
-            id="hero-reset-live-btn"
-            type="button"
+          <!-- State 2 Borderless Eyebrow + Reset Link (hidden in State 1) -->
+          <div
+            id="hero-personal-eyebrow"
             hidden
-            class="cursor-pointer font-mono text-[10.5px] tracking-[0.08em] text-[#B8B2A7] underline underline-offset-4 transition hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white sm:text-[11px]"
+            class="flex flex-wrap items-center gap-3.5"
           >
-            Reset to Live
-          </button>
+            <span class="font-mono text-[10.5px] tracking-[0.16em] text-[#A8A298] uppercase">
+              Your Elemental Blueprint
+            </span>
+            <button
+              id="hero-reset-live-btn"
+              type="button"
+              class="cursor-pointer font-mono text-[10.5px] tracking-[0.08em] text-[#B8B2A7] underline decoration-white/30 underline-offset-4 transition hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white"
+            >
+              Reset to Live
+            </button>
+          </div>
         </div>
 
-        <h1
-          id="hero-headline"
-          class="hero-h1 mt-2.5 font-serif text-[1.66rem] font-normal leading-[1.09] tracking-[-0.02em] text-[#F9F7F4] sm:mt-4 sm:text-[2.75rem] lg:max-w-[19ch] lg:text-[3.15rem]"
+        <!-- BLOCK 2 (order-2 mobile, middle breathing zone desktop): Editorial Headline, Calm Subcopy & State 2 Balance Bar -->
+        <div
+          id="hero-copy-block"
+          class="order-2 mt-3.5 flex flex-col lg:mt-0"
         >
-          Your five-element chart, distilled into a lockscreen.
-        </h1>
-
-        <p
-          id="hero-live-line"
-          class="mt-1.5 max-w-[520px] font-mono text-[10.5px] leading-[1.45] tracking-[0.02em] text-[#C8C2B7] sm:mt-2.5 sm:text-[11.5px]"
-        >
-          A child born at this exact second carries a <span id="hero-chart-name" class="text-[#E7D8BE]">Cedar Grove</span> chart.
-        </p>
-
-        <p
-          id="hero-subheadline"
-          class="mt-1.5 max-w-[520px] text-[12.5px] leading-[1.42] text-[#B9B3A8] sm:mt-2.5 sm:text-[15px] sm:leading-[1.58]"
-        >
-          Cedar Grove — Wood Day Master, shaped by strong Earth. Enter your birth date below to reveal your personal elemental lockscreen.
-        </p>
-
-        <!-- Clean English 5-Element Horizontal Balance Bar (fits cleanly on 1 row on 390px mobile) -->
-        <div class="mt-3 max-w-[520px] sm:mt-5">
-          <div
-            id="hero-balance-bar"
-            class="flex h-1.5 w-full overflow-hidden rounded-full bg-white/10 sm:h-2"
-            role="img"
-            aria-label="Five-element balance proportions"
+          <h1
+            id="hero-headline"
+            class="hero-h1 font-serif text-[2.05rem] font-normal leading-[1.1] tracking-[-0.02em] text-[#F9F7F4] sm:text-[2.8rem] sm:leading-[1.08] lg:max-w-[16ch] lg:text-[3.35rem] lg:leading-[1.06]"
           >
-            <div data-bar="Wood" class="h-full bg-[#4F8F6A] transition-all duration-700 ease-out" style="width: 28%"></div>
-            <div data-bar="Fire" class="h-full bg-[#C95C42] transition-all duration-700 ease-out" style="width: 12%"></div>
-            <div data-bar="Earth" class="h-full bg-[#C59454] transition-all duration-700 ease-out" style="width: 24%"></div>
-            <div data-bar="Metal" class="h-full bg-[#C5C9CF] transition-all duration-700 ease-out" style="width: 16%"></div>
-            <div data-bar="Water" class="h-full bg-[#4E80A6] transition-all duration-700 ease-out" style="width: 20%"></div>
-          </div>
+            What does your birthday look like?
+          </h1>
 
-          <div
-            id="hero-balance-labels"
-            class="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-mono text-[9.5px] tracking-[0.02em] text-[#A8A298] sm:mt-2.5 sm:justify-start sm:gap-x-4 sm:text-[10.5px] sm:tracking-[0.06em]"
+          <p
+            id="hero-subheadline"
+            class="mt-3 max-w-[490px] text-[14.5px] leading-[1.58] text-[#B9B3A8] sm:mt-4 sm:text-[15.5px] sm:leading-[1.62]"
           >
-            <span class="inline-flex items-center gap-1 sm:gap-1.5">
-              <span class="h-1.5 w-1.5 rounded-full bg-[#4F8F6A]" aria-hidden="true"></span>
-              <span>Wood <strong data-pct="Wood" class="font-medium text-[#F5F2EC] tabular-nums">28%</strong></span>
-            </span>
-            <span class="inline-flex items-center gap-1 sm:gap-1.5">
-              <span class="h-1.5 w-1.5 rounded-full bg-[#C95C42]" aria-hidden="true"></span>
-              <span>Fire <strong data-pct="Fire" class="font-medium text-[#F5F2EC] tabular-nums">12%</strong></span>
-            </span>
-            <span class="inline-flex items-center gap-1 sm:gap-1.5">
-              <span class="h-1.5 w-1.5 rounded-full bg-[#C59454]" aria-hidden="true"></span>
-              <span>Earth <strong data-pct="Earth" class="font-medium text-[#F5F2EC] tabular-nums">24%</strong></span>
-            </span>
-            <span class="inline-flex items-center gap-1 sm:gap-1.5">
-              <span class="h-1.5 w-1.5 rounded-full bg-[#C5C9CF]" aria-hidden="true"></span>
-              <span>Metal <strong data-pct="Metal" class="font-medium text-[#F5F2EC] tabular-nums">16%</strong></span>
-            </span>
-            <span class="inline-flex items-center gap-1 sm:gap-1.5">
-              <span class="h-1.5 w-1.5 rounded-full bg-[#4E80A6]" aria-hidden="true"></span>
-              <span>Water <strong data-pct="Water" class="font-medium text-[#F5F2EC] tabular-nums">20%</strong></span>
-            </span>
-          </div>
+            Wuxing, the Chinese system of five elements, turns your birth date into a unique blend of nature. See yours as a free lockscreen.
+          </p>
 
-          <!-- Quiet Mainstream BaZi Verification Strip (Four Pillars + Surface Counts + Collapsible Full Chart) -->
-          <div
-            id="hero-chart-meta"
-            hidden
-            data-clarity-mask="true"
-            class="mt-2.5 border-t border-white/10 pt-2 font-mono text-[9.5px] text-[#9A948B] sm:mt-3 sm:pt-2.5 sm:text-[10px]"
-          >
-            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <span class="inline-flex flex-wrap items-center gap-x-1.5">
-                <span class="tracking-[0.08em] text-[#78736B] uppercase">Four Pillars</span>
-                <span id="hero-pillars-text" class="tracking-[0.04em] text-[#DED8CE]"></span>
-                <span id="hero-pillars-labels" class="text-[9px] text-[#78736B]">(Year · Month · Day · Hour)</span>
+          <!-- State 2 ONLY: 5-Element Horizontal Balance Bar + Quiet Calculator Link (strictly hidden in State 1) -->
+          <div id="hero-balance-section" hidden class="mt-4 max-w-[500px] sm:mt-5">
+            <div
+              id="hero-balance-bar"
+              class="flex h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+              role="img"
+              aria-label="Five-element balance proportions"
+            >
+              <div data-bar="Wood" class="h-full bg-[#4F8F6A] transition-all duration-700 ease-out" style="width: 28%"></div>
+              <div data-bar="Fire" class="h-full bg-[#C95C42] transition-all duration-700 ease-out" style="width: 12%"></div>
+              <div data-bar="Earth" class="h-full bg-[#C59454] transition-all duration-700 ease-out" style="width: 24%"></div>
+              <div data-bar="Metal" class="h-full bg-[#C5C9CF] transition-all duration-700 ease-out" style="width: 16%"></div>
+              <div data-bar="Water" class="h-full bg-[#4E80A6] transition-all duration-700 ease-out" style="width: 20%"></div>
+            </div>
+
+            <div
+              id="hero-balance-labels"
+              class="mt-2 flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1 font-mono text-[9.5px] tracking-[0.01em] text-[#A8A298] sm:mt-2.5 sm:justify-start sm:gap-x-4 sm:text-[10.5px] sm:tracking-[0.05em]"
+            >
+              <span class="inline-flex items-center gap-1 whitespace-nowrap sm:gap-1.5">
+                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#4F8F6A]" aria-hidden="true"></span>
+                <span>Wood <strong data-pct="Wood" class="font-medium text-[#F5F2EC] tabular-nums">28%</strong></span>
               </span>
+              <span class="inline-flex items-center gap-1 whitespace-nowrap sm:gap-1.5">
+                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C95C42]" aria-hidden="true"></span>
+                <span>Fire <strong data-pct="Fire" class="font-medium text-[#F5F2EC] tabular-nums">12%</strong></span>
+              </span>
+              <span class="inline-flex items-center gap-1 whitespace-nowrap sm:gap-1.5">
+                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C59454]" aria-hidden="true"></span>
+                <span>Earth <strong data-pct="Earth" class="font-medium text-[#F5F2EC] tabular-nums">24%</strong></span>
+              </span>
+              <span class="inline-flex items-center gap-1 whitespace-nowrap sm:gap-1.5">
+                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C5C9CF]" aria-hidden="true"></span>
+                <span>Metal <strong data-pct="Metal" class="font-medium text-[#F5F2EC] tabular-nums">16%</strong></span>
+              </span>
+              <span class="inline-flex items-center gap-1 whitespace-nowrap sm:gap-1.5">
+                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#4E80A6]" aria-hidden="true"></span>
+                <span>Water <strong data-pct="Water" class="font-medium text-[#F5F2EC] tabular-nums">20%</strong></span>
+              </span>
+            </div>
+
+            <div class="mt-2.5 sm:mt-3">
+              <a
+                id="hero-full-pillars-link"
+                href="/calculator"
+                class="inline-flex items-center font-mono text-[10.5px] tracking-[0.06em] text-[#B8B2A7] underline decoration-white/25 underline-offset-4 transition hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white sm:text-[11px]"
+              >
+                View full Four Pillars →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOCK 3 (order-3 mobile, bottom-flush desktop in State 1): Borderless Hairline Date Row + Progressive Birth Time + CTA -->
+        <div
+          id="hero-birth-block"
+          class="order-3 mt-5 w-full max-w-[490px] lg:mt-0"
+        >
+          <!-- State 2 Collapsed Single-Line Soft Tonal Summary Bar (hidden in State 1) -->
+          <div
+            id="hero-birth-summary"
+            hidden
+            class="flex items-center justify-between gap-3 rounded-lg border border-white/[0.06] bg-white/[0.04] px-3.5 py-2.5 sm:px-4"
+          >
+            <div class="flex min-w-0 items-center gap-2 font-mono text-[11px] tracking-[0.04em] text-[#E6E0D6] sm:text-[11.5px]">
+              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#E7D8BE]" aria-hidden="true"></span>
+              <span id="hero-birth-summary-text" data-clarity-mask="true" class="truncate tabular-nums">Born Apr 12, 1992 · 9:00 AM</span>
+            </div>
+
+            <button
+              id="hero-edit-birth-btn"
+              type="button"
+              class="shrink-0 cursor-pointer font-mono text-[11px] tracking-[0.08em] text-[#C8C2B7] underline decoration-white/25 underline-offset-4 transition hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white"
+            >
+              Edit
+            </button>
+          </div>
+
+          <!-- Borderless Editorial Hairline Form (zero outer card border, zero boxed inputs) -->
+          <form
+            id="hero-birthday-form"
+            data-clarity-mask="true"
+            class="w-full"
+            novalidate
+          >
+            <!-- Single Horizontal Hairline Row on BOTH Desktop & Mobile 390px: Month (42%) · Day (26%) · YYYY (32%) -->
+            <div class="grid grid-cols-[42fr_26fr_32fr] gap-4 sm:gap-6">
+              <!-- Month -->
+              <div class="min-w-0">
+                <label
+                  for="hero-birth-month"
+                  class="block font-mono text-[9.5px] tracking-[0.14em] text-[#8E8982] uppercase"
+                >
+                  Month
+                </label>
+                <div class="relative mt-0.5">
+                  <select
+                    id="hero-birth-month"
+                    name="birthMonth"
+                    aria-label="Birth month"
+                    data-clarity-mask="true"
+                    class="hero-hairline-select h-11 min-h-[44px] w-full appearance-none rounded-none border-0 border-b border-white/22 bg-transparent pr-6 pl-0 font-sans text-[16px] text-[#F9F7F4] transition-colors focus:border-white/80 focus:outline-none lg:text-[15px] [color-scheme:dark]"
+                  >
+                    <option value="">Month</option>
+                    <option value="01">Jan</option>
+                    <option value="02">Feb</option>
+                    <option value="03">Mar</option>
+                    <option value="04">Apr</option>
+                    <option value="05">May</option>
+                    <option value="06">Jun</option>
+                    <option value="07">Jul</option>
+                    <option value="08">Aug</option>
+                    <option value="09">Sep</option>
+                    <option value="10">Oct</option>
+                    <option value="11">Nov</option>
+                    <option value="12">Dec</option>
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-0.5 h-3.5 w-3.5 -translate-y-1/2 text-[#8E8980]" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Day -->
+              <div class="min-w-0">
+                <label
+                  for="hero-birth-day"
+                  class="block font-mono text-[9.5px] tracking-[0.14em] text-[#8E8982] uppercase"
+                >
+                  Day
+                </label>
+                <div class="relative mt-0.5">
+                  <select
+                    id="hero-birth-day"
+                    name="birthDay"
+                    aria-label="Birth day"
+                    data-clarity-mask="true"
+                    class="hero-hairline-select h-11 min-h-[44px] w-full appearance-none rounded-none border-0 border-b border-white/22 bg-transparent pr-5 pl-0 font-sans text-[16px] text-[#F9F7F4] transition-colors focus:border-white/80 focus:outline-none lg:text-[15px] [color-scheme:dark]"
+                  >
+                    <option value="">Day</option>
+                    {Array.from({ length: 31 }, (_, i) => {
+                      const d = String(i + 1).padStart(2, '0');
+                      return <option value={d}>{d}</option>;
+                    })}
+                  </select>
+                  <svg class="pointer-events-none absolute top-1/2 right-0.5 h-3.5 w-3.5 -translate-y-1/2 text-[#8E8980]" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Year (4-digit validated numeric input, never pre-filled) -->
+              <div class="min-w-0">
+                <label
+                  for="hero-birth-year"
+                  class="block font-mono text-[9.5px] tracking-[0.14em] text-[#8E8982] uppercase"
+                >
+                  Year
+                </label>
+                <div class="mt-0.5">
+                  <input
+                    id="hero-birth-year"
+                    name="birthYear"
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]{4}"
+                    maxlength="4"
+                    placeholder="YYYY"
+                    autocomplete="bday-year"
+                    aria-label="Birth year"
+                    data-clarity-mask="true"
+                    class="h-11 min-h-[44px] w-full rounded-none border-0 border-b border-white/22 bg-transparent px-0 font-sans text-[16px] text-[#F9F7F4] placeholder:text-[#827D76] transition-colors focus:border-white/80 focus:outline-none lg:text-[15px]"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Progressive Optional Birth Time Disclosure -->
+            <div class="mt-3">
               <button
-                id="hero-chart-details-toggle"
+                id="hero-time-toggle"
                 type="button"
                 aria-expanded="false"
-                aria-controls="hero-chart-details"
-                class="cursor-pointer font-mono text-[9.5px] tracking-[0.08em] text-[#C8C2B7] underline decoration-white/25 underline-offset-3 uppercase transition hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white"
+                aria-controls="hero-time-row"
+                class="inline-flex cursor-pointer items-center gap-1 py-1 text-[12.5px] text-[#A39E96] transition hover:text-[#EAE5DC] focus:outline-2 focus:outline-offset-2 focus:outline-white"
               >
-                Full Chart
+                + Add birth time (optional)
+              </button>
+
+              <div
+                id="hero-time-row"
+                hidden
+                class="relative mt-2 flex flex-col gap-2.5 sm:flex-row sm:items-end sm:gap-5"
+              >
+                <div class="w-full sm:w-44">
+                  <label
+                    for="hero-birth-time"
+                    class="block font-mono text-[9.5px] tracking-[0.14em] text-[#8E8982] uppercase"
+                  >
+                    Birth Time
+                  </label>
+                  <div class="relative mt-0.5">
+                    <select
+                      id="hero-birth-time"
+                      name="birthTime"
+                      aria-label="Birth time optional"
+                      data-clarity-mask="true"
+                      class="hero-hairline-select h-11 min-h-[44px] w-full appearance-none rounded-none border-0 border-b border-white/22 bg-transparent pr-6 pl-0 font-sans text-[16px] text-[#F9F7F4] transition-colors focus:border-white/80 focus:outline-none lg:text-[15px] [color-scheme:dark]"
+                    >
+                      <option value="">Optional</option>
+                      <option value="00:00">12:00 AM</option>
+                      <option value="01:00">1:00 AM</option>
+                      <option value="02:00">2:00 AM</option>
+                      <option value="03:00">3:00 AM</option>
+                      <option value="04:00">4:00 AM</option>
+                      <option value="05:00">5:00 AM</option>
+                      <option value="06:00">6:00 AM</option>
+                      <option value="07:00">7:00 AM</option>
+                      <option value="08:00">8:00 AM</option>
+                      <option value="09:00">9:00 AM</option>
+                      <option value="10:00">10:00 AM</option>
+                      <option value="11:00">11:00 AM</option>
+                      <option value="12:00">12:00 PM</option>
+                      <option value="13:00">1:00 PM</option>
+                      <option value="14:00">2:00 PM</option>
+                      <option value="15:00">3:00 PM</option>
+                      <option value="16:00">4:00 PM</option>
+                      <option value="17:00">5:00 PM</option>
+                      <option value="18:00">6:00 PM</option>
+                      <option value="19:00">7:00 PM</option>
+                      <option value="20:00">8:00 PM</option>
+                      <option value="21:00">9:00 PM</option>
+                      <option value="22:00">10:00 PM</option>
+                      <option value="23:00">11:00 PM</option>
+                    </select>
+                    <svg class="pointer-events-none absolute top-1/2 right-0.5 h-3.5 w-3.5 -translate-y-1/2 text-[#8E8980]" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Quiet Standard Clock Time + Viewport-Clamped Late-Night Rule Popover -->
+                <div class="flex items-center gap-1.5 pb-1 font-mono text-[10px] tracking-[0.04em] text-[#8B867E]">
+                  <span>Standard clock time</span>
+                  <details id="hero-late-night-details" class="static inline-block sm:relative">
+                    <summary
+                      id="hero-late-night-toggle"
+                      aria-label="Late night birth time rule (23:00–23:59)"
+                      class="inline-flex h-4.5 w-4.5 cursor-pointer list-none items-center justify-center rounded-full border border-white/25 text-[9.5px] text-[#C8C2B7] transition hover:border-white/60 hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white [&::-webkit-details-marker]:hidden"
+                    >
+                      ?
+                    </summary>
+                    <div
+                      id="hero-late-night-popover"
+                      role="note"
+                      class="absolute inset-x-0 bottom-8 z-30 mx-auto w-full max-w-[336px] rounded-lg border border-white/14 bg-[#181715] p-3 text-left font-sans text-[11.5px] leading-relaxed text-[#DCD6CB] shadow-[0_12px_32px_rgba(0,0,0,0.65)] sm:inset-x-auto sm:left-0 sm:mx-0 sm:w-72"
+                    >
+                      Late night rule (23:00–23:59): counted under the next day's Day Pillar following mainstream BaZi convention. Birth time is evaluated in standard clock time without longitude adjustment.
+                    </div>
+                  </details>
+                </div>
+              </div>
+            </div>
+
+            <!-- Primary White Editorial CTA + Minimal Micro-Copy -->
+            <div class="mt-5 flex items-center gap-3 sm:mt-6">
+              <button
+                id="hero-reveal-btn"
+                type="submit"
+                class="flex h-12 min-h-[44px] w-full cursor-pointer items-center justify-center rounded-full bg-[#F9F7F4] px-8 font-sans text-[14px] font-medium tracking-[0.015em] text-[#0D0D0D] transition hover:bg-white focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-wait disabled:opacity-60 sm:w-auto sm:min-w-[200px]"
+              >
+                <span id="hero-reveal-label">Show me →</span>
+              </button>
+
+              <button
+                id="hero-cancel-edit-btn"
+                type="button"
+                hidden
+                class="h-12 min-h-[44px] shrink-0 cursor-pointer rounded-full px-3 font-mono text-[11px] tracking-[0.08em] text-[#A8A298] underline underline-offset-4 transition hover:text-white"
+              >
+                Cancel
               </button>
             </div>
 
-            <p id="hero-surface-caption" class="mt-1 leading-relaxed text-[#847F76]"></p>
+            <p class="mt-2.5 text-center font-mono text-[10.5px] leading-none tracking-[0.05em] text-[#8D8880] sm:text-left">
+              Free · No email required
+            </p>
 
-            <div
-              id="hero-chart-details"
-              hidden
-              class="mt-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[10px] leading-relaxed text-[#C8C2B7]"
-            >
-              <div id="hero-chart-details-grid" class="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4"></div>
-            </div>
-          </div>
+            <p id="hero-form-error" role="alert" hidden class="mt-2 font-mono text-xs text-[#F2A08D]"></p>
+          </form>
         </div>
-      </div>
 
-      <!-- BLOCK 2 (order-2 mobile, left col row 2 desktop): 100% English Birth Input Form + State 2 Collapsed Summary Bar -->
-      <div
-        id="hero-birth-block"
-        class="order-2 max-w-[520px] lg:col-span-7 lg:col-start-1 lg:row-start-2"
-      >
-        <!-- State 2 Collapsed Single-Line Summary Bar (hidden in State 1) -->
+        <!-- BLOCK 5 (order-5 mobile — BELOW ARTWORK!, bottom-flush desktop in State 2): Soft-Surfaced Deferred Lead Capture -->
         <div
-          id="hero-birth-summary"
+          id="hero-lead-card"
           hidden
-          class="flex items-center justify-between gap-3 rounded-lg border border-white/14 bg-white/[0.04] px-3.5 py-2.5 sm:px-4 sm:py-3"
+          aria-live="polite"
+          class="order-5 mt-8 w-full max-w-[490px] rounded-xl border border-white/[0.06] bg-white/[0.04] p-4 opacity-0 transition-opacity duration-500 sm:p-5 lg:mt-0"
         >
-          <div class="flex min-w-0 items-center gap-2 font-mono text-[11px] tracking-[0.05em] text-[#EAE5DC] sm:text-[11.5px]">
-            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#E7D8BE]" aria-hidden="true"></span>
-            <span id="hero-birth-summary-text" data-clarity-mask="true" class="truncate tabular-nums">Born Apr 12, 1992 · 9:00 AM</span>
-          </div>
+          <p id="hero-lead-hook" class="text-[13.5px] leading-relaxed text-[#E5DFD5]"></p>
 
-          <button
-            id="hero-edit-birth-btn"
-            type="button"
-            class="shrink-0 cursor-pointer font-mono text-[11px] tracking-[0.08em] text-[#D7D1C6] underline underline-offset-4 transition hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white"
-          >
-            Edit
-          </button>
-        </div>
-
-        <!-- Expanded 100% English Birth Input Card (zero native OS date/time locale leakage!) -->
-        <form
-          id="hero-birthday-form"
-          data-clarity-mask="true"
-          class="rounded-xl border border-white/12 bg-white/[0.03] p-3 backdrop-blur-sm sm:p-5"
-          novalidate
-        >
-          <div class="grid grid-cols-12 gap-1.5 sm:gap-2.5">
-            <!-- Month -->
-            <div class="col-span-4 sm:col-span-4">
-              <label
-                for="hero-birth-month"
-                class="block font-mono text-[9px] tracking-[0.12em] text-[#A8A298] uppercase sm:text-[10px]"
-              >
-                Month
-              </label>
-              <div class="relative mt-1">
-                <select
-                  id="hero-birth-month"
-                  name="birthMonth"
-                  aria-label="Birth month"
-                  data-clarity-mask="true"
-                  class="hero-select h-9.5 w-full appearance-none rounded-lg border border-white/18 bg-[#141414] pr-6 pl-2.5 font-mono text-[12px] text-[#F9F7F4] transition focus:border-white/70 focus:outline-none sm:h-11 sm:pr-7 sm:pl-3 sm:text-[13px] [color-scheme:dark]"
-                >
-                  <option value="">Month</option>
-                  <option value="01">Jan</option>
-                  <option value="02">Feb</option>
-                  <option value="03">Mar</option>
-                  <option value="04">Apr</option>
-                  <option value="05">May</option>
-                  <option value="06">Jun</option>
-                  <option value="07">Jul</option>
-                  <option value="08">Aug</option>
-                  <option value="09">Sep</option>
-                  <option value="10">Oct</option>
-                  <option value="11">Nov</option>
-                  <option value="12">Dec</option>
-                </select>
-                <svg class="pointer-events-none absolute top-1/2 right-2 h-3 w-3 -translate-y-1/2 text-[#8E8980]" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                  <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </div>
+          <form id="hero-email-form" data-clarity-mask="true" class="mt-3.5 space-y-3" novalidate>
+            <div class="sr-only" aria-hidden="true" data-nosnippet>
+              <label for="hero-email-company">Website</label>
+              <input
+                id="hero-email-company"
+                type="text"
+                name="companyUrl"
+                tabindex="-1"
+                autocomplete="off"
+              />
             </div>
 
-            <!-- Day -->
-            <div class="col-span-3 sm:col-span-2">
-              <label
-                for="hero-birth-day"
-                class="block font-mono text-[9px] tracking-[0.12em] text-[#A8A298] uppercase sm:text-[10px]"
-              >
-                Day
-              </label>
-              <div class="relative mt-1">
-                <select
-                  id="hero-birth-day"
-                  name="birthDay"
-                  aria-label="Birth day"
-                  data-clarity-mask="true"
-                  class="hero-select h-9.5 w-full appearance-none rounded-lg border border-white/18 bg-[#141414] pr-5 pl-2 font-mono text-[12px] text-[#F9F7F4] transition focus:border-white/70 focus:outline-none sm:h-11 sm:pr-6 sm:pl-2.5 sm:text-[13px] [color-scheme:dark]"
-                >
-                  <option value="">Day</option>
-                  {Array.from({ length: 31 }, (_, i) => {
-                    const d = String(i + 1).padStart(2, '0');
-                    return <option value={d}>{d}</option>;
-                  })}
-                </select>
-                <svg class="pointer-events-none absolute top-1/2 right-1.5 h-3 w-3 -translate-y-1/2 text-[#8E8980]" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                  <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </div>
-            </div>
-
-            <!-- Year (4-digit validated numeric input, never pre-filled) -->
-            <div class="col-span-5 sm:col-span-3">
-              <label
-                for="hero-birth-year"
-                class="block font-mono text-[9px] tracking-[0.12em] text-[#A8A298] uppercase sm:text-[10px]"
-              >
-                Year
-              </label>
-              <div class="mt-1">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+              <div class="min-w-0 flex-1">
+                <label for="hero-email-input" class="sr-only">Email address</label>
                 <input
-                  id="hero-birth-year"
-                  name="birthYear"
-                  type="text"
-                  inputmode="numeric"
-                  pattern="[0-9]{4}"
-                  maxlength="4"
-                  placeholder="YYYY"
-                  autocomplete="bday-year"
-                  aria-label="Birth year"
+                  id="hero-email-input"
+                  type="email"
+                  required
                   data-clarity-mask="true"
-                  class="h-9.5 w-full rounded-lg border border-white/18 bg-[#141414] px-2.5 font-mono text-[12px] text-[#F9F7F4] placeholder:text-[#6E6961] transition focus:border-white/70 focus:outline-none sm:h-11 sm:px-3 sm:text-[13px]"
+                  placeholder="you@domain.com"
+                  class="h-11 min-h-[44px] w-full rounded-none border-0 border-b border-white/22 bg-transparent px-0 text-[16px] text-[#F9F7F4] placeholder:text-[#86817A] transition-colors focus:border-white/80 focus:outline-none lg:h-10 lg:min-h-[40px] lg:text-[14px]"
                 />
               </div>
-            </div>
-
-            <!-- Optional Time (100% English 12-hour selector) -->
-            <div class="col-span-12 sm:col-span-3">
-              <label
-                for="hero-birth-time"
-                class="block font-mono text-[9px] tracking-[0.12em] text-[#A8A298] uppercase sm:text-[10px]"
+              <!-- Subtle warm-ivory tonal button so it never competes with solid white Download Lockscreen -->
+              <button
+                id="hero-email-submit-btn"
+                type="submit"
+                class="h-11 min-h-[44px] shrink-0 cursor-pointer rounded-full border border-[#E7D8BE]/25 bg-[#E7D8BE]/12 px-5 font-mono text-[10.5px] font-medium tracking-[0.08em] text-[#F5EDE0] uppercase transition hover:border-[#E7D8BE]/60 hover:bg-[#E7D8BE]/22 focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-wait disabled:opacity-60 lg:h-10 lg:min-h-[40px]"
               >
-                Time <span class="text-[#78736B]">(Opt.)</span>
-              </label>
-              <div class="relative mt-1">
-                <select
-                  id="hero-birth-time"
-                  name="birthTime"
-                  aria-label="Birth time optional"
-                  aria-describedby="hero-time-helper"
-                  data-clarity-mask="true"
-                  class="hero-select h-9 w-full appearance-none rounded-lg border border-white/18 bg-[#141414] pr-6 pl-2.5 font-mono text-[11.5px] text-[#F9F7F4] transition focus:border-white/70 focus:outline-none sm:h-11 sm:pr-7 sm:pl-2.5 sm:text-[12.5px] [color-scheme:dark]"
-                >
-                  <option value="">Optional</option>
-                  <option value="00:00">12:00 AM</option>
-                  <option value="01:00">1:00 AM</option>
-                  <option value="02:00">2:00 AM</option>
-                  <option value="03:00">3:00 AM</option>
-                  <option value="04:00">4:00 AM</option>
-                  <option value="05:00">5:00 AM</option>
-                  <option value="06:00">6:00 AM</option>
-                  <option value="07:00">7:00 AM</option>
-                  <option value="08:00">8:00 AM</option>
-                  <option value="09:00">9:00 AM</option>
-                  <option value="10:00">10:00 AM</option>
-                  <option value="11:00">11:00 AM</option>
-                  <option value="12:00">12:00 PM</option>
-                  <option value="13:00">1:00 PM</option>
-                  <option value="14:00">2:00 PM</option>
-                  <option value="15:00">3:00 PM</option>
-                  <option value="16:00">4:00 PM</option>
-                  <option value="17:00">5:00 PM</option>
-                  <option value="18:00">6:00 PM</option>
-                  <option value="19:00">7:00 PM</option>
-                  <option value="20:00">8:00 PM</option>
-                  <option value="21:00">9:00 PM</option>
-                  <option value="22:00">10:00 PM</option>
-                  <option value="23:00">11:00 PM</option>
-                </select>
-                <svg class="pointer-events-none absolute top-1/2 right-2 h-3 w-3 -translate-y-1/2 text-[#8E8980]" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                  <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </div>
-              <p id="hero-time-helper" class="mt-1 font-mono text-[9px] text-[#78736B] sm:text-[9.5px]">
-                Optional — leave blank if unsure
-              </p>
+                <span id="hero-email-submit-label">Send My Full Reading</span>
+              </button>
             </div>
-          </div>
 
-          <div class="mt-2.5 flex items-center gap-2 sm:mt-3.5">
-            <button
-              id="hero-reveal-btn"
-              type="submit"
-              class="flex h-10.5 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#F9F7F4] px-4 font-mono text-[11px] font-medium tracking-[0.09em] text-[#0D0D0D] uppercase transition hover:bg-white focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-wait disabled:opacity-60 sm:h-12 sm:px-5 sm:text-[11.5px] sm:tracking-[0.1em]"
-            >
-              <span id="hero-reveal-label">Generate My Totem Wallpaper →</span>
-            </button>
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11px] leading-snug text-[#9A948B]">
+              <span>
+                We'll send your full reading and occasional seasonal notes. Unsubscribe anytime ·
+                <a href="/privacy" class="underline underline-offset-2 transition hover:text-white">Privacy</a>
+              </span>
 
-            <button
-              id="hero-cancel-edit-btn"
-              type="button"
-              hidden
-              class="h-10.5 shrink-0 cursor-pointer rounded-lg border border-white/18 px-3 font-mono text-[10.5px] tracking-[0.08em] text-[#C8C2B7] uppercase transition hover:border-white/45 hover:text-white sm:h-12"
-            >
-              Cancel
-            </button>
-          </div>
-
-          <p class="mt-1.5 text-center font-mono text-[9.5px] tracking-[0.04em] text-[#8E8980] sm:mt-2.5 sm:text-[10.5px]">
-            Free 1290×2796 lockscreen download · No email required
-          </p>
-
-          <p id="hero-form-error" role="alert" hidden class="mt-1.5 text-center font-mono text-xs text-[#F2A08D]"></p>
-        </form>
-
-        <!-- Single Deduplicated Clock-Time Footnote + Keyboard-Accessible Late-Night Rule Tooltip -->
-        <div class="mt-2 flex flex-wrap items-center justify-center gap-1.5 font-mono text-[9.5px] tracking-[0.04em] text-[#7A756D] sm:justify-start sm:text-[10px]">
-          <span>Standard clock time · Solar-term aligned</span>
-          <details id="hero-late-night-details" class="relative inline-block">
-            <summary
-              id="hero-late-night-toggle"
-              aria-label="Late night birth time rule (23:00–23:59)"
-              class="inline-flex h-4 w-4 cursor-pointer list-none items-center justify-center rounded-full border border-white/25 text-[9px] text-[#C8C2B7] transition hover:border-white/60 hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white [&::-webkit-details-marker]:hidden"
-            >
-              ?
-            </summary>
-            <div
-              role="note"
-              class="absolute right-0 bottom-6 z-30 w-64 rounded-lg border border-white/18 bg-[#181715] p-3 text-left font-sans text-[11.5px] leading-relaxed text-[#DCD6CB] shadow-[0_12px_32px_rgba(0,0,0,0.65)] sm:right-auto sm:left-0 sm:w-72"
-            >
-              Late night rule (23:00–23:59): counted under the next day's Day Pillar following mainstream BaZi convention. Birth time is evaluated in standard clock time without longitude adjustment.
+              <a
+                id="hero-reading-link"
+                href="/reading/tall-cedar"
+                class="shrink-0 font-mono text-[10.5px] tracking-[0.05em] text-[#D7D1C6] underline decoration-white/25 underline-offset-4 transition hover:text-white"
+              >
+                Read archetype guide →
+              </a>
             </div>
-          </details>
+
+            <p id="hero-email-status" role="status" hidden class="font-mono text-xs"></p>
+          </form>
         </div>
       </div>
 
-      <!-- BLOCK 3 (order-3 mobile — IMMEDIATELY ABOVE EMAIL IN STATE 2!, right col desktop): Live iPhone Lockscreen Preview -->
+      <!-- RIGHT COLUMN (order-4 mobile — IMMEDIATELY ABOVE EMAIL IN STATE 2!, unified height desktop): Sleek Floating iPhone Lockscreen Preview -->
       <div
-        id="hero-artwork-block"
-        class="order-3 flex flex-col items-center lg:col-span-5 lg:col-start-8 lg:row-span-4 lg:row-start-1"
+        id="hero-right-col"
+        class="order-4 mt-7 flex flex-col items-center lg:col-span-5 lg:mt-0 lg:items-end lg:justify-between"
       >
-        <div class="w-full max-w-[264px] sm:max-w-[328px]">
-          <!-- iPhone Bezel Frame -->
+        <div
+          id="hero-phone-stack"
+          class="flex w-full max-w-[276px] flex-col items-center lg:max-w-[258px]"
+        >
+          <!-- Sleek Frameless-Floating iPhone Frame (~538px tall on Desktop 1440x900) -->
           <div
             id="hero-phone-card"
-            class="rounded-[34px] border border-white/16 bg-[#141311] p-2 shadow-[0_32px_90px_rgba(0,0,0,0.8),0_0_64px_rgba(249,247,244,0.065)] sm:rounded-[40px] sm:p-2.5"
+            class="w-full rounded-[36px] border border-white/12 bg-[#11100F] p-[8px] shadow-[0_36px_96px_rgba(0,0,0,0.85),0_0_72px_rgba(249,247,244,0.06)]"
           >
-            <div class="relative aspect-[1290/2796] w-full overflow-hidden rounded-[26px] bg-[#E8E3D9] sm:rounded-[31px]">
+            <div class="relative aspect-[1290/2796] w-full overflow-hidden rounded-[29px] bg-[#E8E3D9]">
               <!-- Instant LCP Starter Master Plate Poster -->
               <img
                 id="hero-wallpaper-poster"
@@ -430,7 +514,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
                 <!-- Top Chrome: Dynamic Island + Live Local en-US Date & Clock inside Top 30% Linen Zone -->
                 <div class="flex flex-col items-center pt-[2.8%]">
                   <!-- Dynamic Island Pill -->
-                  <div class="h-[14px] w-[62px] rounded-full bg-[#09090B] shadow-[0_1px_2px_rgba(0,0,0,0.3)] sm:h-[17px] sm:w-[76px]"></div>
+                  <div class="h-[14px] w-[60px] rounded-full bg-[#09090B] shadow-[0_1px_2px_rgba(0,0,0,0.3)]"></div>
 
                   <!-- Live Local Visitor Date & Clock (client-mounted to avoid SSR hydration mismatch) -->
                   <div
@@ -440,11 +524,11 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
                   >
                     <span
                       id="hero-lockscreen-date"
-                      class="text-[10.5px] font-medium tracking-[-0.005em] text-[#262422]/78 sm:text-[12.5px]"
+                      class="text-[10.5px] font-medium tracking-[-0.005em] text-[#262422]/78"
                     ></span>
                     <span
                       id="hero-lockscreen-time"
-                      class="mt-[1px] text-[44px] font-semibold leading-[1.0] tracking-[-0.03em] text-[#262422]/90 tabular-nums sm:text-[56px]"
+                      class="mt-[1px] text-[44px] font-semibold leading-[1.0] tracking-[-0.03em] text-[#262422]/90 tabular-nums"
                     ></span>
                   </div>
                 </div>
@@ -453,16 +537,16 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
                 <div class="flex flex-col items-center pb-[2.2%]">
                   <div class="flex w-full items-center justify-between px-[11%] pb-[4.2%]">
                     <!-- Flashlight Button -->
-                    <div class="flex h-7.5 w-7.5 items-center justify-center rounded-full border border-white/25 bg-[#1B1917]/28 text-white/92 shadow-[0_2px_8px_rgba(0,0,0,0.2)] backdrop-blur-md sm:h-9 sm:w-9">
-                      <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none">
+                    <div class="flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-[#1B1917]/28 text-white/92 shadow-[0_2px_8px_rgba(0,0,0,0.2)] backdrop-blur-md">
+                      <svg viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none">
                         <path d="M5.5 2.5h5v2.2l-1 1.5v7.3h-3V6.2l-1-1.5V2.5Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" />
                         <path d="M5.5 4.2h5M8 7.5v1.3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
                       </svg>
                     </div>
 
                     <!-- Camera Button -->
-                    <div class="flex h-7.5 w-7.5 items-center justify-center rounded-full border border-white/25 bg-[#1B1917]/28 text-white/92 shadow-[0_2px_8px_rgba(0,0,0,0.2)] backdrop-blur-md sm:h-9 sm:w-9">
-                      <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none">
+                    <div class="flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-[#1B1917]/28 text-white/92 shadow-[0_2px_8px_rgba(0,0,0,0.2)] backdrop-blur-md">
+                      <svg viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none">
                         <path d="M2.5 5.6a1.1 1.1 0 0 1 1.1-1.1h1.5l.8-1.2h4.2l.8 1.2h1.5a1.1 1.1 0 0 1 1.1 1.1v6.2a1.1 1.1 0 0 1-1.1 1.1H3.6a1.1 1.1 0 0 1-1.1-1.1V5.6Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" />
                         <circle cx="8" cy="8.6" r="2.1" stroke="currentColor" stroke-width="1.25" />
                       </svg>
@@ -470,7 +554,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
                   </div>
 
                   <!-- Home Indicator Bar -->
-                  <div class="h-[3.5px] w-[35%] rounded-full bg-white/85 shadow-[0_1px_4px_rgba(0,0,0,0.3)] sm:h-[4px]"></div>
+                  <div class="h-[3.5px] w-[35%] rounded-full bg-white/85 shadow-[0_1px_4px_rgba(0,0,0,0.3)]"></div>
                 </div>
               </div>
 
@@ -491,10 +575,10 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
 
           <!-- Archived Fortune Slip Controls (rendered ONLY when ENABLE_FORTUNE_SLIP = true) -->
           {ENABLE_FORTUNE_SLIP && (
-            <div class="mt-3 flex items-center justify-between gap-2 px-1 sm:mt-3.5">
+            <div class="mt-3 flex w-full items-center justify-between gap-2 px-1">
               <label
                 for="hero-slip-toggle"
-                class="inline-flex cursor-pointer items-center gap-2 select-none sm:gap-2.5"
+                class="inline-flex cursor-pointer items-center gap-2 select-none"
               >
                 <span class="relative inline-flex items-center">
                   <input
@@ -506,7 +590,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
                   <span class="h-5 w-9 rounded-full border border-white/20 bg-white/10 transition peer-checked:border-[#F9F7F4] peer-checked:bg-[#F9F7F4] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white"></span>
                   <span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-[#C8C2B7] transition-transform peer-checked:translate-x-4 peer-checked:bg-[#0D0D0D]"></span>
                 </span>
-                <span class="font-mono text-[10px] tracking-[0.08em] text-[#DDD7CD] uppercase sm:text-[10.5px]">
+                <span class="font-mono text-[10px] tracking-[0.08em] text-[#DDD7CD] uppercase">
                   Show Paper Slip
                 </span>
               </label>
@@ -514,7 +598,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
               <button
                 id="hero-new-line-btn"
                 type="button"
-                class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] tracking-[0.06em] text-[#DDD7CD] transition hover:border-white/40 hover:bg-white/[0.1] hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-not-allowed disabled:opacity-35 sm:px-3 sm:text-[10.5px]"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] tracking-[0.06em] text-[#DDD7CD] transition hover:border-white/40 hover:bg-white/[0.1] hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-not-allowed disabled:opacity-35"
                 title="Draw another elemental fortune slip line"
               >
                 <span aria-hidden="true">↻</span>
@@ -523,98 +607,40 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
             </div>
           )}
 
-          <!-- Download + Share Controls (Hierarchy shifts cleanly between State 1 secondary & State 2 primary!) -->
-          <div class="mt-3 grid grid-cols-12 gap-2 sm:mt-3.5">
-            <button
-              id="hero-download-btn"
-              type="button"
-              class="col-span-7 flex h-10.5 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/24 bg-white/[0.06] px-3 font-mono text-[10px] font-medium tracking-[0.08em] text-[#F5F2EC] uppercase transition hover:border-white/55 hover:bg-white/[0.12] focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-wait disabled:opacity-60 sm:h-11 sm:gap-2 sm:px-3.5 sm:text-[10.5px] sm:tracking-[0.09em]"
-            >
-              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true" class="shrink-0">
-                <path d="M8 2.5v7.5m0 0L5.25 7.25M8 10l2.75-2.75M2.75 12.75h10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span id="hero-download-label">Download Lockscreen</span>
-            </button>
+          <!-- Action Controls: Hidden in default State 1 (shown in State 2 OR shared /?chart=... preview) -->
+          <div id="hero-actions-wrap" hidden class="relative mt-4 w-full">
+            <div class="flex items-center gap-2">
+              <button
+                id="hero-download-btn"
+                type="button"
+                class="flex h-11 min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#F9F7F4] px-4 font-sans text-[12.5px] font-medium tracking-[0.01em] text-[#0D0D0D] transition hover:bg-white focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-wait disabled:opacity-60"
+              >
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true" class="shrink-0">
+                  <path d="M8 2.5v7.5m0 0L5.25 7.25M8 10l2.75-2.75M2.75 12.75h10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span id="hero-download-label">Download Lockscreen</span>
+              </button>
 
-            <button
-              id="hero-share-btn"
-              type="button"
-              class="col-span-5 flex h-10.5 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/16 bg-transparent px-2.5 font-mono text-[10px] font-medium tracking-[0.08em] text-[#D7D1C6] uppercase transition hover:border-white/45 hover:bg-white/[0.06] hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white sm:h-11 sm:px-3 sm:text-[10.5px] sm:tracking-[0.09em]"
-            >
-              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true" class="shrink-0">
-                <path d="M8 10V2.75m0 0L5.25 5.5M8 2.75L10.75 5.5M3 9.5v3a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span>Share Totem</span>
-            </button>
+              <button
+                id="hero-share-btn"
+                type="button"
+                class="flex h-11 min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 font-sans text-[12.5px] font-medium text-[#C8C2B7] transition hover:bg-white/[0.06] hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white"
+              >
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true" class="shrink-0">
+                  <path d="M8 10V2.75m0 0L5.25 5.5M8 2.75L10.75 5.5M3 9.5v3a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Share</span>
+              </button>
+            </div>
+
+            <p
+              id="hero-action-toast"
+              role="status"
+              aria-live="polite"
+              class="pointer-events-none absolute inset-x-0 -bottom-6 text-center font-mono text-[10.5px] text-[#A4D8B4] opacity-0 transition-opacity duration-300"
+            ></p>
           </div>
-
-          <p
-            id="hero-action-toast"
-            role="status"
-            aria-live="polite"
-            class="mt-1.5 min-h-[16px] text-center font-mono text-[10.5px] text-[#A4D8B4] opacity-0 transition-opacity duration-300 sm:mt-2"
-          ></p>
         </div>
-      </div>
-
-      <!-- BLOCK 4 (order-4 mobile — BELOW ARTWORK!, left col row 3 desktop): Deferred GDPR-Safe Lead Capture -->
-      <div
-        id="hero-lead-card"
-        hidden
-        aria-live="polite"
-        class="order-4 max-w-[520px] rounded-xl border border-white/14 bg-[#151412] p-4 opacity-0 transition-opacity duration-500 sm:p-5 lg:col-span-7 lg:col-start-1 lg:row-start-3"
-      >
-        <p id="hero-lead-hook" class="text-[13.5px] leading-relaxed text-[#E5DFD5]"></p>
-
-        <form id="hero-email-form" data-clarity-mask="true" class="mt-3.5 space-y-2.5" novalidate>
-          <div class="sr-only" aria-hidden="true" data-nosnippet>
-            <label for="hero-email-company">Website</label>
-            <input
-              id="hero-email-company"
-              type="text"
-              name="companyUrl"
-              tabindex="-1"
-              autocomplete="off"
-            />
-          </div>
-
-          <div class="flex flex-col gap-2 sm:flex-row">
-            <label for="hero-email-input" class="sr-only">Email address</label>
-            <input
-              id="hero-email-input"
-              type="email"
-              required
-              data-clarity-mask="true"
-              placeholder="you@domain.com"
-              class="h-10 min-w-0 flex-1 rounded-lg border border-white/18 bg-[#0D0D0D] px-3.5 text-[13.5px] text-[#F9F7F4] placeholder:text-[#7D786F] focus:border-white/60 focus:outline-none"
-            />
-            <!-- Muted warm-ivory editorial button so it never competes with primary Download Lockscreen -->
-            <button
-              id="hero-email-submit-btn"
-              type="submit"
-              class="h-10 shrink-0 cursor-pointer rounded-lg border border-[#E7D8BE]/45 bg-[#E7D8BE]/12 px-4 font-mono text-[11px] font-medium tracking-[0.09em] text-[#F5EDE0] uppercase transition hover:border-[#E7D8BE]/80 hover:bg-[#E7D8BE]/22 focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-wait disabled:opacity-60"
-            >
-              <span id="hero-email-submit-label">Send My Full Reading</span>
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-0.5 text-[11px] leading-snug text-[#9A948B]">
-            <span>
-              We'll send your full reading and occasional seasonal notes. Unsubscribe anytime ·
-              <a href="/privacy" class="underline underline-offset-2 transition hover:text-white">Privacy</a>
-            </span>
-
-            <a
-              id="hero-reading-link"
-              href="/reading/tall-cedar"
-              class="shrink-0 font-mono text-[10.5px] tracking-[0.05em] text-[#D7D1C6] underline underline-offset-4 transition hover:text-white"
-            >
-              Read archetype guide →
-            </a>
-          </div>
-
-          <p id="hero-email-status" role="status" hidden class="font-mono text-xs"></p>
-        </form>
       </div>
     </div>
   </div>
@@ -644,6 +670,21 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
   }
   .hero-h1 {
     text-wrap: balance;
+  }
+  @media (min-width: 1024px) {
+    #wuxing-hero[data-hero-state='result'] .hero-h1 {
+      max-width: 21ch;
+      font-size: 2.8rem;
+      line-height: 1.09;
+    }
+  }
+  .hero-italic-serif {
+    font-family: 'Cormorant Garamond', 'Zen Old Mincho', Georgia, serif;
+    font-style: italic;
+  }
+  .hero-hairline-select option {
+    background-color: #141414;
+    color: #f5f2ec;
   }
   @media (prefers-reduced-motion: reduce) {
     .hero-live-ping {
@@ -675,7 +716,6 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
   import { SITE } from '@/config/site';
 
   const BAR_ORDER: FiveElement[] = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
-  const MONTHS_UPPER = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
   const MONTHS_TITLE = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   const EN_US_LOCKSCREEN_DATE = new Intl.DateTimeFormat('en-US', {
@@ -692,11 +732,11 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     Fire: 12,
   };
 
-  // Strict CTA Hierarchy classes
+  // CTA Hierarchy classes for Download Lockscreen (solid white in State 2, subtle tonal in shared ?chart= State 1 preview)
   const DOWNLOAD_BTN_SECONDARY =
-    'col-span-7 flex h-10.5 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/24 bg-white/[0.06] px-3 font-mono text-[10px] font-medium tracking-[0.08em] text-[#F5F2EC] uppercase transition hover:border-white/55 hover:bg-white/[0.12] focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-wait disabled:opacity-60 sm:h-11 sm:gap-2 sm:px-3.5 sm:text-[10.5px] sm:tracking-[0.09em]';
+    'flex h-11 min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white/[0.08] px-4 font-sans text-[12.5px] font-medium tracking-[0.01em] text-[#F5F2EC] transition hover:bg-white/[0.15] focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-wait disabled:opacity-60';
   const DOWNLOAD_BTN_PRIMARY =
-    'col-span-7 flex h-10.5 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#F9F7F4] px-3 font-mono text-[10px] font-medium tracking-[0.08em] text-[#0D0D0D] uppercase transition hover:bg-white focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-wait disabled:opacity-60 sm:h-11 sm:gap-2 sm:px-3.5 sm:text-[10.5px] sm:tracking-[0.09em]';
+    'flex h-11 min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#F9F7F4] px-4 font-sans text-[12.5px] font-medium tracking-[0.01em] text-[#0D0D0D] transition hover:bg-white focus:outline-2 focus:outline-offset-2 focus:outline-white disabled:cursor-wait disabled:opacity-60';
 
   let baziPromise: Promise<typeof import('@/utils/baziCalculator')> | null = import('@/utils/baziCalculator');
   function loadBazi() {
@@ -721,6 +761,15 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     return `${h12}:${p2(d.getMinutes())}`;
   }
 
+  function formatTime12h(hm: string): string {
+    const [hStr, minStr] = hm.split(':');
+    const h24 = Number(hStr);
+    const min = minStr ?? '00';
+    const suffix = h24 >= 12 ? 'PM' : 'AM';
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return `${h12}:${min} ${suffix}`;
+  }
+
   /**
    * Local Shichen + calendar date boundary key.
    * Changes at EVERY 2-hour Shichen boundary (23:00, 01:00, 03:00, ..., 21:00)
@@ -742,12 +791,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     const dayNum = Number(dStr);
     const datePart = `${MONTHS_TITLE[mIdx]} ${dayNum}, ${yStr}`;
     if (!hm) return `Born ${datePart}`;
-    const [hStr, minStr] = hm.split(':');
-    const h24 = Number(hStr);
-    const min = minStr ?? '00';
-    const suffix = h24 >= 12 ? 'PM' : 'AM';
-    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-    return `Born ${datePart} · ${h12}:${min} ${suffix}`;
+    return `Born ${datePart} · ${formatTime12h(hm)}`;
   }
 
   function isIosDevice(): boolean {
@@ -760,22 +804,17 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
 
   function initHeroV6() {
     const heroSection = document.getElementById('wuxing-hero');
-    const badgeText = document.getElementById('hero-badge-text');
-    const liveDotWrap = document.getElementById('hero-live-dot-wrap');
+    const liveEyebrow = document.getElementById('hero-live-eyebrow');
+    const liveChartNameEl = document.getElementById('hero-live-chart-name');
+    const liveClockEl = document.getElementById('hero-live-clock');
+    const personalEyebrow = document.getElementById('hero-personal-eyebrow');
     const resetLiveBtn = document.getElementById('hero-reset-live-btn') as HTMLButtonElement | null;
+
     const headlineEl = document.getElementById('hero-headline');
-    const liveLineEl = document.getElementById('hero-live-line');
     const subheadline = document.getElementById('hero-subheadline');
-    const lateNightDetails = document.getElementById('hero-late-night-details') as HTMLDetailsElement | null;
+    const balanceSection = document.getElementById('hero-balance-section');
     const balanceBar = document.getElementById('hero-balance-bar');
     const balanceLabels = document.getElementById('hero-balance-labels');
-    const chartMetaEl = document.getElementById('hero-chart-meta');
-    const pillarsTextEl = document.getElementById('hero-pillars-text');
-    const pillarsLabelsEl = document.getElementById('hero-pillars-labels');
-    const surfaceCaptionEl = document.getElementById('hero-surface-caption');
-    const chartDetailsToggle = document.getElementById('hero-chart-details-toggle') as HTMLButtonElement | null;
-    const chartDetailsEl = document.getElementById('hero-chart-details');
-    const chartDetailsGrid = document.getElementById('hero-chart-details-grid');
 
     const lockscreenClockWrap = document.getElementById('hero-lockscreen-clock-wrap');
     const lockscreenDateEl = document.getElementById('hero-lockscreen-date');
@@ -790,12 +829,14 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     const monthSelect = document.getElementById('hero-birth-month') as HTMLSelectElement | null;
     const daySelect = document.getElementById('hero-birth-day') as HTMLSelectElement | null;
     const yearInput = document.getElementById('hero-birth-year') as HTMLInputElement | null;
+    const timeToggleBtn = document.getElementById('hero-time-toggle') as HTMLButtonElement | null;
+    const timeRow = document.getElementById('hero-time-row');
     const timeSelect = document.getElementById('hero-birth-time') as HTMLSelectElement | null;
+    const lateNightDetails = document.getElementById('hero-late-night-details') as HTMLDetailsElement | null;
     const formError = document.getElementById('hero-form-error');
     const revealBtn = document.getElementById('hero-reveal-btn') as HTMLButtonElement | null;
     const revealLabel = document.getElementById('hero-reveal-label');
 
-    const artworkBlock = document.getElementById('hero-artwork-block');
     const leadCard = document.getElementById('hero-lead-card');
     const leadHook = document.getElementById('hero-lead-hook');
     const emailForm = document.getElementById('hero-email-form') as HTMLFormElement | null;
@@ -810,6 +851,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     const canvasB = document.getElementById('hero-wallpaper-canvas-b') as HTMLCanvasElement | null;
     const generatingOverlay = document.getElementById('hero-generating-overlay');
 
+    const actionsWrap = document.getElementById('hero-actions-wrap');
     const slipToggle = document.getElementById('hero-slip-toggle') as HTMLInputElement | null;
     const newLineBtn = document.getElementById('hero-new-line-btn') as HTMLButtonElement | null;
     const downloadBtn = document.getElementById('hero-download-btn') as HTMLButtonElement | null;
@@ -833,6 +875,8 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     const todayYmd = formatLocalYmd(new Date());
 
     let mode: 'live' | 'personal' = 'live';
+    let isSharedPreview = false;
+    let timeExpanded = false;
     let showPaperSlip = ENABLE_FORTUNE_SLIP;
     let whisperOffset = 0;
     let activeBuffer: 'a' | 'b' = 'a';
@@ -892,6 +936,27 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       sharePath: '/?chart=cedar-grove',
     };
 
+    function syncTimeToggleUI() {
+      if (timeRow) timeRow.hidden = !timeExpanded;
+      if (!timeExpanded && lateNightDetails) lateNightDetails.open = false;
+      if (timeToggleBtn) {
+        timeToggleBtn.setAttribute('aria-expanded', timeExpanded ? 'true' : 'false');
+        const chosen = timeSelect?.value.trim() || '';
+        if (timeExpanded) {
+          timeToggleBtn.textContent = '− Hide birth time';
+        } else if (chosen) {
+          timeToggleBtn.textContent = `+ Birth time: ${formatTime12h(chosen)}`;
+        } else {
+          timeToggleBtn.textContent = '+ Add birth time (optional)';
+        }
+      }
+    }
+
+    function setTimeExpanded(expanded: boolean) {
+      timeExpanded = expanded;
+      syncTimeToggleUI();
+    }
+
     function resetEmailFormState() {
       emailRequestToken += 1;
       if (emailStatus) {
@@ -906,66 +971,10 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       }
     }
 
-    function updateChartVerificationMeta(bazi?: BaZiCalculationResult) {
-      if (!chartMetaEl) return;
-      if (!bazi) {
-        chartMetaEl.hidden = true;
-        return;
-      }
-
-      const activePillars = [
-        bazi.pillars.year,
-        bazi.pillars.month,
-        bazi.pillars.day,
-        ...(bazi.pillars.hour ? [bazi.pillars.hour] : []),
-      ];
-      const pillarsStr = activePillars.map((p) => p.ganZhi).join(' · ');
-
-      if (pillarsTextEl) pillarsTextEl.textContent = pillarsStr;
-      if (pillarsLabelsEl) {
-        pillarsLabelsEl.textContent = bazi.pillars.hour
-          ? '(Year · Month · Day · Hour)'
-          : '(Year · Month · Day)';
-      }
-
-      if (surfaceCaptionEl) {
-        const sortedSurface = [...BAR_ORDER].sort(
-          (a, b) =>
-            (bazi.surfaceCounts[b] ?? 0) - (bazi.surfaceCounts[a] ?? 0) ||
-            BAR_ORDER.indexOf(a) - BAR_ORDER.indexOf(b)
-        );
-        const countsStr = sortedSurface
-          .map((el) => `${bazi.surfaceCounts[el] ?? 0} ${el}`)
-          .join(' · ');
-        surfaceCaptionEl.textContent = `Visible pillars: ${countsStr} · Weighted with hidden stems`;
-      }
-
-      if (chartDetailsGrid) {
-        chartDetailsGrid.innerHTML = activePillars
-          .map((p) => {
-            const isDay = p.label === 'Day';
-            const hiddenSummary = p.hiddenStems
-              .map((h) => `${h.stem} ${h.element} ${Math.round(h.weight * 100)}%`)
-              .join(', ');
-            return `
-              <div class="space-y-0.5">
-                <div class="text-[9px] tracking-[0.08em] uppercase ${isDay ? 'text-[#E7D8BE]' : 'text-[#847F76]'}">
-                  ${p.label}${isDay ? ' · Day Master' : ''}
-                </div>
-                <div class="text-[12px] font-medium text-[#F5F2EC]">
-                  ${p.ganZhi} <span class="text-[9.5px] font-normal text-[#9A948B]">${p.ganElement}/${p.zhiMainElement}</span>
-                </div>
-                <div class="text-[8.5px] text-[#78736B]">${hiddenSummary}</div>
-              </div>
-            `;
-          })
-          .join('');
-      }
-
-      chartMetaEl.hidden = false;
-    }
-
     function syncCtaHierarchy(isPersonal: boolean) {
+      if (actionsWrap) {
+        actionsWrap.hidden = !isPersonal && !isSharedPreview;
+      }
       if (downloadBtn) {
         downloadBtn.className = isPersonal ? DOWNLOAD_BTN_PRIMARY : DOWNLOAD_BTN_SECONDARY;
       }
@@ -974,6 +983,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     function setBirthFormCollapsed(collapsed: boolean) {
       if (collapsed) {
         birthForm!.hidden = true;
+        if (lateNightDetails) lateNightDetails.open = false;
         if (birthSummary) birthSummary.hidden = false;
         if (cancelEditBtn) cancelEditBtn.hidden = true;
       } else {
@@ -1000,6 +1010,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       } else {
         timeSelect!.value = '';
       }
+      syncTimeToggleUI();
     }
 
     function showToast(msg: string) {
@@ -1039,7 +1050,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
           pctEl.textContent = pct === 0 ? '0%' : `${pct}%`;
           pctEl.className =
             pct === 0
-              ? 'font-normal text-[#6F6A62] tabular-nums'
+              ? 'font-normal text-[#8C8C8C] tabular-nums'
               : 'font-medium text-[#F5F2EC] tabular-nums';
         }
       }
@@ -1050,37 +1061,47 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       chartName: string,
       primary: FiveElement,
       secondary: FiveElement,
-      dayMasterPolarity?: 'Yang' | 'Yin',
-      dayMasterStem?: string
+      ratios: ElementRatios,
+      dayMasterPolarity?: 'Yang' | 'Yin'
     ) {
-      const dmPrefix = [
-        dayMasterPolarity,
-        primary,
-        dayMasterStem ? `(${dayMasterStem})` : '',
-      ]
-        .filter(Boolean)
-        .join(' ');
-      const presenceDesc =
-        primary === secondary
-          ? `in pure ${primary} concentration`
-          : `shaped by strong ${secondary}`;
       const art = articleFor(chartName);
+
+      if (liveEyebrow) liveEyebrow.hidden = !isLive;
+      if (personalEyebrow) personalEyebrow.hidden = isLive;
+      if (liveChartNameEl && isLive) {
+        liveChartNameEl.textContent = chartName;
+      }
 
       if (headlineEl) {
         headlineEl.innerHTML = isLive
-          ? 'Your five-element chart, distilled into a lockscreen.'
+          ? 'What does your birthday look like?'
           : `Your birth moment carries ${art} <span class="text-[#E7D8BE]">${chartName}</span> chart.`;
       }
-      if (liveLineEl) {
-        liveLineEl.hidden = !isLive;
+
+      if (subheadline) {
         if (isLive) {
-          liveLineEl.innerHTML = `A child born at this exact second carries ${art} <span class="text-[#E7D8BE]">${chartName}</span> chart.`;
+          subheadline.textContent =
+            'Wuxing, the Chinese system of five elements, turns your birth date into a unique blend of nature. See yours as a free lockscreen.';
+        } else {
+          const sortedByPct = [...BAR_ORDER].sort(
+            (a, b) => Math.round(ratios[b] || 0) - Math.round(ratios[a] || 0)
+          );
+          const top1 = sortedByPct[0] ?? primary;
+          const top2 = sortedByPct[1] ?? secondary;
+          const top1Pct = Math.max(0, Math.round(ratios[top1] || 0));
+          const top2Pct = Math.max(0, Math.round(ratios[top2] || 0));
+          const dmLabel = dayMasterPolarity ? `${dayMasterPolarity} ${primary}` : primary;
+          const leadPhrase =
+            top2Pct > 0
+              ? `led by ${top1} (${top1Pct}%) and ${top2} (${top2Pct}%)`
+              : `led by ${top1} (${top1Pct}%)`;
+          subheadline.textContent = `${chartName} — ${leadPhrase}, with a ${dmLabel} Day Master.`;
         }
       }
-      if (subheadline) {
-        subheadline.textContent = isLive
-          ? `${chartName} — ${dmPrefix} Day Master, ${presenceDesc}. Enter your birth date below to reveal your personal elemental lockscreen.`
-          : `${chartName} — ${dmPrefix} Day Master, ${presenceDesc}. Download your high-resolution 1290×2796 lockscreen below.`;
+
+      // 5-Element Balance Bar is strictly State 2 only (never shown in State 1)
+      if (balanceSection) {
+        balanceSection.hidden = isLive;
       }
 
       const artworkAlt = `Abstract oil-and-ink lockscreen artwork in ${primary} and ${secondary} tones — ${chartName}`;
@@ -1155,11 +1176,11 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       lastLiveShichenKey = shichenKey;
     }
 
-    // Live ticking clock for BOTH the status pill AND the client-side en-US iPhone Lockscreen overlay,
+    // Live ticking clock for BOTH the borderless top line AND the client-side en-US iPhone Lockscreen overlay,
     // plus automatic Live Moment BaZi refresh when crossing midnight (23:59 -> 00:00) or a 2-hour Shichen boundary.
     function syncTickingClock(now: Date = new Date()) {
-      if (mode === 'live' && badgeText) {
-        badgeText.textContent = `LIVE · ${MONTHS_UPPER[now.getMonth()]} ${p2(now.getDate())} · ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())} · Right now: ${liveState.chartName}`;
+      if (mode === 'live' && liveClockEl) {
+        liveClockEl.textContent = `· ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
       }
       if (lockscreenDateEl) {
         lockscreenDateEl.textContent = EN_US_LOCKSCREEN_DATE.format(now);
@@ -1178,7 +1199,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         liveBoundaryBusy = true;
         void computeLiveSnapshotForDate(now)
           .then(async () => {
-            if (mode === 'live') {
+            if (mode === 'live' && !isSharedPreview) {
               await applyLiveUi(false, now);
             }
           })
@@ -1210,8 +1231,6 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       mode = 'live';
       whisperOffset = 0;
       heroSection!.dataset.heroState = 'live';
-      if (liveDotWrap) liveDotWrap.hidden = false;
-      if (resetLiveBtn) resetLiveBtn.hidden = true;
 
       setBirthFormCollapsed(false);
       syncCtaHierarchy(false);
@@ -1228,11 +1247,10 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         liveState.chartName,
         liveState.primary,
         liveState.secondary,
-        liveState.dayMasterPolarity,
-        liveState.dayMasterStem
+        liveState.ratios,
+        liveState.dayMasterPolarity
       );
       updateBalanceBar(liveState.ratios);
-      updateChartVerificationMeta(liveState.bazi);
 
       const whisper = pickElementalWhisper(
         liveState.primary,
@@ -1278,9 +1296,10 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       bazi: BaZiCalculationResult,
       birthDate: string,
       birthTime?: string,
-      scrollToArtworkOnMobile = false
+      scrollToResultTopOnMobile = false
     ) {
       mode = 'personal';
+      isSharedPreview = false;
       whisperOffset = 0;
       heroSection!.dataset.heroState = 'result';
 
@@ -1294,10 +1313,6 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       const dmArch = getArchetypeByStem(bazi.dayMaster.stem);
       const seedKey = birthTime ? `${birthDate}|${birthTime}` : `${birthDate}|no-time`;
 
-      if (liveDotWrap) liveDotWrap.hidden = true;
-      if (badgeText) badgeText.textContent = 'YOUR ELEMENTAL BLUEPRINT';
-      if (resetLiveBtn) resetLiveBtn.hidden = false;
-
       if (birthSummaryText) {
         birthSummaryText.textContent = formatEnglishBirthSummary(birthDate, birthTime);
       }
@@ -1309,11 +1324,10 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         chartArch.name,
         primary,
         secondary,
-        bazi.dayMaster.polarity,
-        bazi.dayMaster.stem
+        bazi.percentages,
+        bazi.dayMaster.polarity
       );
       updateBalanceBar(bazi.percentages);
-      updateChartVerificationMeta(bazi);
 
       const whisper = pickElementalWhisper(
         primary,
@@ -1354,9 +1368,9 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         sharePath: `/?${shareParams.toString()}`,
       };
 
-      // State 3: Reveal Deferred GDPR-Safe Lead Capture Card (Post-Generation Only)
+      // State 3: Reveal Deferred GDPR-Safe Lead Capture Block (Post-Generation Only — 100% English)
       if (leadHook) {
-        const dmLabel = `${bazi.dayMaster.polarity} ${primary} (${bazi.dayMaster.stem})`;
+        const dmLabel = `${bazi.dayMaster.polarity} ${primary}`;
         leadHook.textContent =
           primary === secondary
             ? `Your ${dmLabel} Day Master carries pure ${primary} resonance and calls for more ${missing}. Enter your email for your full elemental reading & home material guide.`
@@ -1375,13 +1389,13 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
 
       await renderWallpaperSmooth(activeArtwork, true);
 
-      if (scrollToArtworkOnMobile && window.innerWidth < 1024 && artworkBlock) {
+      if (scrollToResultTopOnMobile && window.innerWidth < 1024 && heroSection) {
         const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const rect = artworkBlock.getBoundingClientRect();
-        if (rect.top > window.innerHeight * 0.45) {
-          artworkBlock.scrollIntoView({
+        const heroTop = heroSection.getBoundingClientRect().top + window.scrollY;
+        if (window.scrollY > heroTop + 16) {
+          window.scrollTo({
+            top: Math.max(0, heroTop),
             behavior: prefersReduced ? 'auto' : 'smooth',
-            block: 'center',
           });
         }
       }
@@ -1399,6 +1413,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
           const wpArch = getWallpaperArchetypeBySlug(sharedChart);
           const legacyArch = !wpArch ? getArchetypeBySlug(sharedChart) : undefined;
           if (wpArch) {
+            isSharedPreview = true;
             liveState.chartName = wpArch.name;
             liveState.chartSlug = wpArch.slug;
             liveState.readingSlug = wpArch.readingSlug;
@@ -1415,6 +1430,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
             liveState.dayMasterPolarity = undefined;
             liveState.bazi = undefined;
           } else if (legacyArch) {
+            isSharedPreview = true;
             liveState.chartName = legacyArch.name;
             liveState.chartSlug = legacyArch.slug;
             liveState.readingSlug = legacyArch.slug;
@@ -1433,12 +1449,15 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       }
     })();
 
-    chartDetailsToggle?.addEventListener('click', () => {
-      if (!chartDetailsEl) return;
-      const willOpen = chartDetailsEl.hidden;
-      chartDetailsEl.hidden = !willOpen;
-      chartDetailsToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      chartDetailsToggle.textContent = willOpen ? 'Hide Chart' : 'Full Chart';
+    timeToggleBtn?.addEventListener('click', () => {
+      setTimeExpanded(!timeExpanded);
+      if (timeExpanded) {
+        timeSelect.focus();
+      }
+    });
+
+    timeSelect.addEventListener('change', () => {
+      syncTimeToggleUI();
     });
 
     emailInput?.addEventListener('input', () => {
@@ -1452,6 +1471,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         archetype_name: activeArtwork.chartName,
       });
       setBirthFormCollapsed(false);
+      setTimeExpanded(Boolean(timeSelect.value.trim()));
       monthSelect.focus();
     });
 
@@ -1587,7 +1607,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
         }
       } finally {
         if (revealBtn) revealBtn.disabled = false;
-        if (revealLabel) revealLabel.textContent = 'Generate My Totem Wallpaper →';
+        if (revealLabel) revealLabel.textContent = 'Show me →';
       }
     });
 
@@ -1595,10 +1615,11 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       trackEvent('reset_to_live', {
         archetype_name: activeArtwork.chartName,
       });
+      isSharedPreview = false;
       setSelectValues();
+      setTimeExpanded(false);
       resetEmailFormState();
       void applyLiveUi(true);
-      showToast('Returned to live moment.');
     });
 
     // Download 100% clean, text-free, chrome-free 1290×2796 Lockscreen PNG
@@ -1650,11 +1671,11 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
       }
     });
 
-    // Share Totem (Web Share API with clean 1290×2796 PNG -> fallback to copy ?chart=... URL)
+    // Share (Web Share API with clean 1290×2796 PNG -> fallback to copy ?chart=... URL)
     shareBtn?.addEventListener('click', async () => {
       const shareUrl = `${window.location.origin}${activeArtwork.sharePath}`;
       const shareTitle = `${activeArtwork.chartName} — wuxing.life`;
-      const shareText = `My Five-Element totem is ${activeArtwork.chartName} on wuxing.life`;
+      const shareText = `My Five-Element chart is ${activeArtwork.chartName} on wuxing.life`;
 
       try {
         if (navigator.share) {
@@ -1669,7 +1690,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
                 archetype_name: activeArtwork.chartName,
                 share_method: 'native_share',
               });
-              showToast('Shared totem lockscreen.');
+              showToast('Shared lockscreen.');
               return;
             }
           }
@@ -1679,7 +1700,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
             archetype_name: activeArtwork.chartName,
             share_method: 'native_share',
           });
-          showToast('Shared totem link.');
+          showToast('Shared chart link.');
           return;
         }
       } catch (err) {
@@ -1816,23 +1837,22 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
     (window as unknown as Record<string, unknown>).__WUXING_HERO_V6__ = {
       getState: () => ({
         mode,
+        isSharedPreview,
+        timeExpanded,
         enableFortuneSlip: ENABLE_FORTUNE_SLIP,
         activeArtwork,
         lastLiveShichenKey,
-        pillarsText: pillarsTextEl?.textContent ?? '',
-        surfaceCaption: surfaceCaptionEl?.textContent ?? '',
         lockscreenDate: lockscreenDateEl?.textContent ?? '',
         lockscreenTime: lockscreenTimeEl?.textContent ?? '',
       }),
       simulateClockTickAt: async (isoOrMs: string | number) => {
         const fakeDate = new Date(isoOrMs);
         syncTickingClock(fakeDate);
-        // Wait for any triggered Shichen/midnight boundary refresh to settle
         for (let i = 0; i < 30 && liveBoundaryBusy; i++) {
           await new Promise((r) => setTimeout(r, 40));
         }
         return {
-          badge: badgeText?.textContent ?? '',
+          liveLine: liveEyebrow?.textContent?.trim() ?? '',
           lockscreenDate: lockscreenDateEl?.textContent ?? '',
           lockscreenTime: lockscreenTimeEl?.textContent ?? '',
           chartName: activeArtwork.chartName,
@@ -1862,7 +1882,7 @@ import { ENABLE_FORTUNE_SLIP } from '@/scripts/elementWallpaper';
           lowest: ranked.lowest,
           readingSlug: chartArch.readingSlug,
         };
-        syncHeadline(true, chartArch.name, primary, secondary);
+        syncHeadline(true, chartArch.name, primary, secondary, mockRatios);
         updateBalanceBar(mockRatios);
         await renderWallpaperSmooth(activeArtwork, false);
       },
