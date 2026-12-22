@@ -23,7 +23,6 @@ export default defineConfig({
       filter: (page) =>
         !page.includes('/v2') &&
         !page.includes('sample-five-elements-draft') &&
-        !page.endsWith('/methodology') &&
         !page.endsWith('/about') &&
         !page.endsWith('/privacy'),
       changefreq: 'weekly',

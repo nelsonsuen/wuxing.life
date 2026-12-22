@@ -1,0 +1,43 @@
+---
+interface Props {
+  eyebrow?: string;
+  heading: string;
+  body: string;
+  ctaLabel?: string;
+  href?: string;
+}
+
+const {
+  eyebrow = 'Five-Element Lockscreen · 1290 × 2796',
+  heading,
+  body,
+  ctaLabel = 'Generate your lockscreen →',
+  href = '/',
+} = Astro.props;
+---
+
+<aside
+  aria-label={eyebrow}
+  class="my-9 border border-[#E4DDD0] border-l-2 border-l-[#B76E79] bg-[#F9F7F4] p-6 sm:p-7"
+>
+  <p class="font-mono text-[10.5px] font-medium tracking-[0.18em] text-[#B76E79] uppercase">
+    {eyebrow}
+  </p>
+  <p class="mt-2 font-serif text-xl font-medium leading-snug text-[#2C2C2C] sm:text-2xl">
+    {heading}
+  </p>
+  <p class="mt-2.5 text-sm leading-relaxed text-[#4C4F56]">
+    {body}
+  </p>
+  <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E6DFD3] pt-4">
+    <a
+      href={href}
+      class="inline-flex items-center border border-[#2C2C2C] bg-[#2C2C2C] px-4 py-2.5 font-mono text-[11px] font-medium tracking-[0.14em] text-[#F9F7F4] uppercase no-underline transition hover:border-[#B76E79] hover:bg-[#B76E79]"
+    >
+      {ctaLabel}
+    </a>
+    <span class="font-mono text-[10.5px] tracking-[0.1em] text-[#676A70] uppercase">
+      Free · No email required
+    </span>
+  </div>
+</aside>

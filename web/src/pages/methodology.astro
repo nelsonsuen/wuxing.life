@@ -1,66 +1,289 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import LockscreenCtaCard from '@/components/LockscreenCtaCard.astro';
+import { SITE } from '@/config/site';
+
+const canonicalPath = '/methodology';
+const canonicalUrl = `${SITE.url}${canonicalPath}`;
+const publishedIso = '2026-12-21T00:00:00.000Z';
+
+const materialMatrix = [
+  {
+    element: 'Wood',
+    pinyin: 'Mu',
+    season: 'Spring',
+    palette: 'Deep forest green, sage, warm olive, teal',
+    materials: 'Walnut & ash wood, bamboo, raw linen, living botanicals',
+    mood: 'Upward momentum, creative expansion, flexible clarity',
+    adjustment: 'Place a vertical leafy plant or oiled walnut organizer near natural window light',
+  },
+  {
+    element: 'Fire',
+    pinyin: 'Huo',
+    season: 'Summer',
+    palette: 'Terracotta, cinnabar red, burnt amber, soft rose clay',
+    materials: '2700K warm lighting, amber glass, unglazed terracotta, beeswax',
+    mood: 'Intimate hearth warmth, visibility, luminous closure',
+    adjustment: 'Shut off harsh overhead LEDs at dusk in favor of one 2700K amber table lamp',
+  },
+  {
+    element: 'Earth',
+    pinyin: 'Tu',
+    season: 'Seasonal transitions',
+    palette: 'Warm sand, ochre, travertine beige, muted clay',
+    materials: 'Raw stoneware ceramic, honed travertine, heavy cotton, clay',
+    mood: 'Grounding weight, quiet steadiness, tactile shelter',
+    adjustment: 'Anchor loose desk objects inside one heavy travertine tray or matte ceramic vessel',
+  },
+  {
+    element: 'Metal',
+    pinyin: 'Jin',
+    season: 'Autumn',
+    palette: 'Warm ivory, brushed silver, pewter grey, champagne brass',
+    materials: 'Brushed brass, matte steel, fine porcelain, clear quartz',
+    mood: 'Editorial precision, clean boundaries, disciplined subtraction',
+    adjustment: 'Clear 30% of visible items from your primary table and keep one clean metal catch-all',
+  },
+  {
+    element: 'Water',
+    pinyin: 'Shui',
+    season: 'Winter',
+    palette: 'Ink navy, slate blue, mist grey-blue, charcoal',
+    materials: 'Hand-blown rippled glass, obsidian stone, dark slate, fluid silk',
+    mood: 'Deep stillness, strategic depth, restorative rest',
+    adjustment: 'Keep a clear fluted glass water carafe on your desk and protect 15 screen-free minutes before sleep',
+  },
+];
+
+const methodologyFaqs = [
+  {
+    question: 'How accurate is a 3-pillar Five Elements chart when I do not know my birth time?',
+    answer:
+      'When birth time is omitted, wuxing.life switches cleanly from an 8.0-point 4-pillar model to a balanced 6.0-point 3-pillar model (Year, Month, and Day pillars). Because the Day Master stem and seasonal Month Branch are still fully known, your primary archetype identity and core elemental ratios remain reliable without guessing a birth hour.',
+  },
+  {
+    question: 'Why do Four Pillars months switch around the 4th to 8th instead of the 1st of the month?',
+    answer:
+      'Classical Chinese calendar months follow the 12 nodal Solar Terms (Jie), which mark exact 30-degree steps of apparent solar ecliptic longitude—starting at Lichun (315 degrees, around February 4). Evaluating exact astronomical longitudes prevents month-boundary errors that occur in simplified Gregorian-month calculators.',
+  },
+  {
+    question: 'Why can my primary archetype element differ from my highest-percentage element?',
+    answer:
+      'In our 5x5 archetype matrix, your primary element (row) is always anchored to your Day Master—the Heavenly Stem of your Day Pillar—while your secondary element (column) is the strongest other element in your hidden-stem distribution, unless the Pure-Plate Rule applies (Day Master at least 45% or leading by at least 18 percentage points).',
+  },
+  {
+    question: 'Does wuxing.life store or transmit my birth date when calculating my chart?',
+    answer:
+      'No. All Four Pillars, Solar Term longitude, and Five-Element percentage calculations run entirely client-side inside your browser. You can calculate your chart and export a 1290x2796 lockscreen wallpaper for free without entering an email address.',
+  },
+];
+
+const schemas: Array<Record<string, unknown>> = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Methodology — How wuxing.life Calculates the Five Elements',
+    description:
+      'Complete technical documentation of how wuxing.life calculates Five-Element proportions from astronomical solar terms, 8.0-point hidden-stem weights, Pure-Plate mapping, and modern material translation.',
+    image: `${SITE.url}/og-default.png`,
+    datePublished: publishedIso,
+    dateModified: publishedIso,
+    inLanguage: 'en-US',
+    articleSection: 'Methodology',
+    author: {
+      '@type': 'Organization',
+      name: SITE.name,
+      url: SITE.url,
+    },
+    publisher: {
+      '@type': 'Organization',
+      '@id': `${SITE.url}/#organization`,
+      name: SITE.name,
+      url: SITE.url,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE.url}/brand/wuxing-v2a-icon.svg`,
+      },
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalUrl,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Methodology', item: canonicalUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: methodologyFaqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  },
+];
 ---
 
 <BaseLayout
   title="Methodology — How wuxing.life Calculates the Five Elements"
-  description="How wuxing.life calculates Five-Element proportions from astronomical solar terms, how it differs from classical BaZi, simplifying assumptions, and sources."
-  canonicalPath="/methodology"
-  noindex={true}
+  description="How wuxing.life calculates Five-Element proportions from astronomical solar terms, transparent 8.0-point hidden-stem weights, Pure-Plate archetype mapping, and contemporary material translation."
+  canonicalPath={canonicalPath}
+  ogType="article"
+  publishedTime={publishedIso}
+  jsonLd={schemas}
 >
-  <section class="mx-auto max-w-4xl px-5 pt-14 pb-20 md:px-8 md:pt-20">
-    <p class="font-mono text-[11px] font-medium tracking-[0.18em] text-[#B84233] uppercase">
-      Methodology · Editorial Draft Skeleton
+  <article class="mx-auto max-w-4xl px-5 pt-14 pb-20 md:px-8 md:pt-20">
+    <!-- Breadcrumbs -->
+    <nav
+      aria-label="Breadcrumb"
+      class="flex items-center gap-2 font-mono text-[10px] tracking-[0.14em] text-[#676A70] uppercase"
+    >
+      <a href="/" class="hover:text-[#24262B]">Home</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-[#24262B]">Methodology</span>
+    </nav>
+
+    <p class="mt-6 font-mono text-[11px] font-medium tracking-[0.18em] text-[#B84233] uppercase">
+      Methodology · Astronomical &amp; Material Canon
     </p>
     <h1 class="mt-3 font-serif text-4xl font-medium leading-[1.12] text-[#24262B] sm:text-5xl md:text-6xl">
       How we calculate the Five Elements.
     </h1>
-    <p class="mt-6 text-base leading-relaxed text-[#676A70] sm:text-lg">
-      This page documents the astronomical calendar boundaries, weighting model, and intentional
-      simplifications behind every chart on <strong class="font-medium text-[#24262B]">wuxing.life</strong>.
-      Full editorial copy is forthcoming; currently excluded from search indexing.
+
+    <!-- Answer-First Definition Paragraph (51 words) -->
+    <p
+      id="answer-first"
+      class="mt-6 border-l-2 border-[#24262B] bg-[#FAF8F3] px-6 py-5 text-base leading-relaxed text-[#24262B] sm:text-lg"
+    >
+      <strong class="font-medium">wuxing.life</strong> calculates Five-Element proportions from
+      Gregorian birth dates and optional birth times using astronomical solar ecliptic longitude
+      transitions and an auditable 8.0-point hidden-stem weighting model. Built for contemporary
+      spatial and material study rather than predictive fortune-telling, every calculation runs
+      locally in your browser without black-box seasonal multipliers or deterministic fate claims.
     </p>
 
-    <div class="mt-12 space-y-px border border-[#DCD6C9] bg-[#DCD6C9]">
-      <!-- Section 1: How this site calculates -->
+    <div class="mt-10 space-y-px border border-[#DCD6C9] bg-[#DCD6C9]">
+      <!-- Section 1: Calculation Engine -->
       <section id="calculation" class="bg-[#FAF8F3] p-6 md:p-8">
         <span class="font-mono text-[10px] tracking-[0.16em] text-[#B84233] uppercase">
           01 · Calculation Engine
         </span>
         <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B] md:text-3xl">
-          How wuxing.life calculates your chart
+          Astronomical solar terms &amp; auditable hidden-stem weights
         </h2>
-        <p class="mt-3 text-sm leading-relaxed text-[#575A60]">
-          Gregorian birth date and optional birth time are converted to Four Pillars (or a 3-pillar
-          fallback when birth time is omitted) using exact 12 Jie solar-term astronomical ecliptic
-          longitude transitions. Elemental proportions use a transparent, auditable 8.0-point
-          hidden-stem formula with no black-box seasonal multiplier: each Heavenly Stem contributes
-          <code>1.0</code>, and each Earthly Branch contributes <code>1.0</code> split across its
-          hidden stems (<code>1.0</code> for single-stem branches; <code>0.7 / 0.3</code> for
-          two-stem branches; <code>0.6 / 0.3 / 0.1</code> for three-stem branches), rounded via
-          largest remainder to <code>100%</code>. Your primary identity is anchored to your Day
-          Master (<code>日主</code>) paired with the strongest other element (or a pure diagonal
-          archetype when the Day Master alone accounts for <code>&ge; 45%</code> or leads by
-          <code>&ge; 18%</code>).
+        <p class="mt-3 text-sm leading-relaxed text-[#4C4F56]">
+          Every birth timestamp is converted into classical Four Pillars—Year, Month, Day, and
+          optional Hour—evaluated against the standard <code>UTC+8</code> Chinese almanac meridian.
+          Year boundaries flip strictly at <em>Lichun</em> (Start of Spring, <code>315°</code>
+          apparent solar ecliptic longitude), and Month Pillars transition at the exact moment the
+          Sun reaches each of the 12 nodal <em>Jie</em> solar terms (<code>315°</code>,{' '}
+          <code>345°</code>, <code>15°</code>, <code>45°</code>, <code>75°</code>, <code>105°</code>,{' '}
+          <code>135°</code>, <code>165°</code>, <code>195°</code>, <code>225°</code>,{' '}
+          <code>255°</code>, <code>285°</code>), solved via Newton-Raphson iteration on Jean Meeus
+          apparent solar longitude (<code>&lt; 0.005°</code>, roughly one-minute precision across
+          1900–2100).
         </p>
+
+        <div class="mt-5 grid gap-4 md:grid-cols-2">
+          <div class="border border-[#E4DDD0] bg-[#F6F3EC] p-4">
+            <h3 class="font-serif text-lg font-medium text-[#24262B]">
+              8.0-Point Hidden-Stem Formula (6.0-Point Fallback)
+            </h3>
+            <p class="mt-2 text-xs leading-relaxed text-[#575A60]">
+              To eliminate opaque seasonal multipliers and floating-point drift, weights accumulate
+              in exact integer tenths: <code>8.0</code> total points (<code>80</code> tenths) for
+              4 pillars, or <code>6.0</code> total points (<code>60</code> tenths) for 3 pillars
+              when birth time is unknown. Each Heavenly Stem contributes <code>1.0</code>, and each
+              Earthly Branch contributes <code>1.0</code> split across its hidden stems (
+              <em>Canggan</em>): <code>1.0</code> for single-stem branches (<em>Zi</em>,{' '}
+              <em>Mao</em>, <em>You</em>); <code>0.7 / 0.3</code> for two-stem branches (<em>Wu</em>,{' '}
+              <em>Hai</em>); and <code>0.6 / 0.3 / 0.1</code> for three-stem branches (<em>Chou</em>,{' '}
+              <em>Yin</em>, <em>Chen</em>, <em>Si</em>, <em>Wei</em>, <em>Shen</em>, <em>Xu</em>).
+              Percentages are rounded via the largest-remainder method so all five elements always
+              sum strictly to <code>100%</code>.
+            </p>
+          </div>
+          <div class="border border-[#E4DDD0] bg-[#F6F3EC] p-4">
+            <h3 class="font-serif text-lg font-medium text-[#24262B]">
+              Surface Counts vs. Weighted Proportions
+            </h3>
+            <p class="mt-2 text-xs leading-relaxed text-[#575A60]">
+              Our <a href="/calculator" class="text-[#24262B] underline underline-offset-4 hover:text-[#B84233]">Five Elements Calculator</a>{' '}
+              tracks two transparent layers side by side. The{' '}
+              <strong class="font-medium text-[#24262B]">visible-pillar surface count</strong>{' '}
+              tallies the 8 plain stems and branches (or 6 when birth hour is omitted)—1 point per
+              Heavenly Stem plus 1 point per Earthly Branch's primary element. The{' '}
+              <strong class="font-medium text-[#24262B]">hidden-stem percentage</strong> reflects
+              the deeper elemental mix inside multi-stem branches.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-4 border border-[#E4DDD0] bg-[#F6F3EC] p-4">
+          <h3 class="font-serif text-lg font-medium text-[#24262B]">
+            Day Master Identity, Pure-Plate Rule &amp; Deterministic Tie-Breaking
+          </h3>
+          <p class="mt-2 text-xs leading-relaxed text-[#575A60]">
+            Each chart maps cleanly to one of 25 studio archetypes in our 5×5 matrix. Your{' '}
+            <strong class="font-medium text-[#24262B]">primary element</strong> (matrix row) is
+            always your <strong class="font-medium text-[#24262B]">Day Master</strong>—the Heavenly
+            Stem of your Day Pillar. Your{' '}
+            <strong class="font-medium text-[#24262B]">secondary element</strong> (matrix column) is
+            the strongest <em>other</em> element, except under the{' '}
+            <strong class="font-medium text-[#24262B]">Pure-Plate Rule</strong>: whenever your Day
+            Master element alone accounts for <code>&ge; 45%</code> or leads the next strongest
+            element by <code>&ge; 18</code> percentage points, your chart maps to its pure diagonal
+            edition (<code>wood-wood</code>, <code>fire-fire</code>, <code>earth-earth</code>,{' '}
+            <code>metal-metal</code>, or <code>water-water</code>). Whenever two elements tie in
+            weighted score, ties break deterministically in four steps: (1) higher weighted tenths,
+            (2) higher visible surface count, (3) higher Month Branch (<em>Yueling</em>) hidden-stem
+            weight, and (4) canonical generating-cycle order (Wood → Fire → Earth → Metal → Water).
+          </p>
+        </div>
       </section>
 
-      <!-- Section 2: Differences from traditional BaZi -->
+      <!-- Section 2: Scope & Perspective -->
       <section id="traditional-bazi" class="bg-[#FAF8F3] p-6 md:p-8">
         <span class="font-mono text-[10px] tracking-[0.16em] text-[#B84233] uppercase">
           02 · Scope &amp; Perspective
         </span>
         <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B] md:text-3xl">
-          How this differs from traditional BaZi
+          How this differs from traditional predictive BaZi
         </h2>
-        <p class="mt-3 text-sm leading-relaxed text-[#575A60]">
-          [Reserved editorial section: Cultural and spatial study framing versus fortune-telling;
-          describing elemental distribution and Day Master imagery without deterministic predictions
-          about health, wealth, or fate.]
+        <p class="mt-3 text-sm leading-relaxed text-[#4C4F56]">
+          Traditional BaZi consultation often aims to forecast luck cycles, career inflection points,
+          relationship compatibility, or health outcomes through interpretive rules that vary widely
+          across classical lineages. <strong class="font-medium text-[#24262B]">wuxing.life</strong>{' '}
+          takes a deliberately narrower, verifiable scope: we are an independent design studio using
+          the Five Elements (<em>Wuxing</em>) and the 24 Solar Terms strictly as a{' '}
+          <strong class="font-medium text-[#24262B]">cultural, visual, and spatial lens</strong>.
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-[#4C4F56]">
+          Instead of deterministic predictions or fear-based warnings, we translate your elemental
+          proportions and Day Master imagery into honest interior materials, color temperatures,
+          small daily pauses, and curated <code>1290×2796</code> abstract oil-and-ink lockscreens.
+          Explore our editorial principles in{' '}
+          <a href="/philosophy" class="text-[#24262B] underline underline-offset-4 hover:text-[#B84233]">
+            Philosophy
+          </a>{' '}
+          and our full{' '}
+          <a href="/reading" class="text-[#24262B] underline underline-offset-4 hover:text-[#B84233]">
+            Ten Day Master Archetypes
+          </a>
+          .
         </p>
       </section>
 
-      <!-- Section 3: Simplifying assumptions -->
+      <!-- Section 3: Explicit Boundaries & Simplifying Assumptions -->
       <section id="assumptions" class="bg-[#FAF8F3] p-6 md:p-8">
         <span class="font-mono text-[10px] tracking-[0.16em] text-[#B84233] uppercase">
           03 · Explicit Boundaries
@@ -68,40 +291,143 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B] md:text-3xl">
           Simplifying assumptions
         </h2>
-        <ul class="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#575A60]">
+        <ul class="mt-4 list-disc space-y-3 pl-5 text-sm leading-relaxed text-[#4C4F56]">
           <li>
-            <strong class="font-medium text-[#24262B]">Standard clock time (no true solar time):</strong>
-            Birth time is evaluated in standard clock time without longitude / equation-of-time
-            correction, matching the default setting of mainstream web BaZi calculators.
+            <strong class="font-medium text-[#24262B]">Standard clock time (no true solar time shift):</strong>{' '}
+            Birth time is evaluated in standard clock time without geographic longitude or
+            equation-of-time adjustment. This matches mainstream web BaZi engines and avoids asking
+            visitors for birth city coordinates.
           </li>
           <li>
-            <strong class="font-medium text-[#24262B]">No favorable/unfavorable god inference (喜用神):</strong>
-            Charts display auditable visible-pillar counts and hidden-stem ratios rather than
-            claiming prescriptive "lucky" or "unlucky" elements.
+            <strong class="font-medium text-[#24262B]">No prescriptive "favorable element" inference:</strong>{' '}
+            Rather than claiming subjective "lucky" or "unfavorable" gods (<em>Xiyongshen</em>),
+            charts present auditable hidden-stem percentages, visible surface counts, and the
+            lowest-represented element paired with its generating parent (for example, Metal
+            nourishing Water).
           </li>
           <li>
-            <strong class="font-medium text-[#24262B]">Late Zi hour (23:00–23:59) convention:</strong>
-            Uses the mainstream modern default matching <code>lunar-javascript</code>
-            <code>EightChar.setSect(2)</code>: late Zi hour retains the current calendar day's Day
-            Pillar while advancing the Hour Stem via the next day's stem.
+            <strong class="font-medium text-[#24262B]">Late Zi hour (23:00–23:59) <code>sect=2</code> convention:</strong>{' '}
+            Matching <code>lunar-javascript</code> <code>EightChar.setSect(2)</code>, births between{' '}
+            <code>23:00</code> and <code>23:59</code> retain the current calendar day's Day Pillar
+            while advancing the Hour Pillar's Heavenly Stem using the next day's stem via the
+            classical Five-Rat derivation (<em>Wushudun</em>).
           </li>
         </ul>
       </section>
 
-      <!-- Section 4: Data & sources -->
-      <section id="sources" class="bg-[#FAF8F3] p-6 md:p-8">
+      <!-- Section 4: Five-Element Visual & Material Translation Table -->
+      <section id="material-matrix" class="bg-[#FAF8F3] p-6 md:p-8">
         <span class="font-mono text-[10px] tracking-[0.16em] text-[#B84233] uppercase">
-          04 · Verification &amp; Canon
+          04 · Material &amp; Spatial Translation
         </span>
         <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B] md:text-3xl">
-          Data &amp; sources
+          Five-Element palette, material &amp; spatial reference
         </h2>
-        <p class="mt-3 text-sm leading-relaxed text-[#575A60]">
-          [Reserved editorial section: Jean Meeus <em>Astronomical Algorithms</em> (Ch. 25 solar
-          longitude), automated 1,000-date parity verification against <code>lunar-javascript</code>
-          (1920–2040), and classical Wuxing reference texts.]
+        <p class="mt-3 text-sm leading-relaxed text-[#4C4F56]">
+          Every chart reading and <a href="/journal" class="text-[#24262B] underline underline-offset-4 hover:text-[#B84233]">Journal</a>{' '}
+          essay translates the five classical phases into consistent tactile equivalents:
         </p>
+
+        <div class="mt-5 overflow-x-auto">
+          <table class="w-full border-collapse border border-[#DCD6C9] text-left text-xs leading-relaxed text-[#3D4046]">
+            <thead>
+              <tr class="bg-[#EFEAE0] font-mono text-[10px] tracking-[0.12em] text-[#24262B] uppercase">
+                <th class="border border-[#DCD6C9] px-3 py-2.5">Element</th>
+                <th class="border border-[#DCD6C9] px-3 py-2.5">Color Palette</th>
+                <th class="border border-[#DCD6C9] px-3 py-2.5">Signature Materials</th>
+                <th class="border border-[#DCD6C9] px-3 py-2.5">Spatial Mood</th>
+                <th class="border border-[#DCD6C9] px-3 py-2.5">Micro-Adjustment</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                materialMatrix.map((row) => (
+                  <tr class="bg-[#FAF8F3] align-top">
+                    <td class="border border-[#DCD6C9] px-3 py-2.5 font-medium whitespace-nowrap text-[#24262B]">
+                      {row.element}{' '}
+                      <span class="font-normal text-[#676A70]">({row.pinyin})</span>
+                      <span class="mt-0.5 block font-mono text-[10px] font-normal text-[#676A70]">
+                        {row.season}
+                      </span>
+                    </td>
+                    <td class="border border-[#DCD6C9] px-3 py-2.5">{row.palette}</td>
+                    <td class="border border-[#DCD6C9] px-3 py-2.5">{row.materials}</td>
+                    <td class="border border-[#DCD6C9] px-3 py-2.5">{row.mood}</td>
+                    <td class="border border-[#DCD6C9] px-3 py-2.5">{row.adjustment}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 5: Verification & Sources -->
+      <section id="sources" class="bg-[#FAF8F3] p-6 md:p-8">
+        <span class="font-mono text-[10px] tracking-[0.16em] text-[#B84233] uppercase">
+          05 · Verification &amp; Primary Sources
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B] md:text-3xl">
+          Automated parity testing &amp; canonical references
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-[#4C4F56]">
+          Every change to the calculation engine is checked by an automated test suite verifying
+          1,000 deterministic timestamps across <code>1920–2040</code>—including 100 explicit late-Zi
+          (<code>23:00–23:59</code>) boundary cases, 150 solar-term transition windows, and 750
+          spread dates—against <code>lunar-javascript</code> (<code>EightChar.setSect(2)</code>)
+          with zero late-Zi discrepancies and strict <code>100%</code> percentage-sum invariants.
+        </p>
+        <ol class="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[#4C4F56]">
+          <li>
+            <strong class="font-medium text-[#24262B]">Jean Meeus</strong> —{' '}
+            <em>Astronomical Algorithms</em> (2nd ed., Chapter 25: Solar Coordinates for apparent
+            solar ecliptic longitude).
+          </li>
+          <li>
+            <strong class="font-medium text-[#24262B]">Huangdi Neijing</strong> — Classical
+            Five-Phase seasonal, directional, and sensory correspondences.
+          </li>
+          <li>
+            <strong class="font-medium text-[#24262B]">Sanming Tonghui</strong> — Standard
+            Earthly Branch hidden-stem (<em>Canggan</em>) composition tables.
+          </li>
+          <li>
+            <strong class="font-medium text-[#24262B]">Joseph Needham</strong> —{' '}
+            <em>Science and Civilisation in China, Vol. 2: History of Scientific Thought</em>{' '}
+            (Cambridge University Press).
+          </li>
+        </ol>
+      </section>
+
+      <!-- Section 6: Frequently Asked Questions -->
+      <section id="faq" class="bg-[#FAF8F3] p-6 md:p-8">
+        <span class="font-mono text-[10px] tracking-[0.16em] text-[#B84233] uppercase">
+          06 · Frequently Asked Questions
+        </span>
+        <h2 class="mt-2 font-serif text-2xl font-medium text-[#24262B] md:text-3xl">
+          Common questions about our calculation model
+        </h2>
+        <dl class="mt-6 divide-y divide-[#E4DDD0]">
+          {
+            methodologyFaqs.map((faq) => (
+              <div class="py-4 first:pt-0 last:pb-0">
+                <dt class="font-serif text-lg font-medium text-[#24262B]">{faq.question}</dt>
+                <dd class="mt-2 text-sm leading-relaxed text-[#575A60]">{faq.answer}</dd>
+              </div>
+            ))
+          }
+        </dl>
       </section>
     </div>
-  </section>
+
+    <div class="mt-10">
+      <LockscreenCtaCard
+        eyebrow="Five-Element Lockscreen · 1290 × 2796"
+        heading="Test the calculation engine with your own birth date."
+        body="See your Day Master, hidden-stem percentages, and matching 1290×2796 abstract oil-and-ink lockscreen instantly in your browser—or run a full Four Pillars breakdown in our Calculator."
+        ctaLabel="Generate your lockscreen →"
+        href="/"
+      />
+    </div>
+  </article>
 </BaseLayout>

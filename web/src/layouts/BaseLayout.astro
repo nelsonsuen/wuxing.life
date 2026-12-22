@@ -48,8 +48,11 @@ const baseSchemas: Array<Record<string, unknown>> = [
   {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${SITE.url}/#organization`,
     name: SITE.name,
     url: SITE.url,
+    description:
+      'Independent modern Eastern minimalist design studio translating 24 Solar Term and Five-Element (Wuxing) philosophy into contemporary materials, color palettes, spatial guides, and 1290x2796 abstract oil-and-ink lockscreen editions.',
     logo: `${SITE.url}/brand/wuxing-v2a-icon.svg`,
     sameAs: Object.values(SITE.social),
   },
@@ -66,12 +69,11 @@ const extraSchemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const allSchemas = [...baseSchemas, ...extraSchemas];
 
 const currentPath = Astro.url.pathname;
-// Temporary empty-state nav guard (v6.3.1): Journal placed after Calculator & Philosophy while 0 posts are published.
-// Restore Journal to index '01' once the Winter Solstice essay is published.
+// Winter Solstice release: Journal restored to index '01' alongside published essays.
 const navItems = [
-  { index: '01', label: 'Calculator', href: '/calculator' },
-  { index: '02', label: 'Philosophy', href: '/philosophy' },
-  { index: '03', label: 'Journal', href: '/journal' },
+  { index: '01', label: 'Journal', href: '/journal' },
+  { index: '02', label: 'Calculator', href: '/calculator' },
+  { index: '03', label: 'Philosophy', href: '/philosophy' },
 ];
 ---
 
@@ -393,12 +395,20 @@ const navItems = [
 
       <nav aria-label="Mobile navigation" class="my-auto flex flex-col divide-y divide-white/10">
         <a
+          href="/journal"
+          data-mobile-nav-link
+          class="flex items-baseline justify-between py-5 font-serif text-3xl text-[#F4F0E8] transition hover:text-white focus:outline-2 focus:outline-offset-4 focus:outline-white"
+        >
+          <span>Journal</span>
+          <span class="font-mono text-[11px] tracking-[0.16em] text-[#A8A196]">01</span>
+        </a>
+        <a
           href="/calculator"
           data-mobile-nav-link
           class="flex items-baseline justify-between py-5 font-serif text-3xl text-[#F4F0E8] transition hover:text-white focus:outline-2 focus:outline-offset-4 focus:outline-white"
         >
           <span>Calculator</span>
-          <span class="font-mono text-[11px] tracking-[0.16em] text-[#A8A196]">01</span>
+          <span class="font-mono text-[11px] tracking-[0.16em] text-[#A8A196]">02</span>
         </a>
         <a
           href="/philosophy"
@@ -406,14 +416,6 @@ const navItems = [
           class="flex items-baseline justify-between py-5 font-serif text-3xl text-[#F4F0E8] transition hover:text-white focus:outline-2 focus:outline-offset-4 focus:outline-white"
         >
           <span>Philosophy</span>
-          <span class="font-mono text-[11px] tracking-[0.16em] text-[#A8A196]">02</span>
-        </a>
-        <a
-          href="/journal"
-          data-mobile-nav-link
-          class="flex items-baseline justify-between py-5 font-serif text-3xl text-[#F4F0E8] transition hover:text-white focus:outline-2 focus:outline-offset-4 focus:outline-white"
-        >
-          <span>Journal</span>
           <span class="font-mono text-[11px] tracking-[0.16em] text-[#A8A196]">03</span>
         </a>
         <a
@@ -504,6 +506,7 @@ const navItems = [
               <li><a href="/calculator" class="hover:text-[#B84233]">Element Calculator</a></li>
               <li><a href="/reading" class="hover:text-[#B84233]">Ten Archetypes</a></li>
               <li><a href="/philosophy" class="hover:text-[#B84233]">Philosophy</a></li>
+              <li><a href="/methodology" class="hover:text-[#B84233]">Methodology</a></li>
             </ul>
           </div>
 

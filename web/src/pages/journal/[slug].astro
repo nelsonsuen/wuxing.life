@@ -48,17 +48,22 @@ const schemas: Array<Record<string, unknown>> = [
     datePublished: publishedIso,
     dateModified: (post.data.updatedAt ?? post.data.publishedAt).toISOString(),
     author: {
-      '@type': 'Person',
+      '@type': 'Organization',
       name: post.data.author.name,
+      url: SITE.url,
     },
     publisher: {
       '@type': 'Organization',
+      '@id': `${SITE.url}/#organization`,
       name: SITE.name,
+      url: SITE.url,
       logo: {
         '@type': 'ImageObject',
         url: `${SITE.url}/brand/wuxing-v2a-icon.svg`,
       },
     },
+    inLanguage: 'en-US',
+    articleSection: post.data.category,
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': canonicalUrl,
@@ -167,10 +172,10 @@ const elementTags = post.data.elements.filter((el): el is FiveElement => el !== 
       <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E6E0D4] pt-4 text-xs text-[#575A60]">
         <div class="flex items-center gap-3">
           <span
-            class="flex h-8 w-8 items-center justify-center rounded-full border border-[#CFC8B9] bg-[#EFEAE0] font-serif text-sm text-[#24262B]"
+            class="flex h-8 w-8 items-center justify-center rounded-full border border-[#CFC8B9] bg-[#EFEAE0] font-mono text-[11px] font-medium tracking-[0.08em] text-[#24262B]"
             aria-hidden="true"
           >
-            五
+            WL
           </span>
           <div>
             <p class="font-medium text-[#24262B]">{post.data.author.name}</p>
