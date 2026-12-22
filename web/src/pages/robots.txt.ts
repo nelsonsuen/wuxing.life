@@ -11,7 +11,6 @@ export const GET: APIRoute = () => {
   const lines = [
     'User-agent: *',
     'Allow: /',
-    'Disallow: /methodology',
     'Disallow: /about',
     'Disallow: /privacy',
     'Disallow: /v2',
