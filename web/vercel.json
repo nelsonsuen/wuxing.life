@@ -28,7 +28,7 @@
       ]
     },
     {
-      "source": "/(methodology|about|privacy|journal/sample-five-elements-draft)",
+      "source": "/(about|privacy|journal/sample-five-elements-draft)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
